@@ -7,15 +7,19 @@
 
 .contact-root {
   position: relative;
-  min-height: 100vh; // Bug fix: was calc(100vh-72px) which could clip
+  min-height: 100vh;
   width: 100%;
-  background: #050714 !important;
-  color: #f1f5f9;
+  background: #070512 !important;
+  color: #f8f7ff;
   font-family: 'Inter', system-ui, sans-serif;
   overflow-x: hidden;
-  overflow-y: visible; // Bug fix: allow document to scroll
+  overflow-y: visible;
   padding: 48px 24px 80px;
   box-sizing: border-box;
+
+  @media (max-width: 600px) {
+    padding: 28px 14px 60px;
+  }
 
   * {
     box-sizing: border-box;
@@ -39,27 +43,67 @@
   }
 
   .blob-purple {
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(circle, #7c5cfc 0%, transparent 70%);
-    top: -100px;
-    left: 10%;
+    width: 620px;
+    height: 620px;
+    background: radial-gradient(circle, rgba(255, 77, 141, 0.9) 0%, rgba(168, 85, 247, 0.4) 45%, transparent 72%);
+    top: -120px;
+    left: 6%;
   }
 
   .blob-blue {
-    width: 550px;
-    height: 550px;
-    background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+    width: 560px;
+    height: 560px;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.85) 0%, transparent 70%);
     bottom: -100px;
-    right: 15%;
+    right: 10%;
   }
 
   .blob-cyan {
-    width: 450px;
-    height: 450px;
-    background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
-    top: 50%;
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.7) 0%, transparent 70%);
+    top: 48%;
     left: -120px;
+  }
+
+  .contact-stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 14% 20%, rgba(255, 255, 255, 0.85), transparent),
+      radial-gradient(1px 1px at 36% 48%, rgba(253, 164, 175, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 62% 18%, rgba(94, 234, 212, 0.8), transparent),
+      radial-gradient(1.5px 1.5px at 84% 34%, rgba(253, 224, 71, 0.7), transparent);
+    background-size: 400px 300px;
+    animation: contactStarTwinkle 5s ease-in-out infinite;
+  }
+
+  .contact-meteor {
+    position: absolute;
+    width: 130px;
+    height: 2px;
+    border-radius: 100px;
+    background: linear-gradient(90deg, #fff, rgba(255, 77, 141, 0.75), transparent);
+    opacity: 0;
+    animation: contactMeteorShoot 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    &.m1 { top: 10%; right: 10%; animation-delay: 1s; }
+    &.m2 { top: 26%; right: -4%; animation-delay: 5s; background: linear-gradient(90deg, #fff, rgba(20, 184, 166, 0.8), transparent); }
+  }
+
+  .contact-petal {
+    position: absolute;
+    top: -6%;
+    width: 10px;
+    height: 6px;
+    border-radius: 80% 0 80% 20%;
+    background: linear-gradient(135deg, rgba(255, 130, 178, 0.85), rgba(255, 77, 141, 0.5));
+    animation: contactSakuraFall 15s linear infinite;
+    opacity: 0;
+    &.pt1 { left: 8%; animation-duration: 13s; }
+    &.pt2 { left: 28%; animation-duration: 16s; animation-delay: -4s; background: linear-gradient(135deg, rgba(94, 234, 212, 0.8), rgba(20, 184, 166, 0.45)); }
+    &.pt3 { left: 52%; animation-duration: 15s; animation-delay: -8s; }
+    &.pt4 { left: 74%; animation-duration: 18s; animation-delay: -2s; }
+    &.pt5 { left: 90%; animation-duration: 14s; animation-delay: -6s; background: linear-gradient(135deg, rgba(253, 224, 71, 0.75), rgba(245, 158, 11, 0.45)); }
   }
 
   .ambient-grid {
@@ -101,9 +145,9 @@
     align-items: center;
     gap: 8px;
     width: fit-content;
-    background: rgba(124, 92, 252, 0.12);
-    border: 1px solid rgba(124, 92, 252, 0.35);
-    color: #c4b5fd;
+    background: linear-gradient(135deg, rgba(255, 77, 141, 0.14), rgba(168, 85, 247, 0.12));
+    border: 1px solid rgba(255, 77, 141, 0.35);
+    color: #fda4af;
     font-size: 11.5px;
     font-weight: 700;
     padding: 6px 14px;
@@ -114,8 +158,8 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #7c5cfc;
-      box-shadow: 0 0 10px #7c5cfc;
+      background: #14b8a6;
+      box-shadow: 0 0 10px #14b8a6;
       animation: contactPulse 2s infinite ease-out;
     }
   }
@@ -272,15 +316,16 @@
   width: 100%;
 
   .liquid-glass-form {
-    background: rgba(17, 24, 39, 0.85) !important;
+    background: linear-gradient(165deg, rgba(20, 14, 42, 0.9) 0%, rgba(10, 7, 24, 0.96) 100%) !important;
     backdrop-filter: blur(28px) saturate(200%);
     -webkit-backdrop-filter: blur(28px) saturate(200%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 77, 141, 0.28);
     border-radius: 24px;
     padding: 36px;
     box-shadow:
-      0 28px 70px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      0 28px 70px rgba(0, 0, 0, 0.65),
+      0 0 45px rgba(255, 77, 141, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
     @media (max-width: 600px) {
       padding: 24px 18px;
@@ -500,18 +545,20 @@
   height: 52px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  background: linear-gradient(135deg, #ff4d8d 0%, #a855f7 50%, #14b8a6 100%);
+  background-size: 220% auto;
   color: #fff;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 10px 28px rgba(255, 77, 141, 0.38);
   overflow: hidden;
   transition: all 0.25s;
 
   &:hover:not([disabled]) {
+    background-position: right center;
     transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(99, 102, 241, 0.55);
+    box-shadow: 0 14px 36px rgba(255, 77, 141, 0.52), 0 0 20px rgba(20, 184, 166, 0.35);
   }
 
   &:disabled {
@@ -534,6 +581,20 @@
   0% { left: -100%; }
   60% { left: 150%; }
   100% { left: 150%; }
+}
+
+@keyframes contactStarTwinkle { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+@keyframes contactMeteorShoot {
+  0% { transform: translate3d(0, 0, 0) rotate(-32deg) scaleX(0.4); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: translate3d(-480px, 300px, 0) rotate(-32deg) scaleX(1.2); opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes contactSakuraFall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.7; }
+  100% { transform: translate3d(40px, 108vh, 0) rotate(340deg); opacity: 0; }
 }
 
 .form-footer-line {

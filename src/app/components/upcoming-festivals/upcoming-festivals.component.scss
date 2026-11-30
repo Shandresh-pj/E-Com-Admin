@@ -1,0 +1,249 @@
+.upcoming-fest-card {
+  border-radius: 18px;
+  background: rgba(13, 20, 48, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  padding: 22px 24px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  font-family: 'Noto Sans Tamil', 'Outfit', 'Plus Jakarta Sans', 'Latha', 'Nirmala UI', system-ui, sans-serif;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+
+  .star-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #F59E0B;
+  }
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.btn-view-all {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #38BDF8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #7DD3FC;
+    transform: translateX(2px);
+  }
+
+  .arrow-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.festivals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.festival-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.2s ease;
+
+  &.is-clickable {
+    cursor: pointer;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(245, 158, 11, 0.35);
+    transform: translateX(4px);
+  }
+}
+
+.date-badge-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+
+  .date-day {
+    font-size: 15px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1;
+  }
+  .date-month {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #94A3B8;
+    line-height: 1;
+    margin-top: 2px;
+  }
+}
+
+.fest-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  flex-shrink: 0;
+
+  .fest-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #FACC15;
+  }
+}
+
+.fest-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+
+  .fest-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #F8FAFC;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fest-sub {
+    font-size: 12px;
+    color: #94A3B8;
+    margin: 2px 0 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.fest-time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #E2E8F0;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  .play-hint-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: #FDE047;
+  }
+
+  &.tomorrow-pill {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #34D399;
+  }
+}
+
+.empty-upcoming {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 10px;
+  color: #64748B;
+  text-align: center;
+
+  .empty-icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .upcoming-fest-card {
+    padding: 16px 14px;
+  }
+  .header-title {
+    font-size: 15px;
+  }
+  .festival-row {
+    gap: 10px;
+    padding: 10px;
+  }
+  .fest-avatar {
+    display: none;
+  }
+  .fest-info .fest-name {
+    font-size: 13px;
+  }
+  .fest-time-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+}

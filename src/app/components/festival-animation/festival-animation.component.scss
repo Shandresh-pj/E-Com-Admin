@@ -1,0 +1,965 @@
+:host {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 2147483647 !important;
+  pointer-events: auto !important;
+}
+
+.festival-cinematic-stage {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  background: radial-gradient(circle at center, rgba(14, 21, 58, 0.97) 0%, rgba(5, 8, 22, 0.99) 100%);
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  user-select: none;
+  font-family: 'Noto Sans Tamil', 'Outfit', 'Plus Jakarta Sans', 'Latha', 'Nirmala UI', system-ui, sans-serif;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  pointer-events: auto !important;
+}
+
+.cinematic-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Ambient glow orbs */
+.ambient-glow {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  filter: blur(140px);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 1;
+  animation: floatOrb 8s infinite alternate ease-in-out;
+
+  &.orb-1 {
+    top: 10%;
+    left: 20%;
+  }
+  &.orb-2 {
+    bottom: 10%;
+    right: 20%;
+    animation-delay: -4s;
+  }
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(40px, 40px) scale(1.15); }
+}
+
+/* Top control bar */
+.cinematic-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 28px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  flex-shrink: 0;
+}
+
+.festival-brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #F8FAFC;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  backdrop-filter: blur(10px);
+
+  .pulse-sparkle {
+    color: #F59E0B;
+    animation: pulseSparkle 1.5s infinite;
+  }
+}
+
+@keyframes pulseSparkle {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+.controls-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ctrl-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 13px;
+  font-weight: 600;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-1px);
+  }
+
+  &.mute-btn {
+    padding: 7px 16px;
+    gap: 8px;
+
+    .mute-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #94A3B8;
+    }
+
+    .sound-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+
+    &.sound-active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(245, 158, 11, 0.25));
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+
+      .sound-label {
+        color: #FEF08A;
+      }
+    }
+  }
+
+  .sound-wave-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 14px;
+
+    .bar {
+      width: 3px;
+      border-radius: 2px;
+      background: #FDE047;
+      animation: soundBarAnim 0.7s infinite alternate ease-in-out;
+
+      &.b1 { height: 7px; animation-delay: 0.1s; }
+      &.b2 { height: 14px; animation-delay: 0.25s; }
+      &.b3 { height: 9px; animation-delay: 0.4s; }
+    }
+  }
+
+  @keyframes soundBarAnim {
+    0% { height: 4px; }
+    100% { height: 14px; }
+  }
+
+  &.skip-btn {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.35));
+    border-color: rgba(245, 158, 11, 0.5);
+
+    &:hover {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.45), rgba(217, 119, 6, 0.55));
+    }
+
+    .countdown-chip {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+
+    .skip-arrow {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+/* Center stage content */
+.cinematic-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 860px;
+  padding: 16px 24px;
+  margin: auto 0;
+  flex-grow: 1;
+}
+
+/* Hero Art Styles */
+.hero-art {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 28px;
+  height: 200px;
+}
+
+/* 1. Diya Styles */
+.diya-hero {
+  .golden-halo {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(253, 224, 71, 0.35) 0%, rgba(245, 158, 11, 0.15) 50%, transparent 75%);
+    filter: blur(20px);
+    animation: haloGlow 3s infinite alternate ease-in-out;
+  }
+
+  .rangoli-disc {
+    position: absolute;
+    width: 220px;
+    height: 60px;
+    bottom: -10px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(245, 158, 11, 0.4) 0%, rgba(239, 68, 68, 0.2) 60%, transparent 80%);
+    border: 1px dashed rgba(253, 224, 71, 0.4);
+    animation: rotateRangoli 20s linear infinite;
+  }
+
+  .diya-assembly {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .diya-flame-wrapper {
+    position: relative;
+    width: 32px;
+    height: 64px;
+    margin-bottom: -12px;
+  }
+
+  .flame {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50% 50% 20% 20% / 80% 80% 20% 20%;
+    filter: drop-shadow(0 0 12px #F59E0B);
+  }
+
+  .flame-outer {
+    width: 32px;
+    height: 56px;
+    background: linear-gradient(to top, #EA580C 0%, #F59E0B 60%, #FDE047 100%);
+    animation: flickerOuter 0.15s infinite alternate ease-in-out;
+  }
+
+  .flame-inner {
+    width: 16px;
+    height: 32px;
+    bottom: 4px;
+    background: linear-gradient(to top, #FFFFFF 0%, #FEF08A 80%);
+    animation: flickerInner 0.1s infinite alternate ease-in-out;
+  }
+}
+
+@keyframes flickerOuter {
+  0% { transform: translateX(-50%) scale(0.96) skewX(-2deg); opacity: 0.95; }
+  100% { transform: translateX(-50%) scale(1.05) skewX(2deg); opacity: 1; }
+}
+
+@keyframes flickerInner {
+  0% { transform: translateX(-50%) scale(0.92); }
+  100% { transform: translateX(-50%) scale(1.04); }
+}
+
+@keyframes haloGlow {
+  0% { transform: scale(0.92); opacity: 0.8; }
+  100% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes rotateRangoli {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.sky-lantern-pair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  .mini-sky-lantern {
+    position: absolute;
+    font-size: 24px;
+    filter: drop-shadow(0 0 12px #F59E0B);
+    animation: skyLanternRise 5s infinite alternate ease-in-out;
+
+    &.lantern-left {
+      top: -24px;
+      left: 10px;
+    }
+    &.lantern-right {
+      top: -34px;
+      right: 10px;
+      animation-delay: 2s;
+    }
+  }
+}
+
+@keyframes skyLanternRise {
+  0% { transform: translateY(0) rotate(-4deg); }
+  100% { transform: translateY(-16px) rotate(4deg); }
+}
+
+/* 2. Pongal Pot */
+.pongal-hero {
+  .sun-rays {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(234, 179, 8, 0.45) 0%, transparent 70%);
+    filter: blur(18px);
+    animation: haloGlow 3s infinite alternate ease-in-out;
+  }
+
+  .sugarcane-assembly {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 1;
+
+    .sugarcane-left, .sugarcane-right {
+      position: relative;
+      width: 14px;
+      height: 180px;
+
+      .cane-stalk {
+        width: 10px;
+        height: 100%;
+        border-radius: 5px;
+        background: linear-gradient(to bottom, #581C87 0%, #7E22CE 40%, #15803D 80%, #166534 100%);
+        box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    .sugarcane-left {
+      transform: rotate(-18deg) translate(20px, 10px);
+    }
+    .sugarcane-right {
+      transform: rotate(18deg) translate(-20px, 10px);
+    }
+  }
+
+  .pongal-pot-assembly {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .milk-froth-bubbling {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, #FFFFFF 0%, #FEF9C3 60%, rgba(255, 255, 255, 0.85) 100%);
+    box-shadow: 0 0 18px #FFFFFF, 0 4px 12px rgba(245, 158, 11, 0.4);
+    z-index: 4;
+    animation: frothBubbling 1.5s infinite alternate ease-in-out;
+
+    .froth-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 6px #FFFFFF;
+      animation: bubbleRise 1.2s infinite ease-in-out;
+
+      &.b1 { width: 14px; height: 14px; top: -6px; left: 20px; }
+      &.b2 { width: 18px; height: 18px; top: -10px; left: 38px; animation-delay: 0.3s; }
+      &.b3 { width: 12px; height: 12px; top: -5px; right: 20px; animation-delay: 0.6s; }
+    }
+  }
+}
+
+@keyframes frothBubbling {
+  0% { transform: translateX(-50%) scale(0.94); }
+  100% { transform: translateX(-50%) scale(1.08); }
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(0.8); opacity: 0.7; }
+  50% { transform: translateY(-6px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(-12px) scale(0.6); opacity: 0; }
+}
+
+/* 3. Thai Poosam / Murugan Vel */
+.murugan-vel-hero {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .vel-radiance-aura {
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(254, 240, 138, 0.45) 0%, rgba(245, 158, 11, 0.25) 45%, rgba(220, 38, 38, 0.15) 75%, transparent 100%);
+    filter: blur(24px);
+    animation: velHaloPulse 3s infinite alternate ease-in-out;
+  }
+
+  .peacock-feather-crest {
+    position: absolute;
+    top: -10px;
+    z-index: 1;
+    opacity: 0.88;
+    animation: peacockSway 4s infinite alternate ease-in-out;
+  }
+
+  .golden-vel-assembly {
+    position: relative;
+    z-index: 3;
+    filter: drop-shadow(0 0 20px rgba(253, 224, 71, 0.8)) drop-shadow(0 0 35px rgba(245, 158, 11, 0.45));
+    animation: velGlowHover 2.5s infinite alternate ease-in-out;
+  }
+
+  .vel-om-emblem {
+    position: absolute;
+    bottom: -12px;
+    z-index: 4;
+    font-size: 26px;
+    font-weight: 900;
+    color: #FEF08A;
+    text-shadow: 0 0 14px #F59E0B;
+    background: radial-gradient(circle, rgba(30, 27, 75, 0.9) 0%, transparent 80%);
+    padding: 2px 10px;
+    border-radius: 50%;
+  }
+}
+
+@keyframes velHaloPulse {
+  0% { transform: scale(0.9); opacity: 0.65; }
+  100% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes peacockSway {
+  0% { transform: rotate(-3deg) scale(0.96); }
+  100% { transform: rotate(3deg) scale(1.04); }
+}
+
+@keyframes velGlowHover {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-8px); }
+}
+
+/* 4. Ashoka Chakra / Tricolor */
+.patriotic-hero {
+  .ashoka-chakra-assembly {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.4));
+
+    .chakra-svg {
+      animation: spinChakra 12s linear infinite;
+    }
+  }
+
+  .jai-hind-ribbon {
+    position: absolute;
+    bottom: -16px;
+    display: flex;
+    width: 220px;
+    height: 6px;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 0 18px rgba(255, 153, 51, 0.6);
+
+    .ribbon-band {
+      flex: 1;
+      &.saffron { background: #FF9933; }
+      &.white   { background: #FFFFFF; }
+      &.green   { background: #138808; }
+    }
+  }
+}
+
+@keyframes spinChakra {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 5. Eid Crescent */
+.eid-hero {
+  .crescent-moon-box {
+    filter: drop-shadow(0 0 24px rgba(253, 224, 71, 0.5));
+    animation: moonFloat 4s infinite alternate ease-in-out;
+  }
+}
+
+@keyframes moonFloat {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-10px); }
+}
+
+/* 6. Christmas */
+.christmas-hero {
+  .star-of-bethlehem {
+    font-size: 32px;
+    color: #FDE047;
+    filter: drop-shadow(0 0 16px #FDE047);
+    margin-bottom: -10px;
+    animation: starPulse 1s infinite alternate;
+  }
+
+  .tree-layers {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .tree-tier {
+      width: 0;
+      height: 0;
+      border-left: solid transparent;
+      border-right: solid transparent;
+      border-bottom: solid #16A34A;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+
+      &.tier-1 { border-left-width: 30px; border-right-width: 30px; border-bottom-width: 35px; }
+      &.tier-2 { border-left-width: 45px; border-right-width: 45px; border-bottom-width: 45px; margin-top: -12px; }
+      &.tier-3 { border-left-width: 60px; border-right-width: 60px; border-bottom-width: 55px; margin-top: -16px; }
+    }
+    .tree-trunk {
+      width: 18px;
+      height: 22px;
+      background: #78350F;
+    }
+  }
+}
+
+@keyframes starPulse {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  100% { transform: scale(1.2); opacity: 1; }
+}
+
+/* 7. Onam Pookalam */
+.onam-hero {
+  .pookalam-disc {
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle, #EF4444 0%, #F59E0B 40%, #10B981 80%, #7C3AED 100%);
+    box-shadow: 0 0 35px rgba(245, 158, 11, 0.5);
+    animation: pookalamSpin 24s linear infinite;
+  }
+  .nilavilakku-center {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FEF08A;
+    box-shadow: 0 0 18px #FEF08A;
+  }
+}
+
+@keyframes pookalamSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 8. Divine Symbol */
+.divine-hero {
+  .divine-radiance {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.35) 0%, transparent 70%);
+    filter: blur(16px);
+  }
+  .divine-symbol {
+    font-size: 68px;
+    color: #FDE047;
+    filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.8));
+    animation: symbolFloat 3s infinite alternate ease-in-out;
+  }
+}
+
+@keyframes symbolFloat {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-8px) scale(1.05); }
+}
+
+/* Typography */
+.festival-greeting-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fest-category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #E2E8F0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+  backdrop-filter: blur(8px);
+
+  .pill-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #FDE047;
+  }
+  .pill-divider {
+    opacity: 0.5;
+  }
+  .tithi-highlight {
+    color: #FDE047;
+  }
+}
+
+.fest-title {
+  font-size: clamp(24px, 4.2vw, 48px);
+  font-weight: 800;
+  line-height: 1.38;
+  padding: 6px 12px;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px 0;
+  font-family: 'Noto Serif Tamil', 'Noto Sans Tamil', 'Playfair Display', 'Latha', Georgia, serif;
+  word-break: break-word;
+  overflow: visible;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FDE047 35%, #F59E0B 70%, #D97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 20px rgba(245, 158, 11, 0.4));
+}
+
+.fest-message {
+  font-size: clamp(14px, 2.2vw, 18px);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 680px;
+  margin: 0 0 20px 0;
+  font-weight: 400;
+  word-break: break-word;
+  padding: 0 12px;
+}
+
+.fest-significance-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(253, 224, 71, 0.9);
+  font-style: italic;
+  max-width: 620px;
+
+  .quote-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Bottom Progress bar */
+.cinematic-progress-bar {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #F59E0B, #FDE047, #38BDF8);
+    animation: cinematicProgress 9s linear forwards;
+  }
+}
+
+@keyframes cinematicProgress {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+/* Entrance Animations */
+.animate-fade-in {
+  animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-zoom-in {
+  animation: zoomIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 7B & 8. TN & KL Cultural Stage Hero Art */
+.tn-cultural-hero,
+.kl-cultural-hero {
+  .tn-stage-glow,
+  .kl-stage-glow {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    filter: blur(22px);
+  }
+  .tn-stage-glow {
+    background: radial-gradient(circle, rgba(220, 38, 38, 0.36) 0%, rgba(245, 158, 11, 0.2) 55%, transparent 75%);
+  }
+  .kl-stage-glow {
+    background: radial-gradient(circle, rgba(22, 163, 74, 0.36) 0%, rgba(253, 224, 71, 0.2) 55%, transparent 75%);
+  }
+  .tn-kolam-hero-svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.55));
+    animation: pookalamSpin 28s linear infinite;
+  }
+  .tn-hero-lamps-svg-row {
+    position: absolute;
+    bottom: -10px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    z-index: 4;
+  }
+  .kl-hero-lamp-wrap {
+    position: absolute;
+    bottom: -12px;
+    z-index: 4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+/* Common Vector SVG Animation Classes */
+.svg-sky-lantern {
+  filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.85));
+  animation: lanternSwayAnim 3.5s infinite alternate ease-in-out;
+}
+
+@keyframes lanternSwayAnim {
+  0%   { transform: translateY(0) rotate(-2deg); }
+  100% { transform: translateY(-10px) rotate(2deg); }
+}
+
+.svg-nilavilakku {
+  filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.7));
+  animation: nilavilakkuHover 3.2s infinite alternate ease-in-out;
+}
+
+@keyframes nilavilakkuHover {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-5px); }
+}
+
+.svg-vilakku {
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75));
+  transition: transform 0.2s ease;
+  &.main {
+    filter: drop-shadow(0 0 15px rgba(253, 224, 71, 0.9));
+  }
+}
+
+.svg-flame-flicker {
+  transform-origin: center bottom;
+  animation: flameFlickerAnim 0.2s infinite alternate ease-in-out;
+}
+
+@keyframes flameFlickerAnim {
+  0%   { transform: scale(0.94, 1.06) rotate(-1deg); }
+  100% { transform: scale(1.06, 0.94) rotate(1.5deg); }
+}
+
+.christmas-tree-svg-wrap {
+  filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.55));
+  animation: treeShine 3s infinite alternate ease-in-out;
+}
+
+@keyframes treeShine {
+  0%   { filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.45)); }
+  100% { filter: drop-shadow(0 0 26px rgba(253, 224, 71, 0.7)); }
+}
+
+.divine-lotus-wrap {
+  filter: drop-shadow(0 0 22px rgba(244, 114, 182, 0.6));
+  animation: lotusBreathe 3.5s infinite alternate ease-in-out;
+}
+
+@keyframes lotusBreathe {
+  0%   { transform: scale(0.95); filter: drop-shadow(0 0 16px rgba(244, 114, 182, 0.5)); }
+  100% { transform: scale(1.05); filter: drop-shadow(0 0 28px rgba(253, 224, 71, 0.8)); }
+}
+
+.festival-cinematic-stage {
+  &.theme-tn_cultural,
+  &.theme-thai_poosam,
+  &.theme-karthigai_lamp {
+    background: radial-gradient(circle at center, rgba(59, 16, 16, 0.96) 0%, rgba(16, 4, 4, 0.99) 100%);
+  }
+  &.theme-kl_cultural,
+  &.theme-attukal,
+  &.theme-pookalam_boat {
+    background: radial-gradient(circle at center, rgba(13, 51, 32, 0.96) 0%, rgba(3, 18, 10, 0.99) 100%);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .cinematic-topbar {
+    padding: 16px 20px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fest-title {
+    font-size: clamp(26px, 6.2vw, 36px);
+    line-height: 1.32;
+  }
+  .fest-message {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .hero-art {
+    height: 150px;
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cinematic-topbar {
+    padding: 12px 14px;
+  }
+  .festival-brand-badge {
+    padding: 6px 12px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .ctrl-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .cinematic-content {
+    padding: 0 14px;
+  }
+  .hero-art {
+    height: 125px;
+    margin-bottom: 12px;
+    transform: scale(0.84);
+  }
+  .fest-category-pill {
+    font-size: 11px;
+    padding: 5px 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .fest-title {
+    font-size: clamp(22px, 6.5vw, 30px);
+    margin-bottom: 10px;
+  }
+  .fest-message {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .fest-significance-tag {
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 550px) {
+  .hero-art {
+    height: 110px;
+    margin-bottom: 8px;
+    transform: scale(0.76);
+  }
+  .fest-title {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .fest-message {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+}
+
+/* Accessibility: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-canvas,
+  .ambient-glow,
+  .flame-outer,
+  .flame-inner,
+  .chakra-svg,
+  .pookalam-disc {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,454 @@
+<div class="festival-cinematic-stage animate-fade-in" [ngClass]="'theme-' + (festival?.theme?.animation_type || 'diya_fireworks')">
+
+  <!-- Background Canvas for Realtime Particle Physics -->
+  <canvas #particleCanvas class="cinematic-canvas"></canvas>
+
+  <!-- Ambient Light Orbs -->
+  <div class="ambient-glow orb-1" [style.background]="festival?.theme?.primary_color || '#FFD700'"></div>
+  <div class="ambient-glow orb-2" [style.background]="festival?.theme?.secondary_color || '#F59E0B'"></div>
+
+  <!-- Top Controls Bar -->
+  <div class="cinematic-topbar">
+    <div class="festival-brand-badge">
+      <span class="pulse-sparkle">✦</span>
+      <span class="brand-text">தமிழ்நாடு &amp; கேரளப் பண்பாட்டுப் பெருவிழா</span>
+    </div>
+
+    <div class="controls-group">
+      <!-- Sound Toggle with Equalizer Wave -->
+      <button type="button" class="ctrl-btn mute-btn" (click)="toggleMute()" [class.sound-active]="!animService.isMuted()" [title]="animService.isMuted() ? 'மங்கல இசை இயக்கு' : 'ஒலி முடக்கு'">
+        @if (!animService.isMuted()) {
+          <div class="sound-wave-bars">
+            <span class="bar b1"></span>
+            <span class="bar b2"></span>
+            <span class="bar b3"></span>
+          </div>
+          <span class="sound-label">மங்கல இசை</span>
+        } @else {
+          <mat-icon class="mute-icon">volume_off</mat-icon>
+          <span class="sound-label">ஒலி இயக்கு</span>
+        }
+      </button>
+
+      <!-- Skip Button with Countdown -->
+      <button type="button" class="ctrl-btn skip-btn" (click)="skip()">
+        <span class="skip-label">தவிர்க்க</span>
+        <span class="countdown-chip">{{ animService.secondsRemaining() }} வி</span>
+        <mat-icon class="skip-arrow">arrow_forward</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Center Stage Visual Identity -->
+  <div class="cinematic-content animate-zoom-in">
+
+    <!-- 1. DIWALI & KARTHIGAI DEEPAM THEME -->
+    @if (festival?.theme?.animation_type === 'diya_fireworks' || festival?.theme?.animation_type === 'karthigai_lamp') {
+      <div class="hero-art diya-hero">
+        <div class="golden-halo"></div>
+        <div class="rangoli-disc"></div>
+        <div class="diya-assembly">
+          <div class="diya-flame-wrapper">
+            <div class="flame flame-outer"></div>
+            <div class="flame flame-inner"></div>
+            <div class="flame-sparkle"></div>
+          </div>
+          <svg class="diya-clay-pot" viewBox="0 0 160 80" width="160" height="80">
+            <defs>
+              <linearGradient id="clayGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FDE047" />
+                <stop offset="30%" stop-color="#F59E0B" />
+                <stop offset="70%" stop-color="#D97706" />
+                <stop offset="100%" stop-color="#78350F" />
+              </linearGradient>
+            </defs>
+            <path d="M10,20 Q80,95 150,20 Q120,35 80,35 Q40,35 10,20 Z" fill="url(#clayGrad)" />
+            <path d="M10,20 Q80,10 150,20 Q80,30 10,20 Z" fill="#FEF08A" opacity="0.7" />
+            <ellipse cx="80" cy="22" rx="30" ry="6" fill="#FDE047" opacity="0.5" />
+          </svg>
+        </div>
+        <!-- Floating Sky Lanterns (Animated SVG) -->
+        <div class="sky-lantern-pair">
+          <div class="mini-sky-lantern lantern-left">
+            <svg class="svg-sky-lantern" viewBox="0 0 48 72" width="38" height="57">
+              <defs>
+                <linearGradient id="animLanternPaper1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FEF08A"/>
+                  <stop offset="35%" stop-color="#F59E0B"/>
+                  <stop offset="75%" stop-color="#DC2626"/>
+                  <stop offset="100%" stop-color="#7F1D1D"/>
+                </linearGradient>
+                <radialGradient id="animLanternGlow1" cx="50%" cy="65%" r="50%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="45%" stop-color="#FEF08A"/>
+                  <stop offset="85%" stop-color="#F59E0B" stop-opacity="0.8"/>
+                  <stop offset="100%" stop-color="transparent"/>
+                </radialGradient>
+              </defs>
+              <ellipse cx="24" cy="10" rx="10" ry="3" fill="#B45309"/>
+              <path d="M14,10 Q6,30 10,50 Q18,60 24,60 Q30,60 38,50 Q42,30 34,10 Z" fill="url(#animLanternPaper1)" opacity="0.94"/>
+              <circle cx="24" cy="42" r="11" fill="url(#animLanternGlow1)"/>
+              <path d="M24,10 L24,60" stroke="#78350F" stroke-width="0.8" opacity="0.6"/>
+              <path d="M14,24 Q24,28 34,24" stroke="#78350F" stroke-width="0.8" fill="none" opacity="0.5"/>
+              <path d="M10,40 Q24,46 38,40" stroke="#78350F" stroke-width="0.8" fill="none" opacity="0.5"/>
+              <ellipse cx="24" cy="60" rx="7" ry="2" fill="#78350F"/>
+              <line x1="24" y1="62" x2="24" y2="70" stroke="#FEF08A" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="mini-sky-lantern lantern-right">
+            <svg class="svg-sky-lantern" viewBox="0 0 48 72" width="38" height="57">
+              <ellipse cx="24" cy="10" rx="10" ry="3" fill="#B45309"/>
+              <path d="M14,10 Q6,30 10,50 Q18,60 24,60 Q30,60 38,50 Q42,30 34,10 Z" fill="url(#animLanternPaper1)" opacity="0.94"/>
+              <circle cx="24" cy="42" r="11" fill="url(#animLanternGlow1)"/>
+              <path d="M24,10 L24,60" stroke="#78350F" stroke-width="0.8" opacity="0.6"/>
+              <path d="M14,24 Q24,28 34,24" stroke="#78350F" stroke-width="0.8" fill="none" opacity="0.5"/>
+              <path d="M10,40 Q24,46 38,40" stroke="#78350F" stroke-width="0.8" fill="none" opacity="0.5"/>
+              <ellipse cx="24" cy="60" rx="7" ry="2" fill="#78350F"/>
+              <line x1="24" y1="62" x2="24" y2="70" stroke="#FEF08A" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- 2. PONGAL & MAKKAR SANKRANTI THEME -->
+    @if (festival?.theme?.animation_type === 'pongal_pot') {
+      <div class="hero-art pongal-hero">
+        <div class="sun-rays"></div>
+        <div class="sugarcane-assembly">
+          <div class="sugarcane-left">
+            <div class="cane-stalk"></div>
+            <div class="cane-leaf l1"></div>
+            <div class="cane-leaf l2"></div>
+          </div>
+          <div class="sugarcane-right">
+            <div class="cane-stalk"></div>
+            <div class="cane-leaf r1"></div>
+            <div class="cane-leaf r2"></div>
+          </div>
+        </div>
+        <div class="pongal-pot-assembly">
+          <div class="milk-froth-bubbling">
+            <span class="froth-bubble b1"></span>
+            <span class="froth-bubble b2"></span>
+            <span class="froth-bubble b3"></span>
+          </div>
+          <svg class="pot-svg" viewBox="0 0 140 140" width="140" height="140">
+            <defs>
+              <linearGradient id="brassGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FEF08A" />
+                <stop offset="35%" stop-color="#FBBF24" />
+                <stop offset="75%" stop-color="#D97706" />
+                <stop offset="100%" stop-color="#78350F" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="70" cy="30" rx="36" ry="12" fill="#FEF08A" />
+            <path d="M34,30 Q15,70 30,110 Q70,140 110,110 Q125,70 106,30 Z" fill="url(#brassGrad2)" />
+            <!-- Auspicious Kumkum & Chandan stripes -->
+            <path d="M40,55 Q70,68 100,55" stroke="#DC2626" stroke-width="4" fill="none" />
+            <path d="M46,75 Q70,88 94,75" stroke="#FDE047" stroke-width="3" fill="none" />
+            <circle cx="70" cy="98" r="9" fill="#DC2626" />
+            <circle cx="70" cy="98" r="4" fill="#FEF08A" />
+          </svg>
+        </div>
+      </div>
+    }
+
+    <!-- 3. THAI POOSAM & KANDA SASHTI / MURUGAN SACRED VEL THEME -->
+    @if (festival?.theme?.animation_type === 'thai_poosam' || festival?.slug === 'thai-poosam' || festival?.slug === 'kanda-sashti-surasamharam' || festival?.slug === 'panguni-uthiram') {
+      <div class="hero-art murugan-vel-hero">
+        <div class="vel-radiance-aura"></div>
+        <div class="peacock-feather-crest">
+          <svg class="peacock-svg" viewBox="0 0 160 160" width="150" height="150">
+            <defs>
+              <radialGradient id="peacockEye" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#1E1B4B" />
+                <stop offset="35%" stop-color="#0284C7" />
+                <stop offset="65%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#F59E0B" />
+              </radialGradient>
+            </defs>
+            <!-- Feather strands -->
+            @for (ang of [-40, -25, -10, 10, 25, 40]; track ang) {
+              <path d="M80,140 Q80,70 80,20" stroke="#059669" stroke-width="2" fill="none" [attr.transform]="'rotate(' + ang + ' 80 140)'" opacity="0.6" />
+            }
+            <ellipse cx="80" cy="45" rx="26" ry="34" fill="url(#peacockEye)" />
+            <ellipse cx="80" cy="48" rx="14" ry="18" fill="#38BDF8" />
+            <circle cx="80" cy="50" r="7" fill="#1E1B4B" />
+          </svg>
+        </div>
+        <!-- Sacred Golden Vel Assembly -->
+        <div class="golden-vel-assembly">
+          <svg class="vel-svg" viewBox="0 0 80 160" width="80" height="160">
+            <defs>
+              <linearGradient id="goldVelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="25%" stop-color="#FEF08A" />
+                <stop offset="60%" stop-color="#F59E0B" />
+                <stop offset="100%" stop-color="#B45309" />
+              </linearGradient>
+            </defs>
+            <!-- Vel Spearhead -->
+            <path d="M40,5 Q60,35 60,65 Q60,95 43,105 L43,155 L37,155 L37,105 Q20,95 20,65 Q20,35 40,5 Z" fill="url(#goldVelGrad)" />
+            <line x1="40" y1="15" x2="40" y2="105" stroke="#FEF08A" stroke-width="2" />
+            <!-- Triple Vibhuti & Kumkum -->
+            <line x1="28" y1="65" x2="52" y2="65" stroke="#FFFFFF" stroke-width="2" />
+            <line x1="30" y1="70" x2="50" y2="70" stroke="#FFFFFF" stroke-width="2" />
+            <line x1="32" y1="75" x2="48" y2="75" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="40" cy="70" r="2.5" fill="#DC2626" />
+          </svg>
+        </div>
+        <div class="vel-om-emblem">ௐ</div>
+      </div>
+    }
+
+    <!-- 4. ONAM / KERALA POOKALAM & CULTURAL THEMES -->
+    @if (festival?.theme?.animation_type === 'pookalam_boat' || festival?.theme?.animation_type === 'kl_cultural' || festival?.theme?.animation_type === 'attukal') {
+      <div class="hero-art onam-hero kl-cultural-hero">
+        <div class="kl-stage-glow"></div>
+        <div class="pookalam-disc">
+          <div class="pookalam-ring ring-outer"></div>
+          <div class="pookalam-ring ring-mid"></div>
+          <div class="pookalam-ring ring-inner"></div>
+          <div class="nilavilakku-center"></div>
+        </div>
+        <!-- Animated SVG Kerala Nilavilakku Brass Lamp -->
+        <div class="kl-hero-lamp-wrap">
+          <svg class="svg-nilavilakku" viewBox="0 0 100 180" width="85" height="153">
+            <defs>
+              <linearGradient id="nilaGoldAnim" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FFFBEB"/>
+                <stop offset="25%" stop-color="#FDE047"/>
+                <stop offset="60%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#92400E"/>
+              </linearGradient>
+              <radialGradient id="nilaGlowAnim" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+                <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="50" cy="165" rx="36" ry="9" fill="#78350F" opacity="0.6"/>
+            <path d="M18,162 Q50,172 82,162 L74,152 Q50,157 26,152 Z" fill="url(#nilaGoldAnim)"/>
+            <ellipse cx="50" cy="152" rx="24" ry="5" fill="#FEF08A"/>
+            <path d="M42,152 Q35,130 50,118 Q65,130 58,152 Z" fill="url(#nilaGoldAnim)"/>
+            <ellipse cx="50" cy="118" rx="14" ry="3.5" fill="#FEF08A"/>
+            <rect x="46" y="85" width="8" height="33" fill="url(#nilaGoldAnim)"/>
+            <ellipse cx="50" cy="85" rx="42" ry="11" fill="url(#nilaGoldAnim)"/>
+            <ellipse cx="50" cy="84" rx="36" ry="8" fill="#78350F"/>
+            <ellipse cx="50" cy="83" rx="32" ry="6" fill="#D97706"/>
+            <path d="M45,83 Q50,60 50,50 Q50,60 55,83 Z" fill="url(#nilaGoldAnim)"/>
+            <circle cx="50" cy="48" r="4" fill="#FEF08A"/>
+            <!-- Triple Flame Wicks with Organic Motion -->
+            <circle cx="16" cy="78" r="9" fill="url(#nilaGlowAnim)"/>
+            <path class="svg-flame-flicker" d="M16,68 Q20,74 18,78 Q16,81 14,78 Q12,74 16,68 Z" fill="#FDE047"/>
+            <circle cx="50" cy="42" r="11" fill="url(#nilaGlowAnim)"/>
+            <path class="svg-flame-flicker" d="M50,30 Q55,38 52,44 Q50,48 48,44 Q45,38 50,30 Z" fill="#FDE047"/>
+            <circle cx="84" cy="78" r="9" fill="url(#nilaGlowAnim)"/>
+            <path class="svg-flame-flicker" d="M84,68 Q88,74 86,78 Q84,81 82,78 Q80,74 84,68 Z" fill="#FDE047"/>
+          </svg>
+        </div>
+      </div>
+    }
+
+    <!-- 5. TAMIL NADU CULTURAL THEME (Kolam & Sacred Gopuram Lamps) -->
+    @if ((festival?.theme?.animation_type === 'tn_cultural' || festival?.category === 'REGIONAL') && festival?.slug !== 'thai-poosam' && festival?.slug !== 'kanda-sashti-surasamharam' && festival?.slug !== 'pongal' && festival?.slug !== 'pookalam_boat' && festival?.slug !== 'kl_cultural') {
+      <div class="hero-art tn-cultural-hero">
+        <div class="tn-stage-glow"></div>
+        <svg class="tn-kolam-hero-svg" viewBox="0 0 200 200" width="175" height="175">
+          <defs>
+            <radialGradient id="animTnKolam2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FEF08A" />
+              <stop offset="60%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#DC2626" />
+            </radialGradient>
+          </defs>
+          @for (angle of [0,45,90,135,180,225,270,315]; track angle) {
+            <ellipse cx="100" cy="100" rx="14" ry="44"
+              fill="url(#animTnKolam2)" opacity="0.88"
+              [attr.transform]="'rotate(' + angle + ' 100 100)'" />
+          }
+          <circle cx="100" cy="100" r="18" fill="#FEF08A" stroke="#D97706" stroke-width="3" />
+          <circle cx="100" cy="100" r="8" fill="#DC2626" />
+        </svg>
+        <!-- Animated SVG Akal Vilakku Lamps Row -->
+        <div class="tn-hero-lamps-svg-row">
+          <svg class="svg-vilakku side" viewBox="0 0 64 48" width="40" height="30">
+            <ellipse cx="32" cy="38" rx="18" ry="6" fill="#78350F" opacity="0.6"/>
+            <path d="M6,22 Q32,42 58,22 Q46,27 32,27 Q18,27 6,22 Z" fill="#F59E0B"/>
+            <ellipse cx="32" cy="22" rx="26" ry="6" fill="#FEF08A" opacity="0.7"/>
+            <path class="svg-flame-flicker" d="M32,4 Q38,13 36,19 Q32,24 28,19 Q26,13 32,4 Z" fill="#FDE047"/>
+          </svg>
+          <svg class="svg-vilakku main" viewBox="0 0 64 48" width="54" height="40">
+            <ellipse cx="32" cy="38" rx="22" ry="7" fill="#78350F" opacity="0.6"/>
+            <path d="M4,20 Q32,44 60,20 Q48,26 32,26 Q16,26 4,20 Z" fill="#F59E0B"/>
+            <ellipse cx="32" cy="20" rx="28" ry="7" fill="#FEF08A" opacity="0.8"/>
+            <path class="svg-flame-flicker" d="M32,1 Q39,11 37,17 Q32,22 27,17 Q25,11 32,1 Z" fill="#FDE047"/>
+          </svg>
+          <svg class="svg-vilakku side" viewBox="0 0 64 48" width="40" height="30">
+            <ellipse cx="32" cy="38" rx="18" ry="6" fill="#78350F" opacity="0.6"/>
+            <path d="M6,22 Q32,42 58,22 Q46,27 32,27 Q18,27 6,22 Z" fill="#F59E0B"/>
+            <ellipse cx="32" cy="22" rx="26" ry="6" fill="#FEF08A" opacity="0.7"/>
+            <path class="svg-flame-flicker" d="M32,4 Q38,13 36,19 Q32,24 28,19 Q26,13 32,4 Z" fill="#FDE047"/>
+          </svg>
+        </div>
+      </div>
+    }
+
+    <!-- 6. TRICOLOR PATRIOTIC THEME (Republic Day & Independence Day) -->
+    @if (festival?.theme?.animation_type === 'republic_chakra' || festival?.theme?.animation_type === 'independence_flag') {
+      <div class="hero-art patriotic-hero">
+        <div class="tricolor-aura"></div>
+        <div class="ashoka-chakra-assembly">
+          <svg class="chakra-svg" viewBox="0 0 120 120" width="120" height="120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#000080" stroke-width="4" />
+            <circle cx="60" cy="60" r="10" fill="#000080" />
+            <!-- 24 spokes -->
+            @for (spoke of [0,15,30,45,60,75,90,105,120,135,150,165,180,195,210,225,240,255,270,285,300,315,330,345]; track spoke) {
+              <line x1="60" y1="60" x2="60" y2="10" stroke="#000080" stroke-width="2" [attr.transform]="'rotate(' + spoke + ' 60 60)'" />
+            }
+          </svg>
+        </div>
+        <div class="jai-hind-ribbon">
+          <span class="ribbon-band saffron"></span>
+          <span class="ribbon-band white"></span>
+          <span class="ribbon-band green"></span>
+        </div>
+      </div>
+    }
+
+    <!-- 7. EID THEME -->
+    @if (festival?.theme?.animation_type === 'crescent_lantern') {
+      <div class="hero-art eid-hero">
+        <div class="crescent-moon-box">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <defs>
+              <linearGradient id="goldMoon2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FDE047" />
+                <stop offset="100%" stop-color="#D97706" />
+              </linearGradient>
+            </defs>
+            <path d="M70,15 A50,50 0 1,0 100,85 A42,42 0 1,1 70,15 Z" fill="url(#goldMoon2)" />
+            <polygon points="85,35 88,43 96,44 90,50 92,58 85,53 78,58 80,50 74,44 82,43" fill="#FDE047" />
+          </svg>
+        </div>
+        <div class="hanging-lantern lantern-1"></div>
+        <div class="hanging-lantern lantern-2"></div>
+      </div>
+    }
+
+    <!-- 8. CHRISTMAS THEME -->
+    @if (festival?.theme?.animation_type === 'snow_tree') {
+      <div class="hero-art christmas-hero">
+        <div class="christmas-tree-svg-wrap">
+          <svg viewBox="0 0 160 200" width="160" height="200">
+            <defs>
+              <linearGradient id="treeGradAnim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10B981"/>
+                <stop offset="50%" stop-color="#059669"/>
+                <stop offset="100%" stop-color="#064E3B"/>
+              </linearGradient>
+              <radialGradient id="starGlowAnim" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="40%" stop-color="#FDE047"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect x="73" y="165" width="14" height="25" fill="#78350F" rx="3"/>
+            <polygon points="80,110 30,165 130,165" fill="url(#treeGradAnim)"/>
+            <path d="M30,165 Q80,155 130,165" stroke="#FFFFFF" stroke-width="4" fill="none" opacity="0.7"/>
+            <polygon points="80,70 42,120 118,120" fill="url(#treeGradAnim)"/>
+            <path d="M42,120 Q80,112 118,120" stroke="#FFFFFF" stroke-width="3" fill="none" opacity="0.7"/>
+            <polygon points="80,30 54,78 106,78" fill="url(#treeGradAnim)"/>
+            <path d="M54,78 Q80,72 106,78" stroke="#FFFFFF" stroke-width="3" fill="none" opacity="0.7"/>
+            <!-- Star of Bethlehem -->
+            <circle cx="80" cy="24" r="16" fill="url(#starGlowAnim)"/>
+            <polygon points="80,8 84,20 96,20 86,28 90,40 80,32 70,40 74,28 64,20 76,20" fill="#FDE047"/>
+            <!-- Twinkling ornaments -->
+            <circle cx="65" cy="140" r="5" fill="#EF4444"/>
+            <circle cx="95" cy="145" r="5" fill="#FDE047"/>
+            <circle cx="75" cy="100" r="4.5" fill="#38BDF8"/>
+            <circle cx="90" cy="95" r="4.5" fill="#EF4444"/>
+            <circle cx="80" cy="60" r="4" fill="#FDE047"/>
+          </svg>
+        </div>
+      </div>
+    }
+
+    <!-- 9. HOLI THEME -->
+    @if (festival?.theme?.animation_type === 'holi_colors') {
+      <div class="hero-art holi-hero">
+        <div class="color-burst burst-cyan"></div>
+        <div class="color-burst burst-pink"></div>
+        <div class="color-burst burst-gold"></div>
+        <div class="pichkari-art">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <rect x="25" y="45" width="70" height="18" rx="6" fill="#EC4899" transform="rotate(-30 60 54)" />
+            <rect x="85" y="10" width="25" height="6" rx="3" fill="#FACC15" transform="rotate(-30 60 54)" />
+            <circle cx="20" cy="77" r="12" fill="#06B6D4" />
+          </svg>
+        </div>
+      </div>
+    }
+
+    <!-- 10. DIVINE LAMP / GENERAL CELEBRATIONS -->
+    @if (festival?.theme?.animation_type === 'divine_lamp' || festival?.theme?.animation_type === 'ganesh_floral') {
+      <div class="hero-art divine-hero">
+        <div class="divine-radiance"></div>
+        <div class="divine-symbol">
+          <svg viewBox="0 0 160 120" width="160" height="120">
+            <defs>
+              <linearGradient id="animLotusPetal" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FDE047"/>
+                <stop offset="30%" stop-color="#F472B6"/>
+                <stop offset="85%" stop-color="#DB2777"/>
+                <stop offset="100%" stop-color="#831843"/>
+              </linearGradient>
+            </defs>
+            <path d="M80,95 Q40,90 20,65 Q35,45 65,70 Z" fill="url(#animLotusPetal)" opacity="0.85"/>
+            <path d="M80,95 Q120,90 140,65 Q125,45 95,70 Z" fill="url(#animLotusPetal)" opacity="0.85"/>
+            <path d="M80,95 Q45,75 40,40 Q65,40 80,75 Z" fill="url(#animLotusPetal)" opacity="0.92"/>
+            <path d="M80,95 Q115,75 120,40 Q95,40 80,75 Z" fill="url(#animLotusPetal)" opacity="0.92"/>
+            <path d="M80,95 Q60,50 80,15 Q100,50 80,95 Z" fill="url(#animLotusPetal)"/>
+            <ellipse cx="80" cy="98" rx="28" ry="8" fill="#16A34A" opacity="0.8"/>
+          </svg>
+        </div>
+        <div class="marigold-garland"></div>
+      </div>
+    }
+
+    <!-- Festival Typography & Blessing -->
+    <div class="festival-greeting-wrap">
+      <div class="fest-category-pill">
+        <mat-icon class="pill-icon">celebration</mat-icon>
+        <span>{{ getTamilCategoryLabel(festival?.category) }}</span>
+        @if (festival?.tithi_name; as tithi) {
+          <span class="pill-divider">•</span>
+          <span class="tithi-highlight">{{ tithi }}</span>
+        }
+      </div>
+
+      <h1 class="fest-title text-gradient-gold">
+        {{ festival?.greeting_title || festival?.name }}
+      </h1>
+
+      <p class="fest-message">
+        {{ festival?.greeting_message || festival?.description }}
+      </p>
+
+      @if (festival?.significance; as sig) {
+        <div class="fest-significance-tag">
+          <mat-icon class="quote-icon">format_quote</mat-icon>
+          <span>{{ sig }}</span>
+        </div>
+      }
+    </div>
+
+  </div>
+
+  <!-- Bottom Cinematic Progress Line -->
+  <div class="cinematic-progress-bar">
+    <div class="progress-fill"></div>
+  </div>
+
+</div>

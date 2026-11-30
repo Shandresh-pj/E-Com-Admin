@@ -53,6 +53,112 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   isScrolled     = signal(false);
   mobileMenuOpen = signal(false);
 
+  // ── Interactive Autonomous Full-Screen Chibi Anime Companion (Naruto & Kurama) ──
+  chibiCharacter = signal<'naruto' | 'kurama'>('naruto');
+  chibiMood = signal<'idle' | 'dance' | 'jump' | 'love' | 'spin' | 'sleep'>('idle');
+  chibiMessage = signal<string>('Dattebayo! Tap me! 🍥');
+  chibiBurst = signal<boolean>(false);
+  roamX = signal<number>(78);
+  roamY = signal<number>(70);
+  roamFacing = signal<'left' | 'right'>('left');
+  roamMoving = signal<boolean>(false);
+
+  private chibiMoodIndex = 0;
+  private chibiBurstTimer: ReturnType<typeof setTimeout> | null = null;
+  private roamTimer: ReturnType<typeof setTimeout> | null = null;
+
+  switchChibiCharacter(event?: Event) {
+    if (event) event.stopPropagation();
+    const next = this.chibiCharacter() === 'naruto' ? 'kurama' : 'naruto';
+    this.chibiCharacter.set(next);
+    this.chibiMood.set('jump');
+    this.chibiMessage.set(next === 'kurama' ? 'Kurama Summoned! 🦊🔥' : 'Naruto Ready! 🍥✨');
+    this.triggerBurst();
+  }
+
+  reactChibi() {
+    const reactions: { char?: 'naruto' | 'kurama'; mood: 'dance' | 'jump' | 'love' | 'spin' | 'sleep' | 'idle'; msg: string }[] = [
+      { char: 'naruto', mood: 'spin',  msg: 'Rasengan! 🌀⚡' },
+      { char: 'naruto', mood: 'dance', msg: 'Shadow Clone Dance! ♪' },
+      { char: 'kurama', mood: 'jump',  msg: 'Kurama Mode! 🦊🔥' },
+      { char: 'kurama', mood: 'love',  msg: 'Nine-Tails Power! 💖' },
+      { char: 'kurama', mood: 'sleep', msg: 'Zzz... Kurama Nap 😴' },
+      { char: 'naruto', mood: 'idle',  msg: 'Dattebayo! 🍜✨' },
+    ];
+    this.chibiMoodIndex = (this.chibiMoodIndex + 1) % reactions.length;
+    const next = reactions[this.chibiMoodIndex];
+    if (next.char) this.chibiCharacter.set(next.char);
+    this.chibiMood.set(next.mood);
+    this.chibiMessage.set(next.msg);
+    this.triggerBurst();
+  }
+
+  private triggerBurst() {
+    this.chibiBurst.set(false);
+    if (this.chibiBurstTimer) clearTimeout(this.chibiBurstTimer);
+    setTimeout(() => {
+      this.chibiBurst.set(true);
+      this.cdr.markForCheck();
+    }, 10);
+    this.chibiBurstTimer = setTimeout(() => {
+      this.chibiBurst.set(false);
+      this.cdr.markForCheck();
+    }, 950);
+  }
+
+  private startChibiRoaming() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    const activities: { mood: 'idle' | 'dance' | 'jump' | 'love' | 'sleep'; msgNaruto: string; msgKurama: string; dur: number }[] = [
+      { mood: 'idle',  msgNaruto: 'On Patrol! 🍥',       msgKurama: 'Nine-Tails Guard! 🦊', dur: 4200 },
+      { mood: 'dance', msgNaruto: 'Victory Dance! ♪',    msgKurama: 'Kurama Groove! ♫',     dur: 3600 },
+      { mood: 'sleep', msgNaruto: 'Zzz... Ramen Nap 😴', msgKurama: 'Zzz... Fox Nap 😴',    dur: 5200 },
+      { mood: 'jump',  msgNaruto: 'Rasengan Sync! 🌀',   msgKurama: 'Chakra Boost! 🔥',     dur: 3400 },
+      { mood: 'love',  msgNaruto: 'Believe It! 💖',      msgKurama: 'Happy Kurama! 💖',     dur: 3800 },
+    ];
+
+    this.ngZone.runOutsideAngular(() => {
+      const step = () => {
+        const isMobile = window.innerWidth <= 768;
+        const minX = isMobile ? 6 : 5;
+        const maxX = isMobile ? 74 : 86;
+        const minY = 14;
+        const maxY = isMobile ? 76 : 80;
+
+        // Pick next target position across left/right & up/down
+        const prevX = this.roamX();
+        const nextX = Math.round(minX + Math.random() * (maxX - minX));
+        const nextY = Math.round(minY + Math.random() * (maxY - minY));
+
+        this.roamFacing.set(nextX >= prevX ? 'right' : 'left');
+        this.roamMoving.set(true);
+        this.roamX.set(nextX);
+        this.roamY.set(nextY);
+        this.chibiMood.set('idle');
+        this.chibiMessage.set(
+          this.chibiCharacter() === 'naruto'
+            ? (nextX >= prevX ? 'Naruto Dash → 🍥' : '← Naruto Dash 🍥')
+            : (nextX >= prevX ? 'Kurama Dash → 🦊' : '← Kurama Dash 🦊')
+        );
+        this.cdr.detectChanges();
+
+        // After arriving (4.2s glide), perform an activity (including sleeping!)
+        this.roamTimer = setTimeout(() => {
+          this.roamMoving.set(false);
+          const act = activities[Math.floor(Math.random() * activities.length)];
+          this.chibiMood.set(act.mood);
+          this.chibiMessage.set(this.chibiCharacter() === 'naruto' ? act.msgNaruto : act.msgKurama);
+          this.cdr.detectChanges();
+
+          this.roamTimer = setTimeout(step, act.dur);
+        }, 4300);
+      };
+
+      this.roamTimer = setTimeout(step, 2200);
+    });
+  }
+
   // ── Cookie Consent ─────────────────────────────────────────────────────
   showCookieBanner = signal(false);
   showCookieModal  = signal(false);
@@ -429,6 +535,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     // Typing animation
     this.startTyping();
 
+    // Autonomous full-screen chibi roaming
+    this.startChibiRoaming();
+
     // Auto-start counters
     setTimeout(() => {
       if (!this.countersStarted) {
@@ -627,5 +736,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     this.observers.forEach(o => o.disconnect());
     this.intervals.forEach(t => clearTimeout(t));
+    if (this.chibiBurstTimer) clearTimeout(this.chibiBurstTimer);
+    if (this.roamTimer) clearTimeout(this.roamTimer);
   }
 }

@@ -10,6 +10,112 @@
     <div class="dash-orb dash-orb-cyan"></div>
   </div>
 
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- FULL-DAY CELEBRATORY FESTIVAL BANNER (TN & KL TAMIL)              -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  @if (calendarService.todayFestivalData()?.has_festival && calendarService.todayFestivalData()?.festival; as todayFest) {
+    <div class="row m-b-24">
+      <div class="col-12">
+        <app-festival-banner
+          [festival]="todayFest"
+          [nextFestival]="calendarService.todayFestivalData()!.next_festival"
+          [istDate]="calendarService.todayFestivalData()!.ist_date"
+          [isSuperAdmin]="isSuperAdmin"
+          (replayRequested)="onReplayFestival($event)"
+          (openCalendarRequested)="openFestivalCalendar()">
+        </app-festival-banner>
+      </div>
+    </div>
+  } @else {
+    <!-- Non-Festival Day: TN & KL Dynamic Showcase & Live Preview Strip -->
+    <div class="row m-b-24 animate-fade-in-up">
+      <div class="col-12">
+        <div class="tn-kl-showcase-strip">
+          <div class="showcase-left">
+            <div class="showcase-badges">
+              <span class="showcase-pill">
+                <span class="pill-spark">🪔</span>
+                <span>தமிழ்நாடு &amp; கேரளப் பண்பாட்டு நாட்காட்டி</span>
+              </span>
+              <span class="showcase-date-chip">
+                <mat-icon class="mini-ic">calendar_today</mat-icon>
+                <span>{{ dateService.formatBannerDate(calendarService.todayFestivalData()?.ist_date || dateService.getNowISTDateString()) }}</span>
+              </span>
+            </div>
+
+            @if (calendarService.todayFestivalData()?.next_festival; as nextFest) {
+              <div class="showcase-next-info">
+                <span class="next-lbl">அடுத்த திருவிழா:</span>
+                <button
+                  type="button"
+                  class="next-preview-link"
+                  (click)="previewUpcomingFestival(nextFest)"
+                  [matTooltip]="isSuperAdmin ? 'அடுத்த திருவிழா அனிமேஷன் முன்னோட்டத்தைக் காண்க' : 'அடுத்த திருவிழா வாழ்த்தைக் காண்க'">
+                  <mat-icon class="play-mini">{{ isSuperAdmin ? 'play_circle' : 'celebration' }}</mat-icon>
+                  <span class="next-name">{{ nextFest.name }}</span>
+                  <span class="next-rel">({{ nextFest.relative_text }} • {{ dateService.formatBannerDate(nextFest.gregorian_date) }})</span>
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="showcase-actions">
+            <!-- State Filter: Interactive Dropdown for SuperAdmin, Read-only Badge for Other Roles -->
+            @if (isSuperAdmin) {
+              <button type="button" class="strip-btn strip-btn--glass" [matMenuTriggerFor]="stripStateMenu" matTooltip="மாநிலப் பண்பாட்டை மாற்றுக">
+                <mat-icon>location_on</mat-icon>
+                <span>{{ getSelectedStateLabel() }}</span>
+                <mat-icon class="drop-ic">arrow_drop_down</mat-icon>
+              </button>
+              <mat-menu #stripStateMenu="matMenu" class="enterprise-glass-menu">
+                @for (st of calendarService.availableStates(); track st.code) {
+                  <button mat-menu-item (click)="calendarService.setSelectedState(st.code)">
+                    <mat-icon>{{ st.code === 'ALL' ? 'public' : 'location_on' }}</mat-icon>
+                    <span>{{ st.name }}</span>
+                  </button>
+                }
+              </mat-menu>
+            } @else {
+              <span class="strip-read-badge" matTooltip="பண்பாட்டுப் பிராந்தியம்">
+                <mat-icon>location_on</mat-icon>
+                <span>{{ getSelectedStateLabel() }}</span>
+              </span>
+            }
+
+            <!-- Dynamic DB Animation Preview Menu (SuperAdmin ONLY) -->
+            @if (isSuperAdmin) {
+              <button type="button" class="strip-btn strip-btn--gold" [matMenuTriggerFor]="stripPreviewMenu" matTooltip="அனைத்துத் திருவிழா முன்னோட்டம் (Super Admin)">
+                <mat-icon>auto_fix_high</mat-icon>
+                <span>அனைத்துத் திருவிழா முன்னோட்டம்</span>
+                <mat-icon class="drop-ic">arrow_drop_down</mat-icon>
+              </button>
+              <mat-menu #stripPreviewMenu="matMenu" class="enterprise-glass-menu">
+                @for (item of calendarService.calendarFestivals(); track item.occurrence_id) {
+                  <button mat-menu-item (click)="previewCalendarFestival(item)">
+                    <mat-icon>celebration</mat-icon>
+                    <span>{{ item.name }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
+                  </button>
+                }
+              </mat-menu>
+
+              @if (calendarService.activeDateOverride()) {
+                <button type="button" class="strip-btn strip-btn--live" (click)="resetFestivalPreview()" matTooltip="இன்றைய நேரடித் தேதிக்குத் திரும்புக">
+                  <mat-icon>restart_alt</mat-icon>
+                  <span>இன்று (நேரடி)</span>
+                </button>
+              }
+            }
+
+            <button type="button" class="strip-btn strip-btn--sky" (click)="openFestivalCalendar()">
+              <mat-icon>date_range</mat-icon>
+              <span>முழு நாட்காட்டி</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- WELCOME HERO BANNER — Role-Adaptive Gradient Identity                  -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
@@ -161,6 +267,64 @@
   <!-- 1. ADMIN / SUPER ADMIN DASHBOARD PANEL                                  -->
   <!-- ════════════════════════════════════════════════════════════════════════ -->
   @if (isAdminDashboard) {
+
+    <!-- ── UPCOMING FESTIVALS & TN/KL CULTURAL PRIDE ROW ── -->
+    @if (calendarService.todayFestivalData()?.upcoming_festivals?.length) {
+      <div class="row m-b-24 align-items-stretch">
+        <div class="col-12 col-lg-6 animate-fade-in-up m-b-16-mobile">
+          <app-upcoming-festivals
+            [upcomingList]="calendarService.todayFestivalData()!.upcoming_festivals"
+            (viewAllClicked)="openFestivalCalendar()"
+            (previewFestivalRequested)="previewUpcomingFestival($event)">
+          </app-upcoming-festivals>
+        </div>
+        <div class="col-12 col-lg-6 animate-fade-in-up delay-1">
+          <div class="enterprise-pride-card">
+            <div class="pride-aura"></div>
+            <div class="pride-content">
+              <div class="pride-header">
+                <span class="pride-pill">தமிழ்நாடு &amp; கேரளப் பண்பாடு</span>
+                <span class="pride-flag">🪔</span>
+              </div>
+              <h3 class="pride-title">தமிழ்நாடு மற்றும் கேரளப் பண்பாட்டுப் பெருமை</h3>
+              <p class="pride-desc">தமிழ்நாடு மற்றும் கேரள அரசு விடுமுறை நாட்கள், புனிதப் பஞ்சாங்கத் திதிகள் மற்றும் அறுவடைப் பண்பாட்டுத் திருவிழாக்களை இந்திய நேரப்படி (IST) நேரலையில் வழங்குகிறது.</p>
+              <div class="pride-stats-row">
+                <div class="pride-stat">
+                  <span class="stat-num">{{ calendarService.calendarFestivals().length || 38 }}</span>
+                  <span class="stat-lbl">தமிழ் &amp; கேரள விழாக்கள்</span>
+                </div>
+                <div class="pride-stat">
+                  <span class="stat-num">100%</span>
+                  <span class="stat-lbl">இந்திய நேரம் (IST)</span>
+                </div>
+                <div class="pride-stat">
+                  <span class="stat-num">2025-2028</span>
+                  <span class="stat-lbl">அரசு &amp; பஞ்சாங்கத் தரவு</span>
+                </div>
+              </div>
+              <div class="pride-actions-row">
+                <button type="button" class="btn-pride-action" (click)="openFestivalCalendar()">
+                  <mat-icon class="pride-cal-icon">date_range</mat-icon>
+                  <span>முழு திருவிழா நாட்காட்டி</span>
+                </button>
+                <button type="button" class="btn-pride-action btn-pride-action--gold" [matMenuTriggerFor]="pridePreviewMenu">
+                  <mat-icon class="pride-cal-icon">play_circle</mat-icon>
+                  <span>அனிமேஷன் முன்னோட்டம்</span>
+                </button>
+                <mat-menu #pridePreviewMenu="matMenu" class="enterprise-glass-menu">
+                  @for (item of calendarService.calendarFestivals(); track item.occurrence_id) {
+                    <button mat-menu-item (click)="previewCalendarFestival(item)">
+                      <mat-icon>celebration</mat-icon>
+                      <span>{{ item.name }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
+                    </button>
+                  }
+                </mat-menu>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
 
     <!-- ── Row: Subscription Widget + 6 KPI Cards ── -->
     <div class="row m-b-24 align-items-stretch">
@@ -1204,5 +1368,8 @@
       </div>
     </div>
   }
+
+  <!-- Bottom Enterprise Status Bar with Live IST Clock -->
+  <app-festival-status-bar></app-festival-status-bar>
 
 </div>

@@ -1,0 +1,100 @@
+.svk-enterprise-status-bar {
+  width: 100%;
+  background: radial-gradient(circle at 50% 100%, rgba(20, 30, 75, 0.95) 0%, rgba(5, 8, 22, 0.98) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+  padding: 10px 24px;
+  font-family: 'Noto Sans Tamil', 'Outfit', 'Plus Jakarta Sans', 'Latha', 'Nirmala UI', system-ui, sans-serif;
+  color: #CBD5E1;
+  font-size: 12px;
+  user-select: none;
+  margin-top: 32px;
+}
+
+.status-bar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1400px;
+  margin: 0 auto;
+  gap: 16px;
+}
+
+.status-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #F8FAFC;
+  font-weight: 600;
+
+  .clock-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #38BDF8;
+  }
+}
+
+.status-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .brand-title {
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.05em;
+  }
+  .brand-dot {
+    color: #F59E0B;
+  }
+  .brand-tagline {
+    color: #94A3B8;
+  }
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.trust-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #94A3B8;
+  font-weight: 500;
+
+  .trust-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    color: #34D399;
+  }
+}
+
+@media (max-width: 860px) {
+  .status-bar-inner {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+  .status-right {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .svk-enterprise-status-bar {
+    padding: 10px 14px;
+    font-size: 11px;
+  }
+  .status-center {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+}

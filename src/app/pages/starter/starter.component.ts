@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MaterialModule } from '../../material.module';
 import { TablerIconsModule } from 'angular-tabler-icons';
+import { MatDialog } from '@angular/material/dialog';
 
 // Existing widgets for Admins
 import { AppProfitExpensesComponent } from 'src/app/components/profit-expenses/profit-expenses.component';
@@ -10,6 +11,20 @@ import { AppTrafficDistributionComponent } from 'src/app/components/traffic-dist
 import { AppProductSalesComponent } from 'src/app/components/product-sales/product-sales.component';
 import { SubscriptionPlansComponent } from '../subscription-plans/subscription-plans.component';
 import { SubscriptionWidgetComponent } from 'src/app/components/subscription-widget/subscription-widget.component';
+
+// Indian Festival Calendar Components & Services
+import { FestivalBannerComponent } from 'src/app/components/festival-banner/festival-banner.component';
+import { UpcomingFestivalsComponent } from 'src/app/components/upcoming-festivals/upcoming-festivals.component';
+import { FestivalStatusBarComponent } from 'src/app/components/festival-status-bar/festival-status-bar.component';
+import { FestivalCalendarDialogComponent } from 'src/app/components/festival-calendar-dialog/festival-calendar-dialog.component';
+import { FestivalCalendarService } from 'src/app/services/festival-calendar.service';
+import { FestivalAnimationService } from 'src/app/services/festival-animation.service';
+import { FestivalDateService } from 'src/app/services/festival-date.service';
+import {
+  FestivalItem,
+  UpcomingFestivalItem,
+  CalendarFestivalItem
+} from 'src/app/models/festival.model';
 
 import { AuthService } from 'src/app/Securities/Services/auth.service';
 import { CommonService } from 'src/app/Securities/Services/common.service';
@@ -45,7 +60,10 @@ export interface QuickLaunchItem {
     AppTrafficDistributionComponent,
     AppProductSalesComponent,
     SubscriptionPlansComponent,
-    SubscriptionWidgetComponent
+    SubscriptionWidgetComponent,
+    FestivalBannerComponent,
+    UpcomingFestivalsComponent,
+    FestivalStatusBarComponent
   ],
   templateUrl: './starter.component.html',
   styleUrl: './starter.component.scss',
@@ -187,7 +205,11 @@ export class StarterComponent implements OnInit {
     private auth: AuthService,
     private common: CommonService,
     private cdr: ChangeDetectorRef,
-    public perm: PermissionService
+    public perm: PermissionService,
+    public calendarService: FestivalCalendarService,
+    public animService: FestivalAnimationService,
+    public dateService: FestivalDateService,
+    private dialog: MatDialog
   ) { }
 
   ngOnInit() {
@@ -195,6 +217,74 @@ export class StarterComponent implements OnInit {
     this.userRole = this.auth.getUserType() || 'Super_Admin';
     this.activeRolePerspective = this.userRole;
     this.loadDashboardData();
+    this.initFestivalExperience();
+  }
+
+  private initFestivalExperience(): void {
+    // Evaluate if festival is active today and trigger intro animation if not yet seen
+    this.calendarService.loadTodayFestival().subscribe((data) => {
+      if (data?.has_festival && data.festival) {
+        if (this.animService.shouldAutoPlayIntro(data.festival, data.ist_date)) {
+          this.animService.playAnimation(data.festival, data.ist_date);
+        }
+      }
+      this.cdr.markForCheck();
+    });
+  }
+
+  public onReplayFestival(fest: FestivalItem): void {
+    const istDate = this.calendarService.todayFestivalData()?.ist_date || this.dateService.getNowISTDateString();
+    this.animService.playAnimation(fest, istDate, true);
+    this.cdr.markForCheck();
+  }
+
+  public openFestivalCalendar(): void {
+    this.dialog.open(FestivalCalendarDialogComponent, {
+      width: '95vw',
+      maxWidth: '1180px',
+      maxHeight: '88vh',
+      panelClass: 'enterprise-dialog-no-padding',
+      data: { isSuperAdmin: this.isSuperAdmin }
+    });
+  }
+
+  public onAnimationFinished(): void {
+    this.cdr.markForCheck();
+  }
+
+  public previewUpcomingFestival(fest: UpcomingFestivalItem): void {
+    if (this.isSuperAdmin) {
+      this.calendarService.setDateOverride(fest.gregorian_date);
+    }
+    this.animService.playAnimation(
+      this.calendarService.toFestivalItem(fest),
+      fest.gregorian_date,
+      true
+    );
+    this.cdr.markForCheck();
+  }
+
+  public previewCalendarFestival(fest: CalendarFestivalItem): void {
+    if (this.isSuperAdmin) {
+      this.calendarService.setDateOverride(fest.gregorian_date);
+    }
+    this.animService.playAnimation(
+      this.calendarService.toFestivalItem(fest),
+      fest.gregorian_date,
+      true
+    );
+    this.cdr.markForCheck();
+  }
+
+  public resetFestivalPreview(): void {
+    this.calendarService.setDateOverride(null);
+    this.cdr.markForCheck();
+  }
+
+  public getSelectedStateLabel(): string {
+    const code = this.calendarService.selectedState();
+    const found = this.calendarService.availableStates().find(s => s.code === code);
+    return found ? found.name : 'தமிழ்நாடு & கேரளம்';
   }
 
   // ─── Time-Based Greeting ──────────────────────────────────────────────────

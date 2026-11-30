@@ -1,2 +1,8 @@
 <app-loader></app-loader>
+@if (animService.isAnimationActive() && animService.currentPlayingFestival(); as activeFest) {
+  <app-festival-animation
+    [festival]="activeFest"
+    (animationFinished)="animService.stopAnimation()">
+  </app-festival-animation>
+}
 <router-outlet></router-outlet>

@@ -76,177 +76,211 @@
       }
 
       <div class="hm__duo-pair">
-        <!-- ══ CHIBI NARUTO UZUMAKI SVG ══ -->
+        <span class="hm__duo-shadow" aria-hidden="true"></span>
+        <!-- ══ 3D CHIBI NARUTO UZUMAKI MODEL ══ -->
         <svg class="hm__chibi-svg hm__chibi-svg--naruto" viewBox="0 0 120 130" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="narutoHair" x1="0" y1="0" x2="0.8" y2="1">
-              <stop offset="0%" stop-color="#fde047"/>
-              <stop offset="55%" stop-color="#fbbf24"/>
-              <stop offset="100%" stop-color="#f59e0b"/>
+            <radialGradient id="n3dSkin" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#fff1db"/>
+              <stop offset="55%" stop-color="#fed7aa"/>
+              <stop offset="100%" stop-color="#e59a66"/>
+            </radialGradient>
+            <radialGradient id="n3dHair" cx="40%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </radialGradient>
+            <radialGradient id="n3dOrange" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fdba74"/>
+              <stop offset="55%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#9a3412"/>
+            </radialGradient>
+            <radialGradient id="n3dNavy" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="55%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </radialGradient>
+            <linearGradient id="n3dMetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="45%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
             </linearGradient>
-            <linearGradient id="narutoSuit" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fb923c"/>
-              <stop offset="100%" stop-color="#ea580c"/>
-            </linearGradient>
-            <radialGradient id="rasenganOrb" cx="50%" cy="50%" r="50%">
+            <radialGradient id="rasenganOrb" cx="45%" cy="40%" r="55%">
               <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="45%" stop-color="#38bdf8"/>
               <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
             </radialGradient>
+            <filter id="soft3d" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.35"/>
+            </filter>
           </defs>
 
-          <!-- Ninja Sandals & Legs -->
-          <g stroke="#231815" stroke-width="2.2" stroke-linejoin="round">
-            <rect x="40" y="111" width="12" height="7" rx="3" fill="#334155"/>
-            <rect x="64" y="112" width="12" height="7" rx="3" fill="#334155"/>
-            <rect x="42" y="115" width="8" height="3" rx="1" fill="#fed7aa"/>
-            <rect x="66" y="116" width="8" height="3" rx="1" fill="#fed7aa"/>
-            <path d="M40 94L39 112H52L55 101L61 101L64 113H77L75 94Z" fill="url(#narutoSuit)"/>
-            <rect x="36" y="96" width="5" height="9" rx="1.5" fill="#1e293b"/>
-            <path d="M39 101Q47 103 54 101" stroke="#cbd5e1" stroke-width="2" fill="none"/>
-          </g>
+          <g filter="url(#soft3d)">
+            <!-- 3D Ninja Sandals & Legs -->
+            <rect class="hm__n-foot-l" x="40" y="111" width="12" height="7" rx="3.5" fill="url(#n3dNavy)"/>
+            <rect class="hm__n-foot-r" x="64" y="112" width="12" height="7" rx="3.5" fill="url(#n3dNavy)"/>
+            <rect x="42" y="115" width="8" height="3" rx="1.5" fill="url(#n3dSkin)"/>
+            <rect x="66" y="116" width="8" height="3" rx="1.5" fill="url(#n3dSkin)"/>
+            <path class="hm__n-leg-l" d="M40 94L39 112H52L55 101L61 101L64 113H77L75 94Z" fill="url(#n3dOrange)"/>
+            <rect x="36" y="96" width="5" height="9" rx="2" fill="url(#n3dNavy)"/>
+            <path d="M39 101Q47 103 54 101" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
 
-          <!-- Jumpsuit Torso -->
-          <g stroke="#231815" stroke-width="2.2" stroke-linejoin="round">
-            <path d="M38 71Q57 67 74 71L76 95Q57 98 38 95Z" fill="url(#narutoSuit)"/>
-            <path d="M38 71Q57 67 74 71L75 83Q57 85 38 83Z" fill="#1e293b"/>
-            <line x1="56" y1="73" x2="56" y2="96" stroke="#231815" stroke-width="2"/>
-          </g>
+            <!-- 3D Jumpsuit Torso -->
+            <path d="M38 71Q57 67 74 71L76 95Q57 98 38 95Z" fill="url(#n3dOrange)"/>
+            <path d="M38 71Q57 67 74 71L75 83Q57 85 38 83Z" fill="url(#n3dNavy)"/>
+            <path d="M42 74Q56 72 70 74" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="56" y1="73" x2="56" y2="96" stroke="#0f172a" stroke-width="1.6"/>
 
-          <!-- Hip Fist & Raised Cheering Fist -->
-          <g stroke="#231815" stroke-width="2.2" stroke-linejoin="round">
-            <path d="M39 76L31 84L36 89L42 83" fill="#1e293b"/>
-            <circle cx="34" cy="87" r="5" fill="#fed7aa"/>
+            <!-- 3D Arms & Fists -->
+            <path d="M39 76L31 84L36 89L42 83" fill="url(#n3dNavy)"/>
+            <circle cx="34" cy="87" r="5" fill="url(#n3dSkin)"/>
             <g class="hm__chibi-paw-r">
-              <path d="M72 75L84 55L92 59L78 82Z" fill="#1e293b"/>
-              <circle cx="89" cy="54" r="6" fill="#fed7aa"/>
+              <path d="M72 75L84 55L92 59L78 82Z" fill="url(#n3dNavy)"/>
+              <circle cx="89" cy="54" r="6" fill="url(#n3dSkin)"/>
               @if (chibiMood() === 'spin' || chibiMood() === 'jump') {
-                <circle cx="89" cy="43" r="11" fill="url(#rasenganOrb)" stroke="none" class="hm__rasengan"/>
+                <circle cx="89" cy="43" r="11" fill="url(#rasenganOrb)" class="hm__rasengan"/>
               }
             </g>
+
+            <!-- 3D Volumetric Spiky Golden Hair -->
+            <path d="M26 51L14 40L27 36L19 22L35 24L33 9L48 18L56 5L64 18L79 9L76 24L92 22L84 36L96 41L83 51Z"
+                  fill="url(#n3dHair)"/>
+            <!-- Subtle hair rim highlight -->
+            <path d="M35 20L48 19L56 9L64 19L76 14" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round"/>
+
+            <!-- Chin Ambient Occlusion Shadow -->
+            <ellipse cx="56" cy="72" rx="14" ry="3.5" fill="rgba(124,45,18,0.28)"/>
+
+            <!-- 3D Rounded Chibi Head -->
+            <ellipse cx="55" cy="52" rx="25" ry="21" fill="url(#n3dSkin)"/>
+            <!-- Forehead specular gloss -->
+            <ellipse cx="46" cy="44" rx="8" ry="3" fill="rgba(255,255,255,0.22)"/>
+
+            <!-- 3D Konoha Headband -->
+            <path d="M29 38Q55 32 81 38L80 46Q55 40 30 46Z" fill="url(#n3dNavy)"/>
+            <rect x="44" y="34" width="22" height="10" rx="3" fill="url(#n3dMetal)"/>
+            <path d="M52 39C52 36.8 56 36.8 56 39C56 41 53.5 41.2 53.5 39.2M56 39L59 39" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
+
+            <!-- 3D Front Bangs -->
+            <path d="M31 45L36 51L42 44L50 50L58 43L66 50L75 45" fill="url(#n3dHair)"/>
+
+            <!-- Eyes -->
+            <g class="hm__chibi-eyes" stroke-linecap="round">
+              @if (chibiMood() === 'love') {
+                <path d="M39 54Q43 48 47 54" stroke="#ff4d8d" stroke-width="2.6"/>
+                <path d="M62 54Q66 48 70 54" stroke="#ff4d8d" stroke-width="2.6"/>
+              } @else if (chibiMood() === 'sleep') {
+                <path d="M39 54Q43 58 47 54" stroke="#64748b" stroke-width="2.4"/>
+                <path d="M62 54Q66 58 70 54" stroke="#64748b" stroke-width="2.4"/>
+              } @else {
+                <path d="M39 54Q43 49 47 54" stroke="#231815" stroke-width="2.4"/>
+                <path d="M62 54Q66 49 70 54" stroke="#231815" stroke-width="2.4"/>
+              }
+            </g>
+
+            <!-- Soft 3D Blush, Whiskers & Grin -->
+            <ellipse cx="37" cy="59" rx="4.5" ry="2.4" fill="#fb7185" opacity="0.45"/>
+            <ellipse cx="72" cy="59" rx="4.5" ry="2.4" fill="#fb7185" opacity="0.45"/>
+            <g stroke="#9a3412" stroke-width="1.2" stroke-linecap="round" opacity="0.7">
+              <line x1="31" y1="57" x2="36" y2="58"/>
+              <line x1="31" y1="60" x2="36" y2="60"/>
+              <line x1="32" y1="63" x2="37" y2="62"/>
+              <line x1="74" y1="58" x2="79" y2="57"/>
+              <line x1="74" y1="60" x2="79" y2="60"/>
+              <line x1="73" y1="62" x2="78" y2="63"/>
+            </g>
+            <path d="M44 59Q55 64 66 59Q64 68 55 68Q46 68 44 59Z" fill="#ffffff" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
           </g>
-
-          <!-- Spiky Golden Hair -->
-          <path d="M26 51L14 40L27 36L19 22L35 24L33 9L48 18L56 5L64 18L79 9L76 24L92 22L84 36L96 41L83 51Z"
-                fill="url(#narutoHair)" stroke="#231815" stroke-width="2.4" stroke-linejoin="round"/>
-
-          <!-- Chibi Head -->
-          <ellipse cx="55" cy="52" rx="25" ry="21" fill="#fed7aa" stroke="#231815" stroke-width="2.3"/>
-
-          <!-- Konoha Headband -->
-          <path d="M29 38Q55 32 81 38L80 46Q55 40 30 46Z" fill="#1e293b" stroke="#231815" stroke-width="2"/>
-          <rect x="44" y="34" width="22" height="10" rx="2.5" fill="#cbd5e1" stroke="#231815" stroke-width="1.8"/>
-          <path d="M52 39C52 36.8 56 36.8 56 39C56 41 53.5 41.2 53.5 39.2M56 39L59 39" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
-
-          <!-- Front Spiky Bangs -->
-          <path d="M31 45L36 51L42 44L50 50L58 43L66 50L75 45" fill="url(#narutoHair)" stroke="#231815" stroke-width="1.8" stroke-linejoin="round"/>
-
-          <!-- Eyes -->
-          <g class="hm__chibi-eyes" stroke-linecap="round">
-            @if (chibiMood() === 'love') {
-              <path d="M39 54Q43 48 47 54" stroke="#ff4d8d" stroke-width="2.6"/>
-              <path d="M62 54Q66 48 70 54" stroke="#ff4d8d" stroke-width="2.6"/>
-            } @else if (chibiMood() === 'sleep') {
-              <path d="M39 54Q43 58 47 54" stroke="#475569" stroke-width="2.4"/>
-              <path d="M62 54Q66 58 70 54" stroke="#475569" stroke-width="2.4"/>
-            } @else {
-              <path d="M39 54Q43 49 47 54" stroke="#231815" stroke-width="2.4"/>
-              <path d="M62 54Q66 49 70 54" stroke="#231815" stroke-width="2.4"/>
-            }
-          </g>
-
-          <!-- Rosy Cheeks, Whiskers & Big Toothy Grin -->
-          <ellipse cx="37" cy="59" rx="4.5" ry="2.4" fill="#fb7185" opacity="0.5"/>
-          <ellipse cx="72" cy="59" rx="4.5" ry="2.4" fill="#fb7185" opacity="0.5"/>
-          <g stroke="#231815" stroke-width="1.3" stroke-linecap="round" opacity="0.8">
-            <line x1="31" y1="57" x2="36" y2="58"/>
-            <line x1="31" y1="60" x2="36" y2="60"/>
-            <line x1="32" y1="63" x2="37" y2="62"/>
-            <line x1="74" y1="58" x2="79" y2="57"/>
-            <line x1="74" y1="60" x2="79" y2="60"/>
-            <line x1="73" y1="62" x2="78" y2="63"/>
-          </g>
-          <path d="M44 59Q55 64 66 59Q64 68 55 68Q46 68 44 59Z" fill="#ffffff" stroke="#231815" stroke-width="1.8" stroke-linejoin="round"/>
         </svg>
 
-        <!-- ══ CHIBI KURAMA (NINE-TAILS FOX) SVG ══ -->
+        <!-- ══ 3D CHIBI KURAMA (NINE-TAILS FOX) MODEL ══ -->
         <svg class="hm__chibi-svg hm__chibi-svg--kurama" viewBox="0 0 130 115" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="kuramaFur" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fb923c"/>
-              <stop offset="100%" stop-color="#ea580c"/>
-            </linearGradient>
-            <linearGradient id="kuramaTail" x1="0" y1="1" x2="0.5" y2="0">
-              <stop offset="0%" stop-color="#c2410c"/>
-              <stop offset="65%" stop-color="#fb923c"/>
-              <stop offset="100%" stop-color="#fde047"/>
+            <radialGradient id="k3dFur" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fdba74"/>
+              <stop offset="52%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#9a3412"/>
+            </radialGradient>
+            <radialGradient id="k3dDarkFur" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#9a3412"/>
+              <stop offset="100%" stop-color="#431407"/>
+            </radialGradient>
+            <linearGradient id="k3dTail" x1="0" y1="1" x2="0.5" y2="0">
+              <stop offset="0%" stop-color="#9a3412"/>
+              <stop offset="55%" stop-color="#f97316"/>
+              <stop offset="88%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#fef9c3"/>
             </linearGradient>
           </defs>
 
-          <!-- Nine-Tails Symmetrical Fan -->
-          <g class="hm__kurama-tails" stroke="#4a1d08" stroke-width="2.2" stroke-linejoin="round">
-            <path d="M48 82C26 84 12 74 10 64C20 65 30 62 42 70Z" fill="url(#kuramaTail)"/>
-            <path d="M82 82C104 84 118 74 120 64C110 65 100 62 88 70Z" fill="url(#kuramaTail)"/>
-            <path d="M46 74C24 68 14 54 14 42C24 47 34 52 44 64Z" fill="url(#kuramaTail)"/>
-            <path d="M84 74C106 68 116 54 116 42C106 47 96 52 86 64Z" fill="url(#kuramaTail)"/>
-            <path d="M48 64C28 50 24 32 30 20C38 30 43 44 50 58Z" fill="url(#kuramaTail)"/>
-            <path d="M82 64C102 50 106 32 100 20C92 30 87 44 80 58Z" fill="url(#kuramaTail)"/>
-            <path d="M54 58C44 36 44 18 52 10C58 22 60 38 60 56Z" fill="url(#kuramaTail)"/>
-            <path d="M76 58C86 36 86 18 78 10C72 22 70 38 70 56Z" fill="url(#kuramaTail)"/>
-            <path d="M65 56C56 34 58 14 65 6C72 14 74 34 65 56Z" fill="url(#kuramaTail)"/>
-          </g>
+          <g filter="url(#soft3d)">
+            <!-- 3D Nine-Tails Fan -->
+            <g class="hm__kurama-tails">
+              <path d="M48 82C26 84 12 74 10 64C20 65 30 62 42 70Z" fill="url(#k3dTail)"/>
+              <path d="M82 82C104 84 118 74 120 64C110 65 100 62 88 70Z" fill="url(#k3dTail)"/>
+              <path d="M46 74C24 68 14 54 14 42C24 47 34 52 44 64Z" fill="url(#k3dTail)"/>
+              <path d="M84 74C106 68 116 54 116 42C106 47 96 52 86 64Z" fill="url(#k3dTail)"/>
+              <path d="M48 64C28 50 24 32 30 20C38 30 43 44 50 58Z" fill="url(#k3dTail)"/>
+              <path d="M82 64C102 50 106 32 100 20C92 30 87 44 80 58Z" fill="url(#k3dTail)"/>
+              <path d="M54 58C44 36 44 18 52 10C58 22 60 38 60 56Z" fill="url(#k3dTail)"/>
+              <path d="M76 58C86 36 86 18 78 10C72 22 70 38 70 56Z" fill="url(#k3dTail)"/>
+              <path d="M65 56C56 34 58 14 65 6C72 14 74 34 65 56Z" fill="url(#k3dTail)"/>
+            </g>
 
-          <!-- Tall Pointed Fox Ears -->
-          <g class="hm__chibi-ear-l" stroke="#4a1d08" stroke-width="2.2" stroke-linejoin="round">
-            <path d="M41 49L34 17L55 37Z" fill="url(#kuramaFur)"/>
-            <path d="M43 45L38 24L52 38Z" fill="#5c210b"/>
-          </g>
-          <g class="hm__chibi-ear-r" stroke="#4a1d08" stroke-width="2.2" stroke-linejoin="round">
-            <path d="M89 49L96 17L75 37Z" fill="url(#kuramaFur)"/>
-            <path d="M87 45L92 24L78 38Z" fill="#5c210b"/>
-          </g>
+            <!-- 3D Fox Ears -->
+            <g class="hm__chibi-ear-l">
+              <path d="M41 49L34 17L55 37Z" fill="url(#k3dFur)"/>
+              <path d="M43 45L38 24L52 38Z" fill="url(#k3dDarkFur)"/>
+            </g>
+            <g class="hm__chibi-ear-r">
+              <path d="M89 49L96 17L75 37Z" fill="url(#k3dFur)"/>
+              <path d="M87 45L92 24L78 38Z" fill="url(#k3dDarkFur)"/>
+            </g>
 
-          <!-- Sitting Fox Body & Paws -->
-          <g stroke="#4a1d08" stroke-width="2.2" stroke-linejoin="round">
-            <ellipse cx="48" cy="89" rx="7" ry="10" fill="#ea580c"/>
-            <ellipse cx="82" cy="89" rx="7" ry="10" fill="#ea580c"/>
-            <ellipse cx="65" cy="86" rx="15" ry="14" fill="url(#kuramaFur)"/>
-            <path d="M56 76L55 98H62L63 85M67 85L68 98H75L74 76" fill="url(#kuramaFur)"/>
-            <ellipse cx="58" cy="98" rx="4.5" ry="3" fill="#fb923c"/>
-            <ellipse cx="72" cy="98" rx="4.5" ry="3" fill="#fb923c"/>
-          </g>
+            <!-- 3D Sitting Body & Paws -->
+            <ellipse class="hm__k-paw-fl" cx="48" cy="89" rx="7" ry="10" fill="#c2410c"/>
+            <ellipse class="hm__k-paw-fr" cx="82" cy="89" rx="7" ry="10" fill="#c2410c"/>
+            <ellipse cx="65" cy="86" rx="15" ry="14" fill="url(#k3dFur)"/>
+            <path d="M56 76L55 98H62L63 85M67 85L68 98H75L74 76" fill="url(#k3dFur)"/>
+            <ellipse cx="58" cy="98" rx="4.5" ry="3" fill="#fdba74"/>
+            <ellipse cx="72" cy="98" rx="4.5" ry="3" fill="#fdba74"/>
 
-          <!-- Fox Head with Cheek Tufts -->
-          <path d="M38 56C38 42 50 35 65 35C80 35 92 42 92 56L96 60L89 63L93 67C86 74 76 77 65 77C54 77 44 74 37 67L41 63L34 60Z"
-                fill="url(#kuramaFur)" stroke="#4a1d08" stroke-width="2.3" stroke-linejoin="round"/>
+            <!-- 3D Fox Head -->
+            <path d="M38 56C38 42 50 35 65 35C80 35 92 42 92 56L96 60L89 63L93 67C86 74 76 77 65 77C54 77 44 74 37 67L41 63L34 60Z"
+                  fill="url(#k3dFur)"/>
+            <!-- Forehead 3D Specular Gloss -->
+            <ellipse cx="61" cy="43" rx="10" ry="3.5" fill="rgba(255,255,255,0.22)"/>
 
-          <!-- Eye Markings & Eyes -->
-          <g class="hm__chibi-eyes">
-            @if (chibiMood() === 'love') {
-              <path d="M51 56Q55 50 59 56" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
-              <path d="M71 56Q75 50 79 56" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
-            } @else if (chibiMood() === 'sleep') {
-              <path d="M51 56Q55 60 59 56" stroke="#4a1d08" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M71 56Q75 60 79 56" stroke="#4a1d08" stroke-width="2.4" stroke-linecap="round"/>
-            } @else {
-              <path d="M47 50Q55 48 60 56Q58 63 50 61Q46 57 47 50Z" fill="#5c210b"/>
-              <path d="M83 50Q75 48 70 56Q72 63 80 61Q84 57 83 50Z" fill="#5c210b"/>
-              <circle cx="55" cy="56" r="4" fill="#1e1b18"/>
-              <circle cx="53.5" cy="54.2" r="1.6" fill="#ffffff"/>
-              <circle cx="75" cy="56" r="4" fill="#1e1b18"/>
-              <circle cx="73.5" cy="54.2" r="1.6" fill="#ffffff"/>
-            }
-          </g>
+            <!-- 3D Eye Markings & Glossy Eyes -->
+            <g class="hm__chibi-eyes">
+              @if (chibiMood() === 'love') {
+                <path d="M51 56Q55 50 59 56" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M71 56Q75 50 79 56" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
+              } @else if (chibiMood() === 'sleep') {
+                <path d="M51 56Q55 60 59 56" stroke="#431407" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M71 56Q75 60 79 56" stroke="#431407" stroke-width="2.4" stroke-linecap="round"/>
+              } @else {
+                <path d="M47 50Q55 48 60 56Q58 63 50 61Q46 57 47 50Z" fill="url(#k3dDarkFur)"/>
+                <path d="M83 50Q75 48 70 56Q72 63 80 61Q84 57 83 50Z" fill="url(#k3dDarkFur)"/>
+                <circle cx="55" cy="56" r="4" fill="#0f172a"/>
+                <circle cx="53.5" cy="54.2" r="1.7" fill="#ffffff"/>
+                <circle cx="56.4" cy="57.4" r="0.8" fill="#38bdf8"/>
+                <circle cx="75" cy="56" r="4" fill="#0f172a"/>
+                <circle cx="73.5" cy="54.2" r="1.7" fill="#ffffff"/>
+                <circle cx="76.4" cy="57.4" r="0.8" fill="#38bdf8"/>
+              }
+            </g>
 
-          <!-- Whiskers, Nose & Cheeky Grin -->
-          <g stroke="#4a1d08" stroke-width="1.3" stroke-linecap="round">
-            <line x1="40" y1="62" x2="47" y2="63"/>
-            <line x1="40" y1="65" x2="47" y2="65"/>
-            <line x1="83" y1="63" x2="90" y2="62"/>
-            <line x1="83" y1="65" x2="90" y2="65"/>
+            <!-- Whiskers, 3D Nose & Grin -->
+            <g stroke="#7c2d12" stroke-width="1.2" stroke-linecap="round" opacity="0.75">
+              <line x1="40" y1="62" x2="47" y2="63"/>
+              <line x1="40" y1="65" x2="47" y2="65"/>
+              <line x1="83" y1="63" x2="90" y2="62"/>
+              <line x1="83" y1="65" x2="90" y2="65"/>
+            </g>
+            <ellipse cx="65" cy="62" rx="2.8" ry="2" fill="#431407"/>
+            <path d="M54 66Q65 69 76 66Q74 73 65 73Q56 73 54 66Z" fill="#ffffff" stroke="#9a3412" stroke-width="1.2" stroke-linejoin="round"/>
           </g>
-          <ellipse cx="65" cy="62" rx="2.8" ry="2" fill="#4a1d08"/>
-          <path d="M54 66Q65 69 76 66Q74 73 65 73Q56 73 54 66Z" fill="#ffffff" stroke="#4a1d08" stroke-width="1.8" stroke-linejoin="round"/>
         </svg>
       </div>
     </button>

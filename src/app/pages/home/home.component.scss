@@ -1539,8 +1539,41 @@
     transform: scaleX(-1) translateZ(0);
   }
 
-  &--moving .hm__chibi-duo {
-    animation: chibiGlideBob 0.55s ease-in-out infinite !important;
+  // Walk animation: active on all limb classes when duo is moving
+  &--moving {
+    .hm__chibi-duo {
+      animation: chibiWalkBounce 0.44s ease-in-out infinite !important;
+    }
+    // Naruto left leg/foot  (pivot at ankle: 46,118)
+    .hm__n-leg-l {
+      transform-origin: 46px 103px;
+      animation: naruLegL 0.44s ease-in-out infinite;
+    }
+    .hm__n-foot-l {
+      transform-origin: 46px 118px;
+      animation: naruLegL 0.44s ease-in-out infinite;
+    }
+    // Naruto right leg/foot — half-cycle offset
+    .hm__n-leg-r {
+      transform-origin: 70px 103px;
+      animation: naruLegR 0.44s ease-in-out infinite;
+      animation-delay: 0.22s;
+    }
+    .hm__n-foot-r {
+      transform-origin: 70px 118px;
+      animation: naruLegR 0.44s ease-in-out infinite;
+      animation-delay: 0.22s;
+    }
+    // Kurama front paws bounce alternately
+    .hm__k-paw-fl {
+      transform-origin: 48px 89px;
+      animation: kuramaPawF 0.5s ease-in-out infinite;
+    }
+    .hm__k-paw-fr {
+      transform-origin: 82px 89px;
+      animation: kuramaPawF 0.5s ease-in-out infinite;
+      animation-delay: 0.25s;
+    }
   }
 }
 
@@ -1577,15 +1610,31 @@
 }
 
 .hm__duo-pair {
+  position: relative;
   display: inline-flex;
   align-items: flex-end;
   gap: 0;
-  transition: transform 0.3s ease;
+  perspective: 600px;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+  .hm__duo-shadow {
+    position: absolute;
+    bottom: -4px;
+    left: 10%;
+    right: 10%;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+    filter: blur(2px);
+    pointer-events: none;
+  }
 
   .hm__chibi-svg--naruto {
     width: 66px;
     height: 72px;
     flex-shrink: 0;
+    transform: rotateY(8deg);
 
     @media (max-width: 1024px) { width: 56px; height: 62px; }
     @media (max-width: 640px)  { width: 46px; height: 50px; }
@@ -1596,6 +1645,7 @@
     height: 60px;
     margin-left: -8px;
     flex-shrink: 0;
+    transform: rotateY(-8deg);
     animation: chibiFloat 3.4s ease-in-out infinite reverse;
 
     @media (max-width: 1024px) { width: 58px; height: 52px; margin-left: -7px; }
@@ -1684,8 +1734,8 @@
 
 .hm__chibi-zzz {
   position: absolute;
-  top: -12px;
-  right: -6px;
+  top: 6px;
+  right: -14px;
   pointer-events: none;
 
   i {
@@ -1706,6 +1756,33 @@
 @keyframes chibiGlideBob {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
   50%      { transform: translateY(-9px) rotate(3deg); }
+}
+
+// ── Walk / Run Leg Animations (applied when .hm__roam-stage--moving) ─────────
+// Naruto body walk bounce (replaces chibiGlideBob during movement)
+@keyframes chibiWalkBounce {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  25%      { transform: translateY(-6px) rotate(0deg); }
+  50%      { transform: translateY(-2px) rotate(1.5deg); }
+  75%      { transform: translateY(-6px) rotate(0deg); }
+}
+// Naruto left leg: swing forward then back
+@keyframes naruLegL {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30%      { transform: rotate(-20deg) translateY(-5px); }
+  70%      { transform: rotate(12deg) translateY(2px); }
+}
+// Naruto right leg: mirror offset
+@keyframes naruLegR {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30%      { transform: rotate(12deg) translateY(2px); }
+  70%      { transform: rotate(-20deg) translateY(-5px); }
+}
+// Kurama front paw: bounce up and down
+@keyframes kuramaPawF {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40%      { transform: translateY(-8px) rotate(-10deg); }
+  70%      { transform: translateY(-2px) rotate(5deg); }
 }
 
 @keyframes chibiSleep {
@@ -3170,8 +3247,41 @@
     transform: scaleX(-1) translateZ(0);
   }
 
-  &--moving .hm__chibi-duo {
-    animation: chibiGlideBob 0.55s ease-in-out infinite !important;
+  // Walk animation: active on all limb classes when duo is moving
+  &--moving {
+    .hm__chibi-duo {
+      animation: chibiWalkBounce 0.44s ease-in-out infinite !important;
+    }
+    // Naruto left leg/foot  (pivot at ankle: 46,118)
+    .hm__n-leg-l {
+      transform-origin: 46px 103px;
+      animation: naruLegL 0.44s ease-in-out infinite;
+    }
+    .hm__n-foot-l {
+      transform-origin: 46px 118px;
+      animation: naruLegL 0.44s ease-in-out infinite;
+    }
+    // Naruto right leg/foot — half-cycle offset
+    .hm__n-leg-r {
+      transform-origin: 70px 103px;
+      animation: naruLegR 0.44s ease-in-out infinite;
+      animation-delay: 0.22s;
+    }
+    .hm__n-foot-r {
+      transform-origin: 70px 118px;
+      animation: naruLegR 0.44s ease-in-out infinite;
+      animation-delay: 0.22s;
+    }
+    // Kurama front paws bounce alternately
+    .hm__k-paw-fl {
+      transform-origin: 48px 89px;
+      animation: kuramaPawF 0.5s ease-in-out infinite;
+    }
+    .hm__k-paw-fr {
+      transform-origin: 82px 89px;
+      animation: kuramaPawF 0.5s ease-in-out infinite;
+      animation-delay: 0.25s;
+    }
   }
 }
 
@@ -3208,15 +3318,31 @@
 }
 
 .hm__duo-pair {
+  position: relative;
   display: inline-flex;
   align-items: flex-end;
   gap: 0;
-  transition: transform 0.3s ease;
+  perspective: 600px;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+  .hm__duo-shadow {
+    position: absolute;
+    bottom: -4px;
+    left: 10%;
+    right: 10%;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+    filter: blur(2px);
+    pointer-events: none;
+  }
 
   .hm__chibi-svg--naruto {
     width: 66px;
     height: 72px;
     flex-shrink: 0;
+    transform: rotateY(8deg);
 
     @media (max-width: 1024px) { width: 56px; height: 62px; }
     @media (max-width: 640px)  { width: 46px; height: 50px; }
@@ -3227,6 +3353,7 @@
     height: 60px;
     margin-left: -8px;
     flex-shrink: 0;
+    transform: rotateY(-8deg);
     animation: chibiFloat 3.4s ease-in-out infinite reverse;
 
     @media (max-width: 1024px) { width: 58px; height: 52px; margin-left: -7px; }
@@ -3315,8 +3442,8 @@
 
 .hm__chibi-zzz {
   position: absolute;
-  top: -12px;
-  right: -6px;
+  top: 6px;
+  right: -14px;
   pointer-events: none;
 
   i {
@@ -3337,6 +3464,33 @@
 @keyframes chibiGlideBob {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
   50%      { transform: translateY(-9px) rotate(3deg); }
+}
+
+// ── Walk / Run Leg Animations (applied when .hm__roam-stage--moving) ─────────
+// Naruto body walk bounce (replaces chibiGlideBob during movement)
+@keyframes chibiWalkBounce {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  25%      { transform: translateY(-6px) rotate(0deg); }
+  50%      { transform: translateY(-2px) rotate(1.5deg); }
+  75%      { transform: translateY(-6px) rotate(0deg); }
+}
+// Naruto left leg: swing forward then back
+@keyframes naruLegL {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30%      { transform: rotate(-20deg) translateY(-5px); }
+  70%      { transform: rotate(12deg) translateY(2px); }
+}
+// Naruto right leg: mirror offset
+@keyframes naruLegR {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30%      { transform: rotate(12deg) translateY(2px); }
+  70%      { transform: rotate(-20deg) translateY(-5px); }
+}
+// Kurama front paw: bounce up and down
+@keyframes kuramaPawF {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40%      { transform: translateY(-8px) rotate(-10deg); }
+  70%      { transform: translateY(-2px) rotate(5deg); }
 }
 
 @keyframes chibiSleep {

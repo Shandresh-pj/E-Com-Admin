@@ -8,17 +8,11 @@
     <div class="hm__gradient-orb hm__gradient-orb--1"></div>
     <div class="hm__gradient-orb hm__gradient-orb--2"></div>
     <div class="hm__gradient-orb hm__gradient-orb--3"></div>
-    <!-- Sunlit Anime Sky Rays (Light Mode) -->
-    <div class="hm__sunbeams">
-      <div class="hm__sunbeam hm__sunbeam--1"></div>
-      <div class="hm__sunbeam hm__sunbeam--2"></div>
-    </div>
     <!-- Twinkling Starfield & Shooting Meteors (Dark Mode) -->
     <div class="hm__stars"></div>
     <div class="hm__shooting-stars">
       <span class="hm__meteor hm__meteor--1"></span>
       <span class="hm__meteor hm__meteor--2"></span>
-      <span class="hm__meteor hm__meteor--3"></span>
     </div>
     <!-- Drifting Anime Sakura / Energy Petals -->
     <div class="hm__sakura-layer">
@@ -28,15 +22,8 @@
       <span class="hm__petal"></span>
       <span class="hm__petal"></span>
       <span class="hm__petal"></span>
-      <span class="hm__petal"></span>
-      <span class="hm__petal"></span>
-      <span class="hm__petal"></span>
-      <span class="hm__petal"></span>
     </div>
     <div class="hm__particles">
-      <span class="hm__particle"></span>
-      <span class="hm__particle"></span>
-      <span class="hm__particle"></span>
       <span class="hm__particle"></span>
       <span class="hm__particle"></span>
       <span class="hm__particle"></span>
@@ -110,20 +97,23 @@
               <stop offset="45%" stop-color="#38bdf8"/>
               <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
             </radialGradient>
-            <filter id="soft3d" x="-15%" y="-15%" width="130%" height="130%">
-              <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.35"/>
-            </filter>
           </defs>
 
-          <g filter="url(#soft3d)">
+          <g>
             <!-- 3D Ninja Sandals & Legs -->
-            <rect class="hm__n-foot-l" x="40" y="111" width="12" height="7" rx="3.5" fill="url(#n3dNavy)"/>
-            <rect class="hm__n-foot-r" x="64" y="112" width="12" height="7" rx="3.5" fill="url(#n3dNavy)"/>
-            <rect x="42" y="115" width="8" height="3" rx="1.5" fill="url(#n3dSkin)"/>
-            <rect x="66" y="116" width="8" height="3" rx="1.5" fill="url(#n3dSkin)"/>
-            <path class="hm__n-leg-l" d="M40 94L39 112H52L55 101L61 101L64 113H77L75 94Z" fill="url(#n3dOrange)"/>
-            <rect x="36" y="96" width="5" height="9" rx="2" fill="url(#n3dNavy)"/>
-            <path d="M39 101Q47 103 54 101" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+            <path d="M40 94H75V102H40Z" fill="url(#n3dOrange)"/>
+            <g class="hm__n-leg-l">
+              <path d="M40 97L39 112H52L54 97Z" fill="url(#n3dOrange)"/>
+              <rect x="36" y="96" width="5" height="9" rx="2" fill="url(#n3dNavy)"/>
+              <path d="M39 101Q47 103 54 101" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+              <rect x="40" y="111" width="12" height="7" rx="3.5" fill="url(#n3dNavy)"/>
+              <rect x="42" y="115" width="8" height="3" rx="1.5" fill="url(#n3dSkin)"/>
+            </g>
+            <g class="hm__n-leg-r">
+              <path d="M60 97L64 113H77L75 97Z" fill="url(#n3dOrange)"/>
+              <rect x="64" y="112" width="12" height="7" rx="3.5" fill="url(#n3dNavy)"/>
+              <rect x="66" y="116" width="8" height="3" rx="1.5" fill="url(#n3dSkin)"/>
+            </g>
 
             <!-- 3D Jumpsuit Torso -->
             <path d="M38 71Q57 67 74 71L76 95Q57 98 38 95Z" fill="url(#n3dOrange)"/>
@@ -213,7 +203,7 @@
             </linearGradient>
           </defs>
 
-          <g filter="url(#soft3d)">
+          <g>
             <!-- 3D Nine-Tails Fan -->
             <g class="hm__kurama-tails">
               <path d="M48 82C26 84 12 74 10 64C20 65 30 62 42 70Z" fill="url(#k3dTail)"/>
@@ -238,12 +228,17 @@
             </g>
 
             <!-- 3D Sitting Body & Paws -->
-            <ellipse class="hm__k-paw-fl" cx="48" cy="89" rx="7" ry="10" fill="#c2410c"/>
-            <ellipse class="hm__k-paw-fr" cx="82" cy="89" rx="7" ry="10" fill="#c2410c"/>
+            <ellipse cx="48" cy="89" rx="7" ry="10" fill="#c2410c"/>
+            <ellipse cx="82" cy="89" rx="7" ry="10" fill="#c2410c"/>
             <ellipse cx="65" cy="86" rx="15" ry="14" fill="url(#k3dFur)"/>
-            <path d="M56 76L55 98H62L63 85M67 85L68 98H75L74 76" fill="url(#k3dFur)"/>
-            <ellipse cx="58" cy="98" rx="4.5" ry="3" fill="#fdba74"/>
-            <ellipse cx="72" cy="98" rx="4.5" ry="3" fill="#fdba74"/>
+            <g class="hm__k-paw-fl">
+              <path d="M56 76L55 98H62L63 85Z" fill="url(#k3dFur)"/>
+              <ellipse cx="58" cy="98" rx="4.5" ry="3" fill="#fdba74"/>
+            </g>
+            <g class="hm__k-paw-fr">
+              <path d="M67 85L68 98H75L74 76Z" fill="url(#k3dFur)"/>
+              <ellipse cx="72" cy="98" rx="4.5" ry="3" fill="#fdba74"/>
+            </g>
 
             <!-- 3D Fox Head -->
             <path d="M38 56C38 42 50 35 65 35C80 35 92 42 92 56L96 60L89 63L93 67C86 74 76 77 65 77C54 77 44 74 37 67L41 63L34 60Z"
@@ -471,25 +466,12 @@
                     <stop offset="75%" stop-color="#ff4d8d"/>
                     <stop offset="100%" stop-color="#f59e0b"/>
                   </linearGradient>
-                  <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="2.5" result="blur"/>
-                    <feMerge>
-                      <feMergeNode in="blur"/>
-                      <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                  </filter>
                 </defs>
                 <!-- Subtle grid background lines -->
                 <line x1="0" y1="25" x2="400" y2="25" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4" stroke-width="1"/>
                 <line x1="0" y1="55" x2="400" y2="55" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4" stroke-width="1"/>
                 <path d="M0 75 Q50 55 100 60 T200 35 T300 25 T400 8 L400 90 L0 90Z" fill="url(#chartArea)"/>
-                <path id="heroCurvePath" d="M0 75 Q50 55 100 60 T200 35 T300 25 T400 8" fill="none" stroke="url(#chartLine)" stroke-width="3" stroke-linecap="round" class="hm__chart-line" filter="url(#neonGlow)"/>
-                <!-- Traveling glowing telemetry packet -->
-                <circle r="4" fill="#f59e0b" filter="url(#neonGlow)">
-                  <animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
-                    <mpath href="#heroCurvePath"/>
-                  </animateMotion>
-                </circle>
+                <path id="heroCurvePath" d="M0 75 Q50 55 100 60 T200 35 T300 25 T400 8" fill="none" stroke="url(#chartLine)" stroke-width="3" stroke-linecap="round" class="hm__chart-line"/>
                 <!-- Radar ripple beacon node -->
                 <circle cx="400" cy="8" r="14" class="hm__chart-ripple"/>
                 <circle cx="400" cy="8" r="8" class="hm__chart-pulse"/>
@@ -615,7 +597,7 @@
               <div class="hm__phone-notch">
                 <span class="hm__phone-island"></span>
               </div>
-              <div class="hm__phone-screen" [style.--role-color]="getActiveRoleApp().color">
+              <div class="hm__phone-screen" [style.--role-color]="activeRoleApp().color">
                 <!-- Status Top Bar -->
                 <div class="hm__phone-topbar">
                   <span class="hm__phone-time">09:41</span>
@@ -627,12 +609,12 @@
 
                 <!-- User Profile Header -->
                 <div class="hm__phone-header-user">
-                  <div class="hm__user-avatar" [style.background]="getActiveRoleApp().color">
-                    {{ getActiveRoleApp().name.substring(0,2).toUpperCase() }}
+                  <div class="hm__user-avatar" [style.background]="activeRoleApp().color">
+                    {{ activeRoleApp().name.substring(0,2).toUpperCase() }}
                   </div>
                   <div class="hm__user-meta">
                     <span class="hm__user-greet">Hello, Enterprise User</span>
-                    <strong class="hm__user-name">{{ getActiveRoleApp().name }} Mobile</strong>
+                    <strong class="hm__user-name">{{ activeRoleApp().name }} Mobile</strong>
                   </div>
                   <div class="hm__phone-action-btn">
                     <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -650,9 +632,9 @@
                 </div>
 
                 <!-- Hero Challenge/Banner Card -->
-                <div class="hm__phone-hero-card" [style.background]="'linear-gradient(135deg, ' + getActiveRoleApp().color + ' 0%, #38bdf8 100%)'">
+                <div class="hm__phone-hero-card" [style.background]="'linear-gradient(135deg, ' + activeRoleApp().color + ' 0%, #38bdf8 100%)'">
                   <div class="hm__phc-badge">LIVE SYNC ACTIVE</div>
-                  <h4 class="hm__phc-title">{{ getActiveRoleApp().subtitle }}</h4>
+                  <h4 class="hm__phc-title">{{ activeRoleApp().subtitle }}</h4>
                   <div class="hm__phc-avatars">
                     <span class="hm__phc-av">SK</span>
                     <span class="hm__phc-av">VK</span>
@@ -678,9 +660,9 @@
 
                 <!-- Interactive App Feature List Rows -->
                 <div class="hm__phone-list">
-                  @for (feat of getActiveRoleApp().features; track $index; let i = $index) {
+                  @for (feat of activeRoleApp().features; track $index; let i = $index) {
                     <div class="hm__phone-list-row">
-                      <div class="hm__plr-icon" [style.color]="getActiveRoleApp().color">
+                      <div class="hm__plr-icon" [style.color]="activeRoleApp().color">
                         <svg viewBox="0 0 24 24" fill="none"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                       </div>
                       <span class="hm__plr-text">{{ feat }}</span>
@@ -748,36 +730,36 @@
 
           <!-- Role Info Card -->
           <div class="hm__role-info">
-            <div class="hm__role-header" [style.--role-color]="getActiveRoleApp().color">
-              <h3 class="hm__role-name">{{ getActiveRoleApp().name }} Application</h3>
-              <p class="hm__role-subtitle">{{ getActiveRoleApp().subtitle }}</p>
+            <div class="hm__role-header" [style.--role-color]="activeRoleApp().color">
+              <h3 class="hm__role-name">{{ activeRoleApp().name }} Application</h3>
+              <p class="hm__role-subtitle">{{ activeRoleApp().subtitle }}</p>
             </div>
             <div class="hm__role-meta">
               <div class="hm__meta-item">
                 <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="2" width="14" height="20" rx="3" stroke="currentColor" stroke-width="2"/><path d="M12 18H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <div>
                   <span class="hm__meta-label">Platforms</span>
-                  <span class="hm__meta-value">{{ getActiveRoleApp().platform }}</span>
+                  <span class="hm__meta-value">{{ activeRoleApp().platform }}</span>
                 </div>
               </div>
               <div class="hm__meta-item">
                 <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <div>
                   <span class="hm__meta-label">Availability</span>
-                  <span class="hm__meta-value">{{ getActiveRoleApp().status === 'live' ? 'Production Ready' : 'Launching Soon' }}</span>
+                  <span class="hm__meta-value">{{ activeRoleApp().status === 'live' ? 'Production Ready' : 'Launching Soon' }}</span>
                 </div>
               </div>
             </div>
             <div class="hm__role-features">
-              @for (feat of getActiveRoleApp().features; track $index) {
+              @for (feat of activeRoleApp().features; track $index) {
                 <div class="hm__feature-row">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M5 13L9 17L19 7" [attr.stroke]="getActiveRoleApp().color" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M5 13L9 17L19 7" [attr.stroke]="activeRoleApp().color" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   <span>{{ feat }}</span>
                 </div>
               }
             </div>
-            <a routerLink="/contact" class="hm__btn hm__btn--primary hm__btn--full-cta" [style.background]="getActiveRoleApp().color">
-              {{ getActiveRoleApp().status === 'live' ? 'Access Application' : 'Request Early Access' }}
+            <a routerLink="/contact" class="hm__btn hm__btn--primary hm__btn--full-cta" [style.background]="activeRoleApp().color">
+              {{ activeRoleApp().status === 'live' ? 'Access Application' : 'Request Early Access' }}
               <svg viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
           </div>

@@ -66,6 +66,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private chibiMoodIndex = 0;
   private chibiBurstTimer: ReturnType<typeof setTimeout> | null = null;
   private roamTimer: ReturnType<typeof setTimeout> | null = null;
+  private counterRafId: number | null = null;
+  private isHeroVisible = true;
 
   switchChibiCharacter(event?: Event) {
     if (event) event.stopPropagation();
@@ -120,6 +122,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.ngZone.runOutsideAngular(() => {
       const step = () => {
+        if (document.hidden) {
+          this.roamTimer = setTimeout(step, 1500);
+          return;
+        }
         const isMobile = window.innerWidth <= 768;
         const minX = isMobile ? 6 : 5;
         const maxX = isMobile ? 74 : 86;
@@ -359,12 +365,16 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   ];
 
+  activeRoleApp = computed<RoleApp>(() =>
+    this.roleApps.find(r => r.id === this.activeRole()) || this.roleApps[0]
+  );
+
   setActiveRole(roleId: string) {
     this.activeRole.set(roleId);
   }
 
   getActiveRoleApp(): RoleApp {
-    return this.roleApps.find(r => r.id === this.activeRole()) || this.roleApps[0];
+    return this.activeRoleApp();
   }
 
   // ══════════════════════════════════════════════════════════════════════
@@ -528,9 +538,17 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => this.showCookieBanner.set(true), 1200);
     }
 
-    // Scroll listener
-    this.scrollListener = () => { this.isScrolled.set(window.scrollY > 60); };
-    window.addEventListener('scroll', this.scrollListener, { passive: true });
+    // Scroll listener outside Angular zone — triggers CD only on threshold cross
+    this.scrollListener = () => {
+      const scrolled = window.scrollY > 60;
+      if (scrolled !== this.isScrolled()) {
+        this.isScrolled.set(scrolled);
+        this.cdr.detectChanges();
+      }
+    };
+    this.ngZone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.scrollListener, { passive: true });
+    });
 
     // Typing animation
     this.startTyping();
@@ -539,12 +557,15 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.startChibiRoaming();
 
     // Auto-start counters
-    setTimeout(() => {
-      if (!this.countersStarted) {
-        this.countersStarted = true;
-        this.startCounters();
-      }
-    }, 400);
+    this.ngZone.runOutsideAngular(() => {
+      const t = setTimeout(() => {
+        if (!this.countersStarted) {
+          this.countersStarted = true;
+          this.startCounters();
+        }
+      }, 400);
+      this.intervals.push(t);
+    });
   }
 
   ngAfterViewInit() {
@@ -554,73 +575,85 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ── Scroll Reveal ─────────────────────────────────────────────────────
   private initScrollReveal() {
-    const targets = document.querySelectorAll('[data-reveal]');
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed');
-            const sid = (entry.target as HTMLElement).dataset['reveal'];
-            if ((sid === 'stats' || sid === 'telemetry') && !this.countersStarted) {
-              this.countersStarted = true;
-              this.startCounters();
-            }
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
-    );
-    targets.forEach((el) => {
-      obs.observe(el);
-      const rect = el.getBoundingClientRect();
-      if (rect.top <= window.innerHeight * 0.95) {
-        el.classList.add('revealed');
-        const sid = (el as HTMLElement).dataset['reveal'];
-        if ((sid === 'stats' || sid === 'telemetry') && !this.countersStarted) {
-          this.countersStarted = true;
-          this.startCounters();
-        }
+    this.ngZone.runOutsideAngular(() => {
+      const heroEl = document.querySelector('.hm__hero');
+      if (heroEl) {
+        const heroObs = new IntersectionObserver(
+          (entries) => {
+            this.isHeroVisible = entries[0]?.isIntersecting ?? true;
+          },
+          { threshold: 0.01 }
+        );
+        heroObs.observe(heroEl);
+        this.observers.push(heroObs);
       }
+
+      const targets = document.querySelectorAll('[data-reveal]');
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              const sid = (entry.target as HTMLElement).dataset['reveal'];
+              if ((sid === 'stats' || sid === 'telemetry') && !this.countersStarted) {
+                this.countersStarted = true;
+                this.startCounters();
+              }
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+      );
+      targets.forEach((el) => {
+        obs.observe(el);
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.95) {
+          el.classList.add('revealed');
+          const sid = (el as HTMLElement).dataset['reveal'];
+          if ((sid === 'stats' || sid === 'telemetry') && !this.countersStarted) {
+            this.countersStarted = true;
+            this.startCounters();
+          }
+        }
+      });
+      this.observers.push(obs);
     });
-    this.observers.push(obs);
   }
 
-  // ── Counter Animations ────────────────────────────────────────────────
+  // ── Counter Animations (Single Batched rAF Loop) ──────────────────────
   private startCounters() {
-    this.animateCounter(this.usersCount,    12000,    1800);
-    this.animateCounter(this.productsCount, 850000,   2000);
-    this.animateCounter(this.invoicesCount, 3200000,  2200);
-    this.animateDecimalCounter(this.uptimeVal, 99.98, 1500);
-    this.cdr.markForCheck();
-  }
-
-  private animateCounter(sig: ReturnType<typeof signal<number>>, target: number, duration: number) {
     const start = performance.now();
+    let lastEmit = 0;
+
     this.ngZone.runOutsideAngular(() => {
       const tick = (now: number) => {
-        const elapsed  = now - start;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased    = 1 - Math.pow(1 - progress, 3);
-        sig.set(Math.round(eased * target));
-        this.cdr.detectChanges();
-        if (progress < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-  }
+        const elapsed = now - start;
+        const maxDur = 2200;
 
-  private animateDecimalCounter(sig: ReturnType<typeof signal<number>>, target: number, duration: number) {
-    const start = performance.now();
-    this.ngZone.runOutsideAngular(() => {
-      const tick = (now: number) => {
-        const elapsed  = now - start;
-        const progress = Math.min(elapsed / duration, 1);
-        sig.set(Number((progress * target).toFixed(2)));
-        this.cdr.detectChanges();
-        if (progress < 1) requestAnimationFrame(tick);
+        if (now - lastEmit >= 32 || elapsed >= maxDur) {
+          lastEmit = now;
+
+          const pUsers    = Math.min(elapsed / 1800, 1);
+          const pProducts = Math.min(elapsed / 2000, 1);
+          const pInvoices = Math.min(elapsed / 2200, 1);
+          const pUptime   = Math.min(elapsed / 1500, 1);
+
+          this.usersCount.set(Math.round((1 - Math.pow(1 - pUsers, 3)) * 12000));
+          this.productsCount.set(Math.round((1 - Math.pow(1 - pProducts, 3)) * 850000));
+          this.invoicesCount.set(Math.round((1 - Math.pow(1 - pInvoices, 3)) * 3200000));
+          this.uptimeVal.set(Number((pUptime * 99.98).toFixed(2)));
+          this.cdr.detectChanges();
+        }
+
+        if (elapsed < maxDur) {
+          this.counterRafId = requestAnimationFrame(tick);
+        } else {
+          this.counterRafId = null;
+        }
       };
-      requestAnimationFrame(tick);
+
+      this.counterRafId = requestAnimationFrame(tick);
     });
   }
 
@@ -628,6 +661,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private startTyping() {
     this.ngZone.runOutsideAngular(() => {
       const typeStep = () => {
+        if (!this.isHeroVisible || document.hidden) {
+          const t = setTimeout(typeStep, 450);
+          this.intervals.push(t);
+          return;
+        }
         const current = this.headlines[this.headlineIndex];
         if (!this.isDeleting) {
           this.typedText.set(current.substring(0, this.charIndex + 1));
@@ -648,7 +686,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
         this.cdr.detectChanges();
-        const delay = this.isDeleting ? 60 : 100;
+        const delay = this.isDeleting ? 65 : 105;
         const t = setTimeout(typeStep, delay);
         this.intervals.push(t);
       };
@@ -738,5 +776,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.intervals.forEach(t => clearTimeout(t));
     if (this.chibiBurstTimer) clearTimeout(this.chibiBurstTimer);
     if (this.roamTimer) clearTimeout(this.roamTimer);
+    if (this.counterRafId !== null && isPlatformBrowser(this.platformId)) {
+      cancelAnimationFrame(this.counterRafId);
+    }
   }
 }

@@ -15,18 +15,16 @@ import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { NavService } from '../../../../services/nav.service';
 
-import { TranslateModule } from '@ngx-translate/core';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from 'src/app/material.module';
 import { CommonModule } from '@angular/common';
-
+import { TablerIconsModule } from 'angular-tabler-icons';
 import { I18nService } from 'src/app/services/i18n.service';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
 import { effect } from '@angular/core';
+import { MaterialModule } from 'src/app/material.module';
 
 @Component({
   selector: 'app-nav-item',
-  imports: [TranslateModule, TablerIconsModule, MaterialModule, CommonModule, AppTranslatePipe],
+  imports: [TablerIconsModule, MaterialModule, CommonModule, AppTranslatePipe],
   templateUrl: './nav-item.component.html',
   styleUrls: [],
 })
@@ -49,7 +47,12 @@ export class AppNavItemComponent implements OnChanges, OnInit, OnDestroy {
     public router: Router,
     private cdr: ChangeDetectorRef,
     public i18n: I18nService
-  ) {}
+  ) {
+    effect(() => {
+      this.i18n.dictionary();
+      this.cdr.markForCheck();
+    });
+  }
 
   ngOnInit() {
     this.active = this.isMenuActive(this.item);

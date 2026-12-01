@@ -11,6 +11,8 @@ import { FestivalDateService } from '../../services/festival-date.service';
 import { FestivalAnimationService } from '../../services/festival-animation.service';
 import { AuthService } from '../../Securities/Services/auth.service';
 import { CalendarFestivalItem } from '../../models/festival.model';
+import { I18nService } from '../../services/i18n.service';
+import { AppTranslatePipe } from '../../pipes/app-translate.pipe';
 
 @Component({
   selector: 'app-festival-calendar-dialog',
@@ -22,7 +24,8 @@ import { CalendarFestivalItem } from '../../models/festival.model';
     MatIconModule,
     MatButtonModule,
     MatSlideToggleModule,
-    MatTooltipModule
+    MatTooltipModule,
+    AppTranslatePipe
   ],
   templateUrl: './festival-calendar-dialog.component.html',
   styleUrl: './festival-calendar-dialog.component.scss',
@@ -30,7 +33,7 @@ import { CalendarFestivalItem } from '../../models/festival.model';
 })
 export class FestivalCalendarDialogComponent implements OnInit {
   public selectedYear = signal<number>(2026);
-  public selectedState = signal<string>('ALL');
+  public selectedState = signal<string>('TN');
   public selectedCategory = signal<string>('ALL');
   public holidayOnly = signal<boolean>(false);
   public searchQuery = signal<string>('');
@@ -48,15 +51,15 @@ export class FestivalCalendarDialogComponent implements OnInit {
   public isSaving = signal<boolean>(false);
   public saveNotice = signal<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  public readonly CATEGORIES = [
-    { code: 'ALL', label: 'அனைத்து வகைகள்' },
-    { code: 'NATIONAL', label: 'தேசியத் திருவிழா' },
-    { code: 'REGIONAL', label: 'தமிழ்நாடு & கேரளப் பண்பாடு' },
-    { code: 'HINDU', label: 'இந்துப் பண்டிகை' },
-    { code: 'MUSLIM', label: 'இஸ்லாமியப் பெருநாள்' },
-    { code: 'CHRISTIAN', label: 'கிறிஸ்தவப் பெருவிழா' },
-    { code: 'BUDDHIST', label: 'பௌத்த நன்னாள்' },
-    { code: 'JAIN', label: 'சமணத் திருநாள்' }
+  public readonly CATEGORY_CODES = [
+    'ALL',
+    'NATIONAL',
+    'REGIONAL',
+    'HINDU',
+    'MUSLIM',
+    'CHRISTIAN',
+    'BUDDHIST',
+    'JAIN'
   ];
 
   public readonly YEARS = [2025, 2026, 2027, 2028];
@@ -73,6 +76,7 @@ export class FestivalCalendarDialogComponent implements OnInit {
     public dateService: FestivalDateService,
     private animService: FestivalAnimationService,
     public auth: AuthService,
+    public i18n: I18nService,
     private dialogRef: MatDialogRef<FestivalCalendarDialogComponent>,
     @Optional() @Inject(MAT_DIALOG_DATA) public dialogData?: { isSuperAdmin?: boolean }
   ) {}
@@ -82,7 +86,7 @@ export class FestivalCalendarDialogComponent implements OnInit {
     if (this.YEARS.includes(currentYear)) {
       this.selectedYear.set(currentYear);
     }
-    this.selectedState.set(this.calendarService.selectedState());
+    this.selectedState.set('TN');
     this.fetchCalendar();
   }
 
@@ -106,7 +110,6 @@ export class FestivalCalendarDialogComponent implements OnInit {
 
   /**
    * Available to ALL roles: View festival animation & wish (Ceremonial sound + animation)
-   * Strictly DOES NOT alter the system date.
    */
   public viewFestivalWish(fest: CalendarFestivalItem): void {
     this.animService.playAnimation(
@@ -124,8 +127,8 @@ export class FestivalCalendarDialogComponent implements OnInit {
     if (event) event.stopPropagation();
     if (!this.isSuperAdmin) return;
     this.editingFestival.set(fest);
-    this.editFormTitle.set(fest.greeting_title || `${fest.name} நல்வாழ்த்துக்கள்`);
-    this.editFormMessage.set(fest.greeting_message || fest.description || '');
+    this.editFormTitle.set(this.calendarService.getLocalizedGreetingTitle(fest));
+    this.editFormMessage.set(this.calendarService.getLocalizedMessage(fest));
     this.editFormSignificance.set(fest.significance || '');
     this.editFormHoliday.set(Boolean(fest.is_gazetted_holiday));
     this.saveNotice.set(null);
@@ -156,7 +159,7 @@ export class FestivalCalendarDialogComponent implements OnInit {
           tithi_name: fest.tithi_name,
           is_gazetted_holiday: this.editFormHoliday(),
           is_restricted_holiday: fest.is_restricted_holiday,
-          regional_holiday_states: fest.regional_holiday_states || ['TN', 'KL']
+          regional_holiday_states: ['TN']
         }
       ]
     };
@@ -167,7 +170,7 @@ export class FestivalCalendarDialogComponent implements OnInit {
         if (res?.success) {
           this.saveNotice.set({
             type: 'success',
-            message: 'திருவிழா விவரங்கள் தரவுத்தளத்தில் வெற்றிகரமாக சேமிக்கப்பட்டன!'
+            message: this.i18n.translate('festival.save_success')
           });
           this.fetchCalendar();
           setTimeout(() => {
@@ -176,7 +179,7 @@ export class FestivalCalendarDialogComponent implements OnInit {
         } else {
           this.saveNotice.set({
             type: 'error',
-            message: res?.message || 'சேமிப்பதில் பிழை ஏற்பட்டது.'
+            message: res?.message || this.i18n.translate('festival.save_error')
           });
         }
       },
@@ -184,15 +187,16 @@ export class FestivalCalendarDialogComponent implements OnInit {
         this.isSaving.set(false);
         this.saveNotice.set({
           type: 'error',
-          message: 'திருவிழா விவரங்களைச் சேமிக்க முடியவில்லை.'
+          message: this.i18n.translate('festival.save_failed')
         });
       }
     });
   }
 
-  public getTamilCategoryLabel(cat: string): string {
-    const found = this.CATEGORIES.find(c => c.code === String(cat || '').toUpperCase());
-    return found ? found.label : 'பண்பாட்டுத் திருவிழா';
+  public getCategoryLabel(cat: string): string {
+    const code = String(cat || '').toUpperCase();
+    const key = this.CATEGORY_CODES.includes(code) ? `festival.cat.${code}` : 'festival.cat.REGIONAL';
+    return this.i18n.translate(key);
   }
 
   public setYear(year: number): void {
@@ -203,11 +207,6 @@ export class FestivalCalendarDialogComponent implements OnInit {
   public setCategory(cat: string): void {
     this.selectedCategory.set(cat);
     this.applyLocalFilters();
-  }
-
-  public onStateChange(stateCode: string): void {
-    this.selectedState.set(stateCode);
-    this.fetchCalendar();
   }
 
   public toggleHolidayOnly(): void {
@@ -223,10 +222,11 @@ export class FestivalCalendarDialogComponent implements OnInit {
   public fetchCalendar(): void {
     this.isLoading.set(true);
     const yr = this.selectedYear();
-    const st = this.selectedState();
 
-    this.calendarService.getAnnualCalendar(yr, st).subscribe((res: any) => {
-      const list = res.data?.festivals || res.festivals || [];
+    this.calendarService.getAnnualCalendar(yr, 'TN').subscribe((res: any) => {
+      const list = (res.data?.festivals || res.festivals || []).filter(
+        (f: CalendarFestivalItem) => !this.calendarService.isKeralaOnlyFestival(f)
+      );
       this.festivalsList.set(list);
       this.applyLocalFilters();
       this.isLoading.set(false);
@@ -239,19 +239,16 @@ export class FestivalCalendarDialogComponent implements OnInit {
     const holiday = this.holidayOnly();
 
     const filtered = this.festivalsList().filter(f => {
-      // Category filter
       if (cat !== 'ALL' && f.category !== cat) return false;
-
-      // Holiday filter
       if (holiday && !f.is_gazetted_holiday && !f.is_restricted_holiday) return false;
 
-      // Search filter
       if (query) {
         const matchesName = f.name.toLowerCase().includes(query);
+        const matchesLocalized = this.calendarService.getLocalizedName(f).toLowerCase().includes(query);
         const matchesNative = f.native_name?.toLowerCase().includes(query);
         const matchesTithi = f.tithi_name?.toLowerCase().includes(query);
         const matchesDate = f.gregorian_date.includes(query);
-        if (!matchesName && !matchesNative && !matchesTithi && !matchesDate) return false;
+        if (!matchesName && !matchesLocalized && !matchesNative && !matchesTithi && !matchesDate) return false;
       }
 
       return true;

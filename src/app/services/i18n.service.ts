@@ -21,7 +21,7 @@ const STORAGE_LANG_KEY = 'svk_hrms_user_lang';
 })
 export class I18nService {
   // ── Reactive Signals ──────────────────────────────────────────────────
-  readonly currentLang = signal<string>(localStorage.getItem(STORAGE_LANG_KEY) || 'en');
+  readonly currentLang = signal<string>(this.getInitialLang());
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
   readonly availableLanguages = signal<LanguageItem[]>([
     { code: 'ta', name: 'Tamil', native_name: 'தமிழ்', flag_icon: '🇮🇳', direction: 'ltr', is_default: false, is_active: true },
@@ -29,6 +29,15 @@ export class I18nService {
   ]);
   readonly dictionary = signal<Record<string, string>>({});
   readonly isLoading = signal<boolean>(false);
+
+  private getInitialLang(): string {
+    try {
+      const stored = (localStorage.getItem(STORAGE_LANG_KEY) || 'en').toLowerCase().trim();
+      return stored === 'ta' || stored === 'en' ? stored : 'en';
+    } catch {
+      return 'en';
+    }
+  }
 
   // Active language object getter
   readonly activeLanguage = computed(() => {
@@ -128,20 +137,28 @@ export class I18nService {
   loadDictionary(langCode: string): void {
     this.isLoading.set(true);
     const cleanCode = langCode.toLowerCase();
-    
+
     // Always load local asset dictionary first as primary baseline
     this.http.get<Record<string, string>>(`assets/i18n/${cleanCode}.json`).subscribe({
       next: (localDict) => {
         const baseDict = localDict || {};
-        // Fetch backend overrides and merge
+        // Apply local baseline immediately so language switching is instant
+        this.dictionary.set(baseDict);
+
+        // Fetch backend overrides and merge only non-empty translations
         this.commonService.getApi(`translations/${cleanCode}`).pipe(timeout(2000)).subscribe({
           next: (res: any) => {
-            const apiDict = res?.dictionary || {};
-            this.dictionary.set({ ...baseDict, ...apiDict });
+            const rawApiDict = res?.dictionary || {};
+            const cleanApiDict: Record<string, string> = {};
+            for (const [k, v] of Object.entries(rawApiDict)) {
+              if (v !== null && v !== undefined && String(v).trim() !== '') {
+                cleanApiDict[k] = String(v);
+              }
+            }
+            this.dictionary.set({ ...baseDict, ...cleanApiDict });
             this.isLoading.set(false);
           },
           error: () => {
-            this.dictionary.set(baseDict);
             this.isLoading.set(false);
           }
         });

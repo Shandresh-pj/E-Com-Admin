@@ -1,5 +1,6 @@
-import { Injectable, signal, NgZone, OnDestroy } from '@angular/core';
+import { Injectable, signal, NgZone, OnDestroy, effect } from '@angular/core';
 import { Subject, Observable } from 'rxjs';
+import { I18nService } from './i18n.service';
 
 @Injectable({
   providedIn: 'root'
@@ -20,10 +21,16 @@ export class FestivalDateService implements OnDestroy {
   private clockTimer: any = null;
   private midnightTimer: any = null;
 
-  constructor(private ngZone: NgZone) {
+  constructor(private ngZone: NgZone, private i18n: I18nService) {
     this.updateClock();
     this.startClock();
     this.scheduleNextMidnightTrigger();
+
+    // Refresh clock formatting immediately when EN <-> TA switches
+    effect(() => {
+      this.i18n.currentLang();
+      this.updateClock();
+    });
   }
 
   ngOnDestroy(): void {
@@ -45,10 +52,13 @@ export class FestivalDateService implements OnDestroy {
   }
 
   /**
-   * Return formatted full Tamil date and IST time string
+   * Return formatted full localized date and IST time string (Tamil or English)
    */
   public getISTDisplayParts(): { timeStr: string; dateStr: string; fullStr: string } {
     const now = new Date();
+    const isTamil = this.i18n.currentLang() === 'ta';
+    const locale = isTamil ? 'ta-IN' : 'en-IN';
+    const tzLabel = isTamil ? '(இந்திய நேரம்)' : '(IST)';
 
     const timeStr = new Intl.DateTimeFormat('en-GB', {
       timeZone: this.TIMEZONE,
@@ -56,9 +66,9 @@ export class FestivalDateService implements OnDestroy {
       minute: '2-digit',
       second: '2-digit',
       hour12: false
-    }).format(now) + ' (இந்திய நேரம்)';
+    }).format(now) + ` ${tzLabel}`;
 
-    const dateStr = new Intl.DateTimeFormat('ta-IN', {
+    const dateStr = new Intl.DateTimeFormat(locale, {
       timeZone: this.TIMEZONE,
       weekday: 'long',
       day: 'numeric',
@@ -74,14 +84,15 @@ export class FestivalDateService implements OnDestroy {
   }
 
   /**
-   * Format any ISO or YYYY-MM-DD date string into Tamil calendar format
+   * Format any ISO or YYYY-MM-DD date string into active language calendar format
    */
   public formatBannerDate(dateStr: string): string {
     try {
       const [year, month, day] = dateStr.split('-').map(Number);
       const d = new Date(Date.UTC(year, month - 1, day, 6, 0, 0));
+      const locale = this.i18n.currentLang() === 'ta' ? 'ta-IN' : 'en-IN';
 
-      return new Intl.DateTimeFormat('ta-IN', {
+      return new Intl.DateTimeFormat(locale, {
         timeZone: this.TIMEZONE,
         day: 'numeric',
         month: 'short',
@@ -90,6 +101,23 @@ export class FestivalDateService implements OnDestroy {
       }).format(d);
     } catch {
       return dateStr;
+    }
+  }
+
+  /**
+   * Format short month label in active language (e.g., Dec / டிச.)
+   */
+  public formatMonthShort(dateStr: string): string {
+    try {
+      const [year, month, day] = dateStr.split('-').map(Number);
+      const d = new Date(Date.UTC(year, month - 1, day, 6, 0, 0));
+      const locale = this.i18n.currentLang() === 'ta' ? 'ta-IN' : 'en-US';
+      return new Intl.DateTimeFormat(locale, {
+        month: 'short',
+        timeZone: this.TIMEZONE
+      }).format(d);
+    } catch {
+      return '';
     }
   }
 

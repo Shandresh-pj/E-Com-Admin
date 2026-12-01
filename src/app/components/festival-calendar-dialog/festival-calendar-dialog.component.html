@@ -7,8 +7,8 @@
         <mat-icon>calendar_month</mat-icon>
       </div>
       <div>
-        <h2 class="dialog-title">தமிழ்நாடு &amp; கேரளப் பண்பாட்டுத் திருவிழா நாட்காட்டி</h2>
-        <p class="dialog-subtitle">தமிழ்நாடு மற்றும் கேரள அரசு விடுமுறைகள், பஞ்சாங்கத் திதி மற்றும் பண்பாட்டுத் திருநாட்கள் (இந்திய நேரம் - IST)</p>
+        <h2 class="dialog-title">{{ 'festival.dialog_title' | translate }}</h2>
+        <p class="dialog-subtitle">{{ 'festival.dialog_subtitle' | translate }}</p>
       </div>
     </div>
 
@@ -16,10 +16,10 @@
     <div class="header-right-group">
       <div class="role-permission-badge" [class.badge-superadmin]="isSuperAdmin" [class.badge-viewer]="!isSuperAdmin">
         <mat-icon class="badge-role-ic">{{ isSuperAdmin ? 'admin_panel_settings' : 'visibility' }}</mat-icon>
-        <span class="badge-role-txt">{{ isSuperAdmin ? 'முதன்மை நிர்வாகி (Super Admin) • முழு உரிமை' : 'பார்வை மற்றும் வாழ்த்துகள் மட்டும் (View & Wishes Only)' }}</span>
+        <span class="badge-role-txt">{{ (isSuperAdmin ? 'festival.role_superadmin' : 'festival.role_viewer') | translate }}</span>
       </div>
 
-      <button type="button" class="btn-close-dialog" (click)="close()" title="மூடு">
+      <button type="button" class="btn-close-dialog" (click)="close()" [title]="'festival.close' | translate">
         <mat-icon>close</mat-icon>
       </button>
     </div>
@@ -41,17 +41,10 @@
       }
     </div>
 
-    <!-- State Dropdown -->
-    <div class="filter-select-wrap">
+    <!-- Tamil Nadu State Badge (Kerala hidden) -->
+    <div class="filter-select-wrap" [matTooltip]="'festival.cultural_region_tooltip' | translate">
       <mat-icon class="select-icon">location_on</mat-icon>
-      <select
-        class="custom-select"
-        [ngModel]="selectedState()"
-        (ngModelChange)="onStateChange($event)">
-        @for (st of calendarService.availableStates(); track st.code) {
-          <option [value]="st.code">{{ st.name }}</option>
-        }
-      </select>
+      <span class="custom-select d-flex align-items-center">{{ calendarService.getSelectedStateLabel() }}</span>
     </div>
 
     <!-- Search Input -->
@@ -60,7 +53,7 @@
       <input
         type="text"
         class="search-field"
-        placeholder="திருவிழா அல்லது திதியைத் தேடுக..."
+        [placeholder]="'festival.search_placeholder' | translate"
         [ngModel]="searchQuery()"
         (ngModelChange)="onSearchInput($event)"
       />
@@ -72,7 +65,7 @@
         [checked]="holidayOnly()"
         (change)="toggleHolidayOnly()"
         color="warn">
-        <span class="toggle-label">அரசு விடுமுறை நாட்கள் மட்டும்</span>
+        <span class="toggle-label">{{ 'festival.holiday_only' | translate }}</span>
       </mat-slide-toggle>
     </div>
 
@@ -80,13 +73,13 @@
 
   <!-- Category Pills Rail -->
   <div class="category-pills-rail custom-scroll-x">
-    @for (cat of CATEGORIES; track cat.code) {
+    @for (catCode of CATEGORY_CODES; track catCode) {
       <button
         type="button"
         class="cat-pill"
-        [class.active]="selectedCategory() === cat.code"
-        (click)="setCategory(cat.code)">
-        {{ cat.label }}
+        [class.active]="selectedCategory() === catCode"
+        (click)="setCategory(catCode)">
+        {{ getCategoryLabel(catCode) }}
       </button>
     }
   </div>
@@ -97,7 +90,7 @@
     @if (isLoading()) {
       <div class="loading-state">
         <div class="spinner"></div>
-        <p>தமிழ்நாடு &amp; கேரளத் திருவிழா நாட்காட்டி ஏற்றப்படுகிறது...</p>
+        <p>{{ 'festival.loading_calendar' | translate }}</p>
       </div>
     }
 
@@ -107,11 +100,11 @@
           <div class="fest-grid-card">
 
             <div class="card-top">
-              <span class="category-tag">{{ getTamilCategoryLabel(fest.category) }}</span>
+              <span class="category-tag">{{ getCategoryLabel(fest.category) }}</span>
               @if (fest.is_gazetted_holiday) {
-                <span class="badge-gazetted">பொது அரசு விடுமுறை</span>
+                <span class="badge-gazetted">{{ 'festival.public_holiday' | translate }}</span>
               } @else if (fest.is_restricted_holiday) {
-                <span class="badge-restricted">வரையறுக்கப்பட்ட விடுமுறை</span>
+                <span class="badge-restricted">{{ 'festival.restricted_holiday' | translate }}</span>
               }
             </div>
 
@@ -120,22 +113,22 @@
               <span class="date-txt">{{ dateService.formatBannerDate(fest.gregorian_date) }}</span>
             </div>
 
-            <h3 class="fest-card-title">{{ fest.name }}</h3>
-            @if (fest.native_name) {
+            <h3 class="fest-card-title">{{ calendarService.getLocalizedName(fest) }}</h3>
+            @if (fest.native_name && fest.native_name !== calendarService.getLocalizedName(fest)) {
               <p class="fest-card-native">{{ fest.native_name }}</p>
             }
 
             @if (fest.tithi_name) {
               <div class="tithi-box">
-                <span class="tithi-label">திதி / நட்சத்திரம்:</span>
-                <span class="tithi-val">{{ fest.tithi_name }}</span>
+                <span class="tithi-label">{{ 'festival.tithi_label' | translate }}</span>
+                <span class="tithi-val">{{ calendarService.getLocalizedTithi(fest.tithi_name) }}</span>
               </div>
             }
 
             <div class="card-footer-meta">
-              <span class="source-ref" [title]="fest.source_reference">
+              <span class="source-ref" [title]="calendarService.getLocalizedSourceReference(fest.source_reference)">
                 <mat-icon class="shield-icon">verified</mat-icon>
-                {{ fest.source_reference }}
+                {{ calendarService.getLocalizedSourceReference(fest.source_reference) }}
               </span>
 
               <div class="card-action-btns">
@@ -145,9 +138,9 @@
                     type="button"
                     class="btn-card-action btn-override"
                     (click)="setOverrideAndPlay(fest)"
-                    matTooltip="தேதியை மாற்றி திருவிழாவை இயக்குக">
+                    [matTooltip]="'festival.set_date_tooltip' | translate">
                     <mat-icon>schedule</mat-icon>
-                    <span>தேதியை அமை</span>
+                    <span>{{ 'festival.set_date' | translate }}</span>
                   </button>
 
                   <!-- SuperAdmin: Edit festival details -->
@@ -155,9 +148,9 @@
                     type="button"
                     class="btn-card-action btn-edit"
                     (click)="openEditFestival(fest, $event)"
-                    matTooltip="திருவிழா விவரங்களைத் திருத்துக">
+                    [matTooltip]="'festival.edit_tooltip' | translate">
                     <mat-icon>edit_note</mat-icon>
-                    <span>திருத்து</span>
+                    <span>{{ 'festival.edit' | translate }}</span>
                   </button>
                 }
 
@@ -166,9 +159,9 @@
                   type="button"
                   class="btn-card-action btn-wish"
                   (click)="viewFestivalWish(fest)"
-                  matTooltip="திருவிழா நல்வாழ்த்து மற்றும் மங்கல ஒலியைக் காண்க">
+                  [matTooltip]="'festival.view_wishes_tooltip' | translate">
                   <mat-icon>celebration</mat-icon>
-                  <span>வாழ்த்துகள் பார்</span>
+                  <span>{{ 'festival.view_wishes' | translate }}</span>
                 </button>
               </div>
             </div>
@@ -181,8 +174,8 @@
     @if (!isLoading() && filteredFestivals().length === 0) {
       <div class="empty-state">
         <mat-icon class="empty-icon">search_off</mat-icon>
-        <h4>தேர்ந்தெடுக்கப்பட்ட வடிகட்டிகளுக்குத் திருவிழாக்கள் இல்லை</h4>
-        <p>வேறு வகை, மாநிலம் அல்லது தேடல் சொல்லை முயற்சிக்கவும்.</p>
+        <h4>{{ 'festival.empty_title' | translate }}</h4>
+        <p>{{ 'festival.empty_sub' | translate }}</p>
       </div>
     }
 
@@ -190,8 +183,14 @@
 
   <!-- Dialog Footer -->
   <div class="dialog-footer">
-    <span class="footer-count">{{ selectedYear() }} ஆண்டில் {{ filteredFestivals().length }} திருவிழாக்கள்</span>
-    <button type="button" class="btn-done" (click)="close()">மூடு</button>
+    <span class="footer-count">
+      @if (i18n.currentLang() === 'ta') {
+        {{ selectedYear() }} ஆண்டில் {{ filteredFestivals().length }} திருவிழாக்கள்
+      } @else {
+        {{ filteredFestivals().length }} {{ 'festival.count_suffix' | translate }} {{ selectedYear() }}
+      }
+    </span>
+    <button type="button" class="btn-done" (click)="close()">{{ 'festival.close' | translate }}</button>
   </div>
 
   <!-- SuperAdmin Quick Edit Drawer Modal Overlay -->
@@ -202,8 +201,8 @@
           <div class="drawer-title-group">
             <mat-icon class="drawer-icon">edit_calendar</mat-icon>
             <div>
-              <h3 class="drawer-title">திருவிழா விவரங்களைத் திருத்துக</h3>
-              <p class="drawer-subtitle">{{ festToEdit.name }} ({{ dateService.formatBannerDate(festToEdit.gregorian_date) }})</p>
+              <h3 class="drawer-title">{{ 'festival.edit_title' | translate }}</h3>
+              <p class="drawer-subtitle">{{ calendarService.getLocalizedName(festToEdit) }} ({{ dateService.formatBannerDate(festToEdit.gregorian_date) }})</p>
             </div>
           </div>
           <button type="button" class="btn-close-drawer" (click)="closeEditModal()">
@@ -220,35 +219,35 @@
           }
 
           <div class="form-group">
-            <label class="form-label">வாழ்த்துத் தலைப்பு (Greeting Title)</label>
+            <label class="form-label">{{ 'festival.field_greeting_title' | translate }}</label>
             <input
               type="text"
               class="form-input"
               [ngModel]="editFormTitle()"
               (ngModelChange)="editFormTitle.set($event)"
-              placeholder="எ.கா: இனிய கந்த சஷ்டி நல்வாழ்த்துக்கள்"
+              [placeholder]="'festival.field_greeting_placeholder' | translate"
             />
           </div>
 
           <div class="form-group">
-            <label class="form-label">வாழ்த்துச் செய்தி / ஆசி (Greeting Message)</label>
+            <label class="form-label">{{ 'festival.field_greeting_msg' | translate }}</label>
             <textarea
               class="form-textarea"
               rows="3"
               [ngModel]="editFormMessage()"
               (ngModelChange)="editFormMessage.set($event)"
-              placeholder="திருவிழா வாழ்த்து மற்றும் ஆசிச் செய்தி..."
+              [placeholder]="'festival.field_greeting_msg_placeholder' | translate"
             ></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label">திருவிழாவின் சிறப்பு / குறிப்பு (Significance)</label>
+            <label class="form-label">{{ 'festival.field_significance' | translate }}</label>
             <textarea
               class="form-textarea"
               rows="2"
               [ngModel]="editFormSignificance()"
               (ngModelChange)="editFormSignificance.set($event)"
-              placeholder="ஆன்மீக மற்றும் பண்பாட்டு முக்கியத்துவம்..."
+              [placeholder]="'festival.field_significance_placeholder' | translate"
             ></textarea>
           </div>
 
@@ -257,22 +256,22 @@
               [checked]="editFormHoliday()"
               (change)="editFormHoliday.set($event.checked)"
               color="primary">
-              <span class="toggle-text">அரசு பொது விடுமுறை நாள் (Gazetted Public Holiday)</span>
+              <span class="toggle-text">{{ 'festival.field_holiday_toggle' | translate }}</span>
             </mat-slide-toggle>
           </div>
         </div>
 
         <div class="drawer-footer">
           <button type="button" class="btn-drawer-cancel" (click)="closeEditModal()" [disabled]="isSaving()">
-            ரத்து
+            {{ 'festival.cancel' | translate }}
           </button>
           <button type="button" class="btn-drawer-save" (click)="saveFestivalEdit()" [disabled]="isSaving()">
             @if (isSaving()) {
               <span class="mini-spinner"></span>
-              <span>சேமிக்கப்படுகிறது...</span>
+              <span>{{ 'festival.saving' | translate }}</span>
             } @else {
               <mat-icon>save</mat-icon>
-              <span>சேமிக்க</span>
+              <span>{{ 'festival.save' | translate }}</span>
             }
           </button>
         </div>

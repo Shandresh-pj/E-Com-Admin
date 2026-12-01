@@ -22,6 +22,8 @@ import {
 import { FestivalCalendarService } from '../../services/festival-calendar.service';
 import { FestivalDateService } from '../../services/festival-date.service';
 import { FestivalAnimationService } from '../../services/festival-animation.service';
+import { I18nService } from '../../services/i18n.service';
+import { AppTranslatePipe } from '../../pipes/app-translate.pipe';
 
 @Component({
   selector: 'app-festival-banner',
@@ -32,7 +34,8 @@ import { FestivalAnimationService } from '../../services/festival-animation.serv
     MatIconModule,
     MatMenuModule,
     MatButtonModule,
-    MatTooltipModule
+    MatTooltipModule,
+    AppTranslatePipe
   ],
   templateUrl: './festival-banner.component.html',
   styleUrl: './festival-banner.component.scss',
@@ -59,7 +62,8 @@ export class FestivalBannerComponent implements OnInit, OnChanges {
   constructor(
     public calendarService: FestivalCalendarService,
     public dateService: FestivalDateService,
-    private animService: FestivalAnimationService
+    private animService: FestivalAnimationService,
+    public i18n: I18nService
   ) {}
 
   ngOnInit(): void {
@@ -120,8 +124,6 @@ export class FestivalBannerComponent implements OnInit, OnChanges {
   }
 
   public getSelectedStateName(): string {
-    const currentCode = this.calendarService.selectedState();
-    const found = this.calendarService.availableStates().find(s => s.code === currentCode);
-    return found ? found.name : 'தமிழ்நாடு & கேரளம்';
+    return this.calendarService.getSelectedStateLabel();
   }
 }

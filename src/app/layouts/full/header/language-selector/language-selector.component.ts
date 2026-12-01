@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from 'src/app/material.module';
 import { I18nService, LanguageItem } from 'src/app/services/i18n.service';
+import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
 
 @Component({
   selector: 'app-language-selector',
   standalone: true,
-  imports: [CommonModule, FormsModule, TablerIconsModule, MaterialModule],
+  imports: [CommonModule, FormsModule, TablerIconsModule, MaterialModule, AppTranslatePipe],
   templateUrl: './language-selector.component.html',
   styleUrl: './language-selector.component.scss'
 })

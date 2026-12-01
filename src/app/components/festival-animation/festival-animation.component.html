@@ -11,29 +11,29 @@
   <div class="cinematic-topbar">
     <div class="festival-brand-badge">
       <span class="pulse-sparkle">✦</span>
-      <span class="brand-text">தமிழ்நாடு &amp; கேரளப் பண்பாட்டுப் பெருவிழா</span>
+      <span class="brand-text">{{ 'festival.anim.brand' | translate }}</span>
     </div>
 
     <div class="controls-group">
       <!-- Sound Toggle with Equalizer Wave -->
-      <button type="button" class="ctrl-btn mute-btn" (click)="toggleMute()" [class.sound-active]="!animService.isMuted()" [title]="animService.isMuted() ? 'மங்கல இசை இயக்கு' : 'ஒலி முடக்கு'">
+      <button type="button" class="ctrl-btn mute-btn" (click)="toggleMute()" [class.sound-active]="!animService.isMuted()" [title]="(animService.isMuted() ? 'festival.anim.unmute_title' : 'festival.anim.mute_title') | translate">
         @if (!animService.isMuted()) {
           <div class="sound-wave-bars">
             <span class="bar b1"></span>
             <span class="bar b2"></span>
             <span class="bar b3"></span>
           </div>
-          <span class="sound-label">மங்கல இசை</span>
+          <span class="sound-label">{{ 'festival.anim.music' | translate }}</span>
         } @else {
           <mat-icon class="mute-icon">volume_off</mat-icon>
-          <span class="sound-label">ஒலி இயக்கு</span>
+          <span class="sound-label">{{ 'festival.anim.unmute' | translate }}</span>
         }
       </button>
 
       <!-- Skip Button with Countdown -->
       <button type="button" class="ctrl-btn skip-btn" (click)="skip()">
-        <span class="skip-label">தவிர்க்க</span>
-        <span class="countdown-chip">{{ animService.secondsRemaining() }} வி</span>
+        <span class="skip-label">{{ 'festival.anim.skip' | translate }}</span>
+        <span class="countdown-chip">{{ animService.secondsRemaining() }} {{ 'festival.anim.sec' | translate }}</span>
         <mat-icon class="skip-arrow">arrow_forward</mat-icon>
       </button>
     </div>
@@ -421,22 +421,22 @@
     <div class="festival-greeting-wrap">
       <div class="fest-category-pill">
         <mat-icon class="pill-icon">celebration</mat-icon>
-        <span>{{ getTamilCategoryLabel(festival?.category) }}</span>
+        <span>{{ getCategoryLabel(festival?.category) }}</span>
         @if (festival?.tithi_name; as tithi) {
           <span class="pill-divider">•</span>
-          <span class="tithi-highlight">{{ tithi }}</span>
+          <span class="tithi-highlight">{{ calendarService.getLocalizedTithi(tithi) }}</span>
         }
       </div>
 
       <h1 class="fest-title text-gradient-gold">
-        {{ festival?.greeting_title || festival?.name }}
+        {{ calendarService.getLocalizedGreetingTitle(festival) }}
       </h1>
 
       <p class="fest-message">
-        {{ festival?.greeting_message || festival?.description }}
+        {{ calendarService.getLocalizedMessage(festival) }}
       </p>
 
-      @if (festival?.significance; as sig) {
+      @if (i18n.currentLang() === 'ta' && festival?.significance; as sig) {
         <div class="fest-significance-tag">
           <mat-icon class="quote-icon">format_quote</mat-icon>
           <span>{{ sig }}</span>

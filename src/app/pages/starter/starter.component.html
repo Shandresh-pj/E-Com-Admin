@@ -11,7 +11,7 @@
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════════ -->
-  <!-- FULL-DAY CELEBRATORY FESTIVAL BANNER (TN & KL TAMIL)              -->
+  <!-- FULL-DAY CELEBRATORY FESTIVAL BANNER (TAMIL NADU ONLY)            -->
   <!-- ══════════════════════════════════════════════════════════════════ -->
   @if (calendarService.todayFestivalData()?.has_festival && calendarService.todayFestivalData()?.festival; as todayFest) {
     <div class="row m-b-24">
@@ -27,7 +27,7 @@
       </div>
     </div>
   } @else {
-    <!-- Non-Festival Day: TN & KL Dynamic Showcase & Live Preview Strip -->
+    <!-- Non-Festival Day: Tamil Nadu Dynamic Showcase & Live Preview Strip -->
     <div class="row m-b-24 animate-fade-in-up">
       <div class="col-12">
         <div class="tn-kl-showcase-strip">
@@ -35,80 +35,64 @@
             <div class="showcase-badges">
               <span class="showcase-pill">
                 <span class="pill-spark">🪔</span>
-                <span>தமிழ்நாடு &amp; கேரளப் பண்பாட்டு நாட்காட்டி</span>
+                <span>{{ 'festival.cultural_calendar' | translate }}</span>
               </span>
               <span class="showcase-date-chip">
                 <mat-icon class="mini-ic">calendar_today</mat-icon>
-                <span>{{ dateService.formatBannerDate(calendarService.todayFestivalData()?.ist_date || dateService.getNowISTDateString()) }}</span>
+                <span>{{ dateService.formatBannerDate(calendarService.todayFestivalData()?.ist_date || dateService.currentISTDate()) }}</span>
               </span>
             </div>
 
             @if (calendarService.todayFestivalData()?.next_festival; as nextFest) {
               <div class="showcase-next-info">
-                <span class="next-lbl">அடுத்த திருவிழா:</span>
+                <span class="next-lbl">{{ 'festival.next_festival' | translate }}</span>
                 <button
                   type="button"
                   class="next-preview-link"
                   (click)="previewUpcomingFestival(nextFest)"
-                  [matTooltip]="isSuperAdmin ? 'அடுத்த திருவிழா அனிமேஷன் முன்னோட்டத்தைக் காண்க' : 'அடுத்த திருவிழா வாழ்த்தைக் காண்க'">
+                  [matTooltip]="(isSuperAdmin ? 'festival.preview_next_anim' : 'festival.preview_next_wish') | translate">
                   <mat-icon class="play-mini">{{ isSuperAdmin ? 'play_circle' : 'celebration' }}</mat-icon>
-                  <span class="next-name">{{ nextFest.name }}</span>
-                  <span class="next-rel">({{ nextFest.relative_text }} • {{ dateService.formatBannerDate(nextFest.gregorian_date) }})</span>
+                  <span class="next-name">{{ calendarService.getLocalizedName(nextFest) }}</span>
+                  <span class="next-rel">({{ calendarService.getLocalizedRelativeText(nextFest) }} • {{ dateService.formatBannerDate(nextFest.gregorian_date) }})</span>
                 </button>
               </div>
             }
           </div>
 
           <div class="showcase-actions">
-            <!-- State Filter: Interactive Dropdown for SuperAdmin, Read-only Badge for Other Roles -->
-            @if (isSuperAdmin) {
-              <button type="button" class="strip-btn strip-btn--glass" [matMenuTriggerFor]="stripStateMenu" matTooltip="மாநிலப் பண்பாட்டை மாற்றுக">
-                <mat-icon>location_on</mat-icon>
-                <span>{{ getSelectedStateLabel() }}</span>
-                <mat-icon class="drop-ic">arrow_drop_down</mat-icon>
-              </button>
-              <mat-menu #stripStateMenu="matMenu" class="enterprise-glass-menu">
-                @for (st of calendarService.availableStates(); track st.code) {
-                  <button mat-menu-item (click)="calendarService.setSelectedState(st.code)">
-                    <mat-icon>{{ st.code === 'ALL' ? 'public' : 'location_on' }}</mat-icon>
-                    <span>{{ st.name }}</span>
-                  </button>
-                }
-              </mat-menu>
-            } @else {
-              <span class="strip-read-badge" matTooltip="பண்பாட்டுப் பிராந்தியம்">
-                <mat-icon>location_on</mat-icon>
-                <span>{{ getSelectedStateLabel() }}</span>
-              </span>
-            }
+            <!-- State Badge: Tamil Nadu Only (Kerala hidden) -->
+            <span class="strip-read-badge" [matTooltip]="'festival.cultural_region_tooltip' | translate">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ getSelectedStateLabel() }}</span>
+            </span>
 
             <!-- Dynamic DB Animation Preview Menu (SuperAdmin ONLY) -->
             @if (isSuperAdmin) {
-              <button type="button" class="strip-btn strip-btn--gold" [matMenuTriggerFor]="stripPreviewMenu" matTooltip="அனைத்துத் திருவிழா முன்னோட்டம் (Super Admin)">
+              <button type="button" class="strip-btn strip-btn--gold" [matMenuTriggerFor]="stripPreviewMenu" [matTooltip]="'festival.preview_tooltip' | translate">
                 <mat-icon>auto_fix_high</mat-icon>
-                <span>அனைத்துத் திருவிழா முன்னோட்டம்</span>
+                <span>{{ 'festival.preview_all' | translate }}</span>
                 <mat-icon class="drop-ic">arrow_drop_down</mat-icon>
               </button>
               <mat-menu #stripPreviewMenu="matMenu" class="enterprise-glass-menu">
                 @for (item of calendarService.calendarFestivals(); track item.occurrence_id) {
                   <button mat-menu-item (click)="previewCalendarFestival(item)">
                     <mat-icon>celebration</mat-icon>
-                    <span>{{ item.name }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
+                    <span>{{ calendarService.getLocalizedName(item) }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
                   </button>
                 }
               </mat-menu>
 
               @if (calendarService.activeDateOverride()) {
-                <button type="button" class="strip-btn strip-btn--live" (click)="resetFestivalPreview()" matTooltip="இன்றைய நேரடித் தேதிக்குத் திரும்புக">
+                <button type="button" class="strip-btn strip-btn--live" (click)="resetFestivalPreview()" [matTooltip]="'festival.return_live' | translate">
                   <mat-icon>restart_alt</mat-icon>
-                  <span>இன்று (நேரடி)</span>
+                  <span>{{ 'festival.today_live' | translate }}</span>
                 </button>
               }
             }
 
             <button type="button" class="strip-btn strip-btn--sky" (click)="openFestivalCalendar()">
               <mat-icon>date_range</mat-icon>
-              <span>முழு நாட்காட்டி</span>
+              <span>{{ 'festival.full_calendar' | translate }}</span>
             </button>
           </div>
         </div>
@@ -147,11 +131,11 @@
                   </span>
                   @if (isPreviewMode) {
                     <span class="preview-mode-badge animate-pulse">
-                      <mat-icon class="badge-mini-icon">visibility</mat-icon> PREVIEW MODE
+                      <mat-icon class="badge-mini-icon">visibility</mat-icon> {{ 'dash.preview_mode' | translate }}
                     </span>
                   }
                   <span class="live-clock-chip">
-                    <span class="beacon-dot"></span> LIVE
+                    <span class="beacon-dot"></span> {{ 'dash.live' | translate }}
                   </span>
                 </div>
                 <h1 class="welcome-title">
@@ -165,19 +149,19 @@
             <div class="banner-status-row">
               <div class="status-pill status-pill--green">
                 <span class="status-dot bg-success"></span>
-                All Systems Operational
+                {{ 'dash.all_operational' | translate }}
               </div>
               <div class="status-pill status-pill--indigo">
-                <mat-icon style="font-size:13px;width:13px;height:13px;line-height:1">bolt</mat-icon> Real-time Sync
+                <mat-icon style="font-size:13px;width:13px;height:13px;line-height:1">bolt</mat-icon> {{ 'dash.realtime_sync' | translate }}
               </div>
               <div class="status-pill status-pill--context">
                 <mat-icon style="font-size:13px;width:13px;height:13px;line-height:1">apartment</mat-icon>
-                Company #{{ currentUser?.companyId || '1' }}
+                {{ 'dash.company' | translate }} #{{ currentUser?.companyId || '1' }}
               </div>
               @if (isPreviewMode) {
                 <button class="reset-role-btn" (click)="resetRolePerspective()">
                   <mat-icon style="font-size:13px;width:13px;height:13px;line-height:1">restart_alt</mat-icon>
-                  Reset to My Role
+                  {{ 'dash.reset_role' | translate }}
                 </button>
               }
             </div>
@@ -191,7 +175,7 @@
                 <span class="scope-pulse"></span>
               </div>
               <div class="scope-details">
-                <span class="scope-lbl">ACTIVE WORKSPACE</span>
+                <span class="scope-lbl">{{ 'dash.active_workspace' | translate }}</span>
                 <span class="scope-val">{{ displayRole }}</span>
                 <span class="scope-sub">{{ currentDateStr }}</span>
               </div>
@@ -211,14 +195,14 @@
                   <span class="orb-ring"></span>
                 </div>
                 <div>
-                  <h4 class="switcher-title">DASHBOARD PERSPECTIVE MATRIX</h4>
-                  <p class="switcher-subtitle">Simulate real-time workspace experience for any enterprise role</p>
+                  <h4 class="switcher-title">{{ 'dash.perspective_title' | translate }}</h4>
+                  <p class="switcher-subtitle">{{ 'dash.perspective_sub' | translate }}</p>
                 </div>
               </div>
 
               <div class="switcher-status-badge">
                 <span class="matrix-dot"></span>
-                <span class="matrix-text">{{ availableRoles.length }} PERSPECTIVES READY</span>
+                <span class="matrix-text">{{ availableRoles.length }} {{ 'dash.perspectives_ready' | translate }}</span>
               </div>
             </div>
 
@@ -268,7 +252,7 @@
   <!-- ════════════════════════════════════════════════════════════════════════ -->
   @if (isAdminDashboard) {
 
-    <!-- ── UPCOMING FESTIVALS & TN/KL CULTURAL PRIDE ROW ── -->
+    <!-- ── UPCOMING FESTIVALS & TAMIL NADU CULTURAL PRIDE ROW ── -->
     @if (calendarService.todayFestivalData()?.upcoming_festivals?.length) {
       <div class="row m-b-24 align-items-stretch">
         <div class="col-12 col-lg-6 animate-fade-in-up m-b-16-mobile">
@@ -283,39 +267,39 @@
             <div class="pride-aura"></div>
             <div class="pride-content">
               <div class="pride-header">
-                <span class="pride-pill">தமிழ்நாடு &amp; கேரளப் பண்பாடு</span>
+                <span class="pride-pill">{{ 'festival.pride_pill' | translate }}</span>
                 <span class="pride-flag">🪔</span>
               </div>
-              <h3 class="pride-title">தமிழ்நாடு மற்றும் கேரளப் பண்பாட்டுப் பெருமை</h3>
-              <p class="pride-desc">தமிழ்நாடு மற்றும் கேரள அரசு விடுமுறை நாட்கள், புனிதப் பஞ்சாங்கத் திதிகள் மற்றும் அறுவடைப் பண்பாட்டுத் திருவிழாக்களை இந்திய நேரப்படி (IST) நேரலையில் வழங்குகிறது.</p>
+              <h3 class="pride-title">{{ 'festival.pride_title' | translate }}</h3>
+              <p class="pride-desc">{{ 'festival.pride_desc' | translate }}</p>
               <div class="pride-stats-row">
                 <div class="pride-stat">
                   <span class="stat-num">{{ calendarService.calendarFestivals().length || 38 }}</span>
-                  <span class="stat-lbl">தமிழ் &amp; கேரள விழாக்கள்</span>
+                  <span class="stat-lbl">{{ 'festival.stat_festivals' | translate }}</span>
                 </div>
                 <div class="pride-stat">
                   <span class="stat-num">100%</span>
-                  <span class="stat-lbl">இந்திய நேரம் (IST)</span>
+                  <span class="stat-lbl">{{ 'festival.stat_ist' | translate }}</span>
                 </div>
                 <div class="pride-stat">
                   <span class="stat-num">2025-2028</span>
-                  <span class="stat-lbl">அரசு &amp; பஞ்சாங்கத் தரவு</span>
+                  <span class="stat-lbl">{{ 'festival.stat_years_label' | translate }}</span>
                 </div>
               </div>
               <div class="pride-actions-row">
                 <button type="button" class="btn-pride-action" (click)="openFestivalCalendar()">
                   <mat-icon class="pride-cal-icon">date_range</mat-icon>
-                  <span>முழு திருவிழா நாட்காட்டி</span>
+                  <span>{{ 'festival.full_festival_calendar' | translate }}</span>
                 </button>
                 <button type="button" class="btn-pride-action btn-pride-action--gold" [matMenuTriggerFor]="pridePreviewMenu">
                   <mat-icon class="pride-cal-icon">play_circle</mat-icon>
-                  <span>அனிமேஷன் முன்னோட்டம்</span>
+                  <span>{{ 'festival.animation_preview' | translate }}</span>
                 </button>
                 <mat-menu #pridePreviewMenu="matMenu" class="enterprise-glass-menu">
                   @for (item of calendarService.calendarFestivals(); track item.occurrence_id) {
                     <button mat-menu-item (click)="previewCalendarFestival(item)">
                       <mat-icon>celebration</mat-icon>
-                      <span>{{ item.name }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
+                      <span>{{ calendarService.getLocalizedName(item) }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
                     </button>
                   }
                 </mat-menu>
@@ -342,8 +326,8 @@
           <div class="glass-kpi-card glass-kpi-indigo" routerLink="/employees">
             <div class="kpi-card-shimmer"></div>
             <div class="kpi-content">
-              <p class="kpi-label">TOTAL STAFF</p>
-              <h3 class="kpi-value">{{ totalEmployees }} <span class="kpi-unit">Members</span></h3>
+              <p class="kpi-label">{{ 'dash.total_staff' | translate }}</p>
+              <h3 class="kpi-value">{{ totalEmployees }} <span class="kpi-unit">{{ 'dash.members' | translate }}</span></h3>
             </div>
             <div class="kpi-icon-3d icon-indigo"><mat-icon>groups</mat-icon></div>
           </div>
@@ -352,8 +336,8 @@
           <div class="glass-kpi-card glass-kpi-emerald" routerLink="/attendance">
             <div class="kpi-card-shimmer"></div>
             <div class="kpi-content">
-              <p class="kpi-label">STAFF ON DUTY</p>
-              <h3 class="kpi-value">{{ presentTodayCount }} <span class="kpi-unit">Present</span></h3>
+              <p class="kpi-label">{{ 'dash.staff_on_duty' | translate }}</p>
+              <h3 class="kpi-value">{{ presentTodayCount }} <span class="kpi-unit">{{ 'dash.present' | translate }}</span></h3>
             </div>
             <div class="kpi-icon-3d icon-emerald"><mat-icon>check_circle</mat-icon></div>
           </div>
@@ -362,8 +346,8 @@
           <div class="glass-kpi-card glass-kpi-amber" routerLink="/alerts">
             <div class="kpi-card-shimmer"></div>
             <div class="kpi-content">
-              <p class="kpi-label">LOW STOCK ALERTS</p>
-              <h3 class="kpi-value">{{ lowStockAlertsCount }} <span class="kpi-unit">Alerts</span></h3>
+              <p class="kpi-label">{{ 'dash.low_stock_alerts' | translate }}</p>
+              <h3 class="kpi-value">{{ lowStockAlertsCount }} <span class="kpi-unit">{{ 'dash.alerts_unit' | translate }}</span></h3>
             </div>
             <div class="kpi-icon-3d icon-amber"><mat-icon>warning</mat-icon></div>
           </div>
@@ -372,8 +356,8 @@
           <div class="glass-kpi-card glass-kpi-rose" routerLink="/product">
             <div class="kpi-card-shimmer"></div>
             <div class="kpi-content">
-              <p class="kpi-label">PENDING APPROVALS</p>
-              <h3 class="kpi-value">{{ pendingApprovalsCount }} <span class="kpi-unit">Items</span></h3>
+              <p class="kpi-label">{{ 'dash.pending_approvals' | translate }}</p>
+              <h3 class="kpi-value">{{ pendingApprovalsCount }} <span class="kpi-unit">{{ 'dash.items_unit' | translate }}</span></h3>
             </div>
             <div class="kpi-icon-3d icon-rose"><mat-icon>assignment_turned_in</mat-icon></div>
           </div>
@@ -382,8 +366,8 @@
           <div class="glass-kpi-card glass-kpi-sky" routerLink="/branch">
             <div class="kpi-card-shimmer"></div>
             <div class="kpi-content">
-              <p class="kpi-label">ACTIVE BRANCHES</p>
-              <h3 class="kpi-value">{{ activeBranchesCount }} <span class="kpi-unit">Locations</span></h3>
+              <p class="kpi-label">{{ 'dash.active_branches' | translate }}</p>
+              <h3 class="kpi-value">{{ activeBranchesCount }} <span class="kpi-unit">{{ 'dash.locations_unit' | translate }}</span></h3>
             </div>
             <div class="kpi-icon-3d icon-sky"><mat-icon>storefront</mat-icon></div>
           </div>
@@ -392,8 +376,8 @@
           <div class="glass-kpi-card glass-kpi-purple" routerLink="/workforce">
             <div class="kpi-card-shimmer"></div>
             <div class="kpi-content">
-              <p class="kpi-label">WORKFORCE CONSOLE</p>
-              <h3 class="kpi-value">{{ activeShiftsCount }} <span class="kpi-unit">Patterns</span></h3>
+              <p class="kpi-label">{{ 'dash.workforce_console' | translate }}</p>
+              <h3 class="kpi-value">{{ activeShiftsCount }} <span class="kpi-unit">{{ 'dash.patterns_unit' | translate }}</span></h3>
             </div>
             <div class="kpi-icon-3d icon-purple"><mat-icon>schedule</mat-icon></div>
           </div>
@@ -437,11 +421,11 @@
                   <mat-icon>radar</mat-icon>
                 </div>
                 <div>
-                  <mat-card-title class="m-b-0 f-w-800 f-s-15 text-dark">Live Audit Telemetry</mat-card-title>
-                  <p class="m-b-0 f-s-11 text-muted">Real-time system security logs</p>
+                  <mat-card-title class="m-b-0 f-w-800 f-s-15 text-dark">{{ 'dash.audit_title' | translate }}</mat-card-title>
+                  <p class="m-b-0 f-s-11 text-muted">{{ 'dash.audit_sub' | translate }}</p>
                 </div>
               </div>
-              <span class="live-ping-badge"><span class="ping-dot"></span> LIVE</span>
+              <span class="live-ping-badge"><span class="ping-dot"></span> {{ 'dash.live' | translate }}</span>
             </div>
           </mat-card-header>
           <mat-card-content class="p-0 position-relative custom-scroll audit-log-scroll">
@@ -475,7 +459,7 @@
             } @else {
               <div class="empty-state-box">
                 <mat-icon class="empty-icon">data_usage</mat-icon>
-                <p class="empty-text">Awaiting real-time telemetry events...</p>
+                <p class="empty-text">{{ 'dash.audit_empty' | translate }}</p>
               </div>
             }
           </mat-card-content>
@@ -491,8 +475,8 @@
                 <mat-icon>flash_on</mat-icon>
               </div>
               <div>
-                <mat-card-title class="m-b-0 f-w-800 f-s-15 text-dark">Executive Quick Launch</mat-card-title>
-                <p class="m-b-0 f-s-11 text-muted">Direct access to your permitted modules ({{ quickLaunchItems.length }} items)</p>
+                <mat-card-title class="m-b-0 f-w-800 f-s-15 text-dark">{{ 'dash.quick_launch' | translate }}</mat-card-title>
+                <p class="m-b-0 f-s-11 text-muted">{{ 'dash.quick_launch_sub' | translate }} ({{ quickLaunchItems.length }})</p>
               </div>
             </div>
           </mat-card-header>
@@ -502,14 +486,14 @@
                 @for (item of quickLaunchItems; track item.route; let i = $index) {
                   <a [routerLink]="item.route" class="smart-nav-pill" [style.animation-delay]="(i * 0.04) + 's'">
                     <div class="pill-icon" [ngClass]="item.colorClass"><mat-icon>{{ item.icon }}</mat-icon></div>
-                    <span class="pill-text">{{ item.label }}</span>
+                    <span class="pill-text">{{ item.label | translate }}</span>
                   </a>
                 }
               </div>
             } @else {
               <div class="empty-state-box">
                 <mat-icon class="empty-icon">lock</mat-icon>
-                <p class="empty-text">No accessible modules configured for your role.</p>
+                <p class="empty-text">{{ 'dash.no_modules' | translate }}</p>
               </div>
             }
           </mat-card-content>

@@ -6,11 +6,11 @@
       <div class="header-icon-box">
         <mat-icon class="star-icon">star</mat-icon>
       </div>
-      <h3 class="header-title">வரவிருக்கும் திருவிழாக்கள்</h3>
+      <h3 class="header-title">{{ 'festival.upcoming_title' | translate }}</h3>
     </div>
 
     <button type="button" class="btn-view-all" (click)="onViewAll()">
-      <span>அனைத்தும் காண்க</span>
+      <span>{{ 'festival.view_all' | translate }}</span>
       <mat-icon class="arrow-icon">arrow_forward</mat-icon>
     </button>
   </div>
@@ -18,7 +18,7 @@
   <!-- Festival Items List -->
   <div class="festivals-list">
     @for (fest of upcomingList; track fest.id) {
-      <div class="festival-row is-clickable" (click)="onPreviewFestival(fest)" title="அனிமேஷன் & பதாகை முன்னோட்டம் காண்க">
+      <div class="festival-row is-clickable" (click)="onPreviewFestival(fest)" [title]="'festival.view_preview_tooltip' | translate">
 
         <!-- Date Block -->
         <div class="date-badge-box">
@@ -33,13 +33,13 @@
 
         <!-- Festival Title & Description -->
         <div class="fest-info">
-          <h4 class="fest-name">{{ fest.name }}</h4>
-          <p class="fest-sub">{{ fest.tithi_name || getTamilCategoryLabel(fest.category) }}</p>
+          <h4 class="fest-name">{{ calendarService.getLocalizedName(fest) }}</h4>
+          <p class="fest-sub">{{ i18n.currentLang() === 'ta' && fest.tithi_name ? fest.tithi_name : getCategoryLabel(fest.category) }}</p>
         </div>
 
-        <!-- Relative Time Badge e.g. "5 நாட்களில்" -->
+        <!-- Relative Time Badge e.g. "5 நாட்களில்" / "In 5 days" -->
         <div class="fest-time-pill" [class.tomorrow-pill]="fest.days_away === 1">
-          <span>{{ fest.relative_text }}</span>
+          <span>{{ calendarService.getLocalizedRelativeText(fest) }}</span>
           <mat-icon class="play-hint-icon">play_arrow</mat-icon>
         </div>
 
@@ -49,7 +49,7 @@
     @if (upcomingList.length === 0) {
       <div class="empty-upcoming">
         <mat-icon class="empty-icon">event_available</mat-icon>
-        <p>இந்த காலகட்டத்தில் வேறு திருவிழா நாட்கள் இல்லை.</p>
+        <p>{{ 'festival.no_upcoming' | translate }}</p>
       </div>
     }
   </div>

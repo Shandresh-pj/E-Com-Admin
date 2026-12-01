@@ -15,6 +15,9 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { FestivalItem } from '../../models/festival.model';
 import { FestivalAnimationService } from '../../services/festival-animation.service';
+import { FestivalCalendarService } from '../../services/festival-calendar.service';
+import { I18nService } from '../../services/i18n.service';
+import { AppTranslatePipe } from '../../pipes/app-translate.pipe';
 
 interface Particle {
   x: number;
@@ -36,7 +39,7 @@ interface Particle {
 @Component({
   selector: 'app-festival-animation',
   standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, MatIconModule, AppTranslatePipe],
   templateUrl: './festival-animation.component.html',
   styleUrl: './festival-animation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -56,6 +59,8 @@ export class FestivalAnimationComponent implements OnInit, OnDestroy {
 
   constructor(
     public animService: FestivalAnimationService,
+    public calendarService: FestivalCalendarService,
+    public i18n: I18nService,
     private ngZone: NgZone
   ) {}
 
@@ -89,17 +94,11 @@ export class FestivalAnimationComponent implements OnInit, OnDestroy {
     this.animService.toggleMute();
   }
 
-  public getTamilCategoryLabel(cat?: string): string {
-    switch (String(cat || '').toUpperCase()) {
-      case 'NATIONAL': return 'இந்திய தேசியப் பெருவிழா';
-      case 'HINDU': return 'தமிழ்நாடு & கேரள இந்துத் திருநாள்';
-      case 'MUSLIM': return 'இஸ்லாமியப் புனிதப் பெருநாள்';
-      case 'CHRISTIAN': return 'கிறிஸ்தவப் புனிதப் பெருவிழா';
-      case 'BUDDHIST': return 'பௌத்தப் புனித நன்னாள்';
-      case 'JAIN': return 'சமண சமயப் புனிதத் திருநாள்';
-      case 'REGIONAL': return 'தமிழ்நாடு & கேரளப் பண்பாட்டுப் பெருவிழா';
-      default: return 'தமிழ்நாடு & கேரளப் பண்பாட்டுத் திருவிழா';
-    }
+  public getCategoryLabel(cat?: string): string {
+    const code = String(cat || '').toUpperCase();
+    const valid = ['NATIONAL', 'HINDU', 'MUSLIM', 'CHRISTIAN', 'BUDDHIST', 'JAIN', 'REGIONAL'];
+    const key = valid.includes(code) ? `festival.cat.${code}` : 'festival.cat.REGIONAL';
+    return this.i18n.translate(key);
   }
 
   private initCanvas(): void {

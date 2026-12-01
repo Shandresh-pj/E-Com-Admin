@@ -21,48 +21,31 @@
       <div class="badge-row">
         <div class="festival-badge">
           <span class="badge-flame-icon">🪔</span>
-          <span class="badge-text">{{ festival?.theme?.badge_text || "இன்றைய திருவிழா" }}</span>
+          <span class="badge-text">{{ calendarService.getLocalizedBadgeText(festival) }}</span>
         </div>
 
         @if (festival?.is_gazetted_holiday || festival?.is_holiday_for_state) {
           <div class="holiday-pill">
             <span class="holiday-dot"></span>
-            <span>அரசு விடுமுறை நாள்</span>
+            <span>{{ 'festival.gazetted_holiday' | translate }}</span>
           </div>
         }
 
-        <!-- Regional State Selector: Dropdown for SuperAdmin, Read-only badge for Other Roles -->
-        @if (canManageFestivals) {
-          <button type="button" class="state-pill-btn" [matMenuTriggerFor]="stateMenu" matTooltip="மாநிலம் வாரியாக வடிகட்டுக">
-            <mat-icon class="loc-icon">location_on</mat-icon>
-            <span>{{ getSelectedStateName() }}</span>
-            <mat-icon class="drop-icon">arrow_drop_down</mat-icon>
-          </button>
-
-          <mat-menu #stateMenu="matMenu" class="enterprise-glass-menu">
-            @for (st of calendarService.availableStates(); track st.code) {
-              <button mat-menu-item (click)="selectState(st.code)">
-                <mat-icon>{{ st.code === 'ALL' ? 'public' : 'location_on' }}</mat-icon>
-                <span>{{ st.name }}</span>
-              </button>
-            }
-          </mat-menu>
-        } @else {
-          <div class="state-pill-badge" matTooltip="பண்பாட்டுப் பிராந்தியம்">
-            <mat-icon class="loc-icon">location_on</mat-icon>
-            <span>{{ getSelectedStateName() }}</span>
-          </div>
-        }
+        <!-- Regional State Badge: Tamil Nadu Only (Kerala hidden) -->
+        <div class="state-pill-badge" [matTooltip]="'festival.cultural_region_tooltip' | translate">
+          <mat-icon class="loc-icon">location_on</mat-icon>
+          <span>{{ getSelectedStateName() }}</span>
+        </div>
       </div>
 
       <!-- Main Headline in Serif / Golden Typography -->
       <h1 class="festival-heading">
-        {{ festival?.greeting_title || festival?.name }}
+        {{ calendarService.getLocalizedGreetingTitle(festival) }}
       </h1>
 
       <!-- Festival Warm Message / Blessing -->
       <p class="festival-subtext">
-        {{ festival?.greeting_message || festival?.description }}
+        {{ calendarService.getLocalizedMessage(festival) }}
       </p>
 
       <!-- Action Button Row -->
@@ -70,22 +53,22 @@
         <!-- Replay / Celebrate Action Button (Available to ALL Roles) -->
         <button type="button" class="btn-celebrate" (click)="replayAnimation()">
           <span class="btn-glow"></span>
-          <span class="btn-text">கொண்டாடுங்கள்</span>
+          <span class="btn-text">{{ 'festival.celebrate' | translate }}</span>
           <mat-icon class="btn-icon">arrow_forward</mat-icon>
         </button>
 
         <!-- Dynamic Preview Switcher (SuperAdmin ONLY) -->
         @if (canManageFestivals) {
-          <button type="button" class="btn-demo-switch" [matMenuTriggerFor]="demoMenu" matTooltip="திருவிழா முன்னோட்டத்தை மாற்றுக (Super Admin)">
+          <button type="button" class="btn-demo-switch" [matMenuTriggerFor]="demoMenu" [matTooltip]="'festival.switch_preview_tooltip' | translate">
             <mat-icon class="tune-icon">auto_fix_high</mat-icon>
-            <span>திருவிழா முன்னோட்டம்</span>
+            <span>{{ 'festival.preview_switch' | translate }}</span>
             <mat-icon class="drop-icon">arrow_drop_down</mat-icon>
           </button>
 
           @if (calendarService.activeDateOverride()) {
-            <button type="button" class="btn-reset-live" (click)="selectDemoDate(null)" matTooltip="இன்றைய நேரடித் தேதிக்குத் திரும்புக">
+            <button type="button" class="btn-reset-live" (click)="selectDemoDate(null)" [matTooltip]="'festival.return_live' | translate">
               <mat-icon class="reset-icon">restart_alt</mat-icon>
-              <span>இன்று (நேரடி)</span>
+              <span>{{ 'festival.today_live' | translate }}</span>
             </button>
           }
 
@@ -94,14 +77,14 @@
               <mat-icon [class.text-gold]="!calendarService.activeDateOverride()">
                 {{ !calendarService.activeDateOverride() ? 'check_circle' : 'today' }}
               </mat-icon>
-              <span>இன்றைய தேதி (நேரடி இந்திய நேரம்)</span>
+              <span>{{ 'festival.today_live_full' | translate }}</span>
             </button>
             @for (item of calendarService.calendarFestivals(); track item.occurrence_id) {
               <button mat-menu-item (click)="previewCalendarFestival(item)">
                 <mat-icon [class.text-gold]="calendarService.activeDateOverride() === item.gregorian_date">
                   {{ calendarService.activeDateOverride() === item.gregorian_date ? 'check_circle' : 'celebration' }}
                 </mat-icon>
-                <span>{{ item.name }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
+                <span>{{ calendarService.getLocalizedName(item) }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
               </button>
             }
           </mat-menu>
@@ -477,8 +460,8 @@
           </div>
         </div>
         <div class="card-meta-col">
-          <span class="card-title-val">{{ formattedDateStr }}</span>
-          <span class="card-sub-val">{{ festival?.tithi_name || "புனிதமான நினைவு நாள்" }}</span>
+          <span class="card-title-val">{{ dateService.formatBannerDate(istDate || dateService.currentISTDate()) }}</span>
+          <span class="card-sub-val">{{ calendarService.getLocalizedTithi(festival?.tithi_name) }}</span>
         </div>
       </div>
 
@@ -487,17 +470,17 @@
         <div
           class="glass-info-card next-fest-card is-clickable"
           (click)="previewNextFestival()"
-          [matTooltip]="canManageFestivals ? 'அடுத்த திருவிழா முன்னோட்டத்தைக் காண்க' : 'அடுத்த திருவிழா வாழ்த்தைக் காண்க'">
+          [matTooltip]="(canManageFestivals ? 'festival.preview_next_anim' : 'festival.preview_next_wish') | translate">
           <div class="card-icon-col">
             <div class="card-icon-badge badge-gold">
               <mat-icon>{{ canManageFestivals ? 'play_circle' : 'celebration' }}</mat-icon>
             </div>
           </div>
           <div class="card-meta-col">
-            <span class="card-label-caption">{{ canManageFestivals ? 'அடுத்த திருவிழா (முன்னோட்டம் பார்)' : 'அடுத்த திருவிழா' }}</span>
-            <span class="card-title-val text-truncate">{{ nextFestival.name }}</span>
+            <span class="card-label-caption">{{ (canManageFestivals ? 'festival.next_festival_preview' : 'festival.next_festival_label') | translate }}</span>
+            <span class="card-title-val text-truncate">{{ calendarService.getLocalizedName(nextFestival) }}</span>
             <span class="card-sub-val">
-              {{ nextFestival.relative_text }} ({{ dateService.formatBannerDate(nextFestival.gregorian_date) }})
+              {{ calendarService.getLocalizedRelativeText(nextFestival) }} ({{ dateService.formatBannerDate(nextFestival.gregorian_date) }})
             </span>
           </div>
         </div>
@@ -506,7 +489,7 @@
       <!-- Quick Link to Open Festival Calendar Dialog -->
       <button type="button" class="view-calendar-link" (click)="openCalendar()">
         <mat-icon class="cal-mini-icon">date_range</mat-icon>
-        <span>முழு திருவிழா நாட்காட்டி</span>
+        <span>{{ 'festival.full_festival_calendar' | translate }}</span>
         <mat-icon class="arr-mini-icon">chevron_right</mat-icon>
       </button>
 

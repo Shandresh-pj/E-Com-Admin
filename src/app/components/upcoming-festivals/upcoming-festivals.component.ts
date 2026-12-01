@@ -3,11 +3,14 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { UpcomingFestivalItem } from '../../models/festival.model';
 import { FestivalDateService } from '../../services/festival-date.service';
+import { FestivalCalendarService } from '../../services/festival-calendar.service';
+import { I18nService } from '../../services/i18n.service';
+import { AppTranslatePipe } from '../../pipes/app-translate.pipe';
 
 @Component({
   selector: 'app-upcoming-festivals',
   standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, MatIconModule, AppTranslatePipe],
   templateUrl: './upcoming-festivals.component.html',
   styleUrl: './upcoming-festivals.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -17,7 +20,11 @@ export class UpcomingFestivalsComponent {
   @Output() viewAllClicked = new EventEmitter<void>();
   @Output() previewFestivalRequested = new EventEmitter<UpcomingFestivalItem>();
 
-  constructor(public dateService: FestivalDateService) {}
+  constructor(
+    public dateService: FestivalDateService,
+    public calendarService: FestivalCalendarService,
+    public i18n: I18nService
+  ) {}
 
   public onViewAll(): void {
     this.viewAllClicked.emit();
@@ -37,25 +44,14 @@ export class UpcomingFestivalsComponent {
   }
 
   public getMonthShort(dateStr: string): string {
-    try {
-      const parts = dateStr.split('-').map(Number);
-      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
-      return new Intl.DateTimeFormat('ta-IN', { month: 'short', timeZone: 'Asia/Kolkata' }).format(d);
-    } catch {
-      return '';
-    }
+    return this.dateService.formatMonthShort(dateStr);
   }
 
-  public getTamilCategoryLabel(category: string): string {
-    switch (String(category || '').toUpperCase()) {
-      case 'NATIONAL': return 'தேசியத் திருவிழா';
-      case 'HINDU': return 'இந்துப் பண்டிகை';
-      case 'MUSLIM': return 'இஸ்லாமியப் பெருநாள்';
-      case 'CHRISTIAN': return 'கிறிஸ்தவப் பெருவிழா';
-      case 'BUDDHIST': return 'பௌத்த நன்னாள்';
-      case 'JAIN': return 'சமணத் திருநாள்';
-      default: return 'தமிழ்நாடு & கேரளப் பண்பாடு';
-    }
+  public getCategoryLabel(category: string): string {
+    const code = String(category || '').toUpperCase();
+    const valid = ['NATIONAL', 'HINDU', 'MUSLIM', 'CHRISTIAN', 'BUDDHIST', 'JAIN', 'REGIONAL'];
+    const key = valid.includes(code) ? `festival.cat.${code}` : 'festival.cat.REGIONAL';
+    return this.i18n.translate(key);
   }
 
   public getFestivalIcon(category: string): string {

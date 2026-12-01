@@ -1,9 +1,11 @@
-import { Component, OnInit, ChangeDetectorRef, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewEncapsulation, ChangeDetectionStrategy, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MaterialModule } from '../../material.module';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MatDialog } from '@angular/material/dialog';
+import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
+import { I18nService } from 'src/app/services/i18n.service';
 
 // Existing widgets for Admins
 import { AppProfitExpensesComponent } from 'src/app/components/profit-expenses/profit-expenses.component';
@@ -63,7 +65,8 @@ export interface QuickLaunchItem {
     SubscriptionWidgetComponent,
     FestivalBannerComponent,
     UpcomingFestivalsComponent,
-    FestivalStatusBarComponent
+    FestivalStatusBarComponent,
+    AppTranslatePipe
   ],
   templateUrl: './starter.component.html',
   styleUrl: './starter.component.scss',
@@ -209,8 +212,15 @@ export class StarterComponent implements OnInit {
     public calendarService: FestivalCalendarService,
     public animService: FestivalAnimationService,
     public dateService: FestivalDateService,
+    public i18n: I18nService,
     private dialog: MatDialog
-  ) { }
+  ) {
+    effect(() => {
+      this.i18n.currentLang();
+      this.i18n.dictionary();
+      this.cdr.markForCheck();
+    });
+  }
 
   ngOnInit() {
     this.currentUser = this.auth.getUser();
@@ -282,17 +292,15 @@ export class StarterComponent implements OnInit {
   }
 
   public getSelectedStateLabel(): string {
-    const code = this.calendarService.selectedState();
-    const found = this.calendarService.availableStates().find(s => s.code === code);
-    return found ? found.name : 'தமிழ்நாடு & கேரளம்';
+    return this.calendarService.getSelectedStateLabel();
   }
 
   // ─── Time-Based Greeting ──────────────────────────────────────────────────
   get greeting(): string {
     const h = new Date().getHours();
-    if (h < 12) return 'Good Morning';
-    if (h < 17) return 'Good Afternoon';
-    return 'Good Evening';
+    if (h < 12) return this.i18n.translate('dash.good_morning');
+    if (h < 17) return this.i18n.translate('dash.good_afternoon');
+    return this.i18n.translate('dash.good_evening');
   }
 
   get greetingEmoji(): string {
@@ -303,7 +311,8 @@ export class StarterComponent implements OnInit {
   }
 
   get currentDateStr(): string {
-    return new Date().toLocaleDateString('en-IN', {
+    const locale = this.i18n.currentLang() === 'ta' ? 'ta-IN' : 'en-IN';
+    return new Date().toLocaleDateString(locale, {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
   }

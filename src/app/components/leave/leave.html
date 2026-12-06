@@ -105,7 +105,7 @@
         </div>
       </div>
 
-      <!-- â”€â”€ Leave Application Form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+      <!-- ── Leave Application Form ──────────────────────────────────────── -->
       @if (showForm) {
         <div class="leave-form-panel m-b-24">
           <h5 class="f-w-700 text-primary m-b-16 d-flex align-items-center gap-8">
@@ -241,7 +241,7 @@
               <button type="submit"
                       mat-flat-button
                       color="primary"
-                      [disabled]="loading || leaveForm.invalid">
+                      [disabled]="loading">
                 @if (loading) {
                   <mat-spinner diameter="18" color="accent"></mat-spinner>
                 } @else {
@@ -256,14 +256,14 @@
       }
       <!-- /Leave Form -->
 
-      <!-- â”€â”€ Loading Indicator â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+      <!-- ── Loading Indicator ─────────────────────────────────────────── -->
       @if (loading && !showForm) {
         <div class="d-flex justify-content-center align-items-center p-24">
           <mat-spinner diameter="36"></mat-spinner>
         </div>
       }
 
-      <!-- â”€â”€ Data Table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+      <!-- ── Data Table ────────────────────────────────────────────────── -->
       <app-mat-table
         [columns]="tableColumns"
         [tableData]="leaveRequests"

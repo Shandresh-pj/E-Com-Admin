@@ -17,7 +17,7 @@
  *  9. Dismiss / close handled gracefully to prevent UI deadlock
  */
 
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -30,6 +30,8 @@ import { CommonService } from 'src/app/Securities/Services/common.service';
 import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { PermissionService } from 'src/app/Securities/Services/permissions.service';
 import { MatTable, TableColumn } from 'src/utils/mat-table/mat-table';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 // Razorpay global declaration — required only for TypeScript compiler
 declare var Razorpay: any;
@@ -68,6 +70,7 @@ function isValidSignature(sig: string): boolean {
   styleUrl: './payments.scss',
 })
 export class Payments implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
   payments: any[] = [];
   orders: any[] = [];
   employees: any[] = [];
@@ -218,6 +221,8 @@ export class Payments implements OnInit {
   recordPayment() {
     if (this.paymentForm.invalid) {
       this.paymentForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -242,7 +247,7 @@ export class Payments implements OnInit {
       },
       error: (err: any) => {
         console.error('Payment creation failed:', err);
-        this.alert.error('Failed to record payment: ' + (err.error?.message || 'Internal error'));
+        this.alert.error(getErrorMessage(err, 'Failed to record payment'));
         this.loading = false;
       }
     });

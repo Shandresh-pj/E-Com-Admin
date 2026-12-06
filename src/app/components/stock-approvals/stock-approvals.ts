@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed
+  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed, inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
@@ -21,6 +21,8 @@ import { PermissionService } from 'src/app/Securities/Services/permissions.servi
 import { SocketService } from 'src/app/Securities/Services/socket.service';
 import { StockApproval, StockApprovalStatus, HcEventType } from 'src/app/models/healthcare.models';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-stock-approvals',
@@ -36,6 +38,7 @@ import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-ut
   styleUrl: './stock-approvals.scss',
 })
 export class StockApprovalsComponent implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   approvals        = signal<StockApproval[]>([]);
   loading          = signal(false);
   saving           = signal(false);
@@ -158,7 +161,12 @@ export class StockApprovalsComponent implements OnInit, OnDestroy {
   closeForm(): void { this.showForm.set(false); }
 
   submit(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.saving.set(true);
     const val = this.form.value;
     const payload = {
@@ -171,7 +179,7 @@ export class StockApprovalsComponent implements OnInit, OnDestroy {
     };
     this.common.postApi('stock-approvals', payload).subscribe({
       next: () => { this.alert.success('Stock approval submitted'); this.saving.set(false); this.closeForm(); this.load(); },
-      error: (e: any) => { this.alert.error(e?.error?.message || 'Failed'); this.saving.set(false); this.cdr.markForCheck(); },
+      error: (e: any) => { this.alert.error(getErrorMessage(e, 'Failed to submit stock approval')); this.saving.set(false); this.cdr.markForCheck(); },
     });
   }
 
@@ -180,7 +188,7 @@ export class StockApprovalsComponent implements OnInit, OnDestroy {
       if (!r.isConfirmed) return;
       this.common.patchApi(`stock-approvals/${approval.id}/approve`, {}).subscribe({
         next: () => { this.alert.success('Stock approved and posted to inventory'); this.load(); },
-        error: (e: any) => this.alert.error(e?.error?.message || 'Approval failed'),
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Stock approval failed')),
       });
     });
   }
@@ -190,7 +198,7 @@ export class StockApprovalsComponent implements OnInit, OnDestroy {
       if (!r.isConfirmed || !r.value) return;
       this.common.patchApi(`stock-approvals/${approval.id}/reject`, { rejection_reason: r.value }).subscribe({
         next: () => { this.alert.success('Approval rejected'); this.load(); },
-        error: (e: any) => this.alert.error(e?.error?.message || 'Rejection failed'),
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Rejection failed')),
       });
     });
   }
@@ -221,7 +229,7 @@ export class StockApprovalsComponent implements OnInit, OnDestroy {
     } else {
       this.common.patchApi(`stock-approvals/${appr.id}/status`, { status }).subscribe({
         next: () => { this.alert.success(`Status updated to ${status}`); this.load(); },
-        error: (e: any) => this.alert.error(e?.error?.message || 'Update failed'),
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Status update failed')),
       });
     }
   }

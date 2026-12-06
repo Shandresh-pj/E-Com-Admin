@@ -383,7 +383,7 @@ html .mat-mdc-form-field {
     transition: all 0.25s ease !important;
   }
 
-  .mdc-text-field--outlined:not(.mdc-text-field--disabled) {
+  &:not(.mat-form-field-invalid):not(.mat-focused) .mdc-text-field--outlined:not(.mdc-text-field--disabled):not(.mdc-text-field--invalid) {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
@@ -392,7 +392,7 @@ html .mat-mdc-form-field {
     }
   }
 
-  &.mat-focused .mdc-text-field--outlined {
+  &.mat-focused:not(.mat-form-field-invalid) .mdc-text-field--outlined:not(.mdc-text-field--invalid) {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
@@ -401,6 +401,16 @@ html .mat-mdc-form-field {
     }
     .mat-mdc-text-field-wrapper {
       box-shadow: 0 0 0 3px rgba(124,58,237,0.12) !important;
+    }
+  }
+
+  &.mat-form-field-invalid .mdc-text-field--outlined:not(.mdc-text-field--disabled),
+  .mdc-text-field--outlined.mdc-text-field--invalid:not(.mdc-text-field--disabled) {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: #ef4444 !important;
+      border-width: 1.5px !important;
     }
   }
 
@@ -418,8 +428,21 @@ html .mat-mdc-form-field {
   }
 }
 
-html.dark .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+html.dark .mat-mdc-form-field .mat-mdc-text-field-wrapper,
+html .dark-theme .mat-mdc-form-field .mat-mdc-text-field-wrapper {
   background: rgba(15,23,42,0.6) !important;
+}
+
+html.dark .mat-mdc-form-field.mat-form-field-invalid .mdc-text-field--outlined:not(.mdc-text-field--disabled),
+html .dark-theme .mat-mdc-form-field.mat-form-field-invalid .mdc-text-field--outlined:not(.mdc-text-field--disabled),
+html.dark .mat-mdc-form-field .mdc-text-field--outlined.mdc-text-field--invalid:not(.mdc-text-field--disabled),
+html .dark-theme .mat-mdc-form-field .mdc-text-field--outlined.mdc-text-field--invalid:not(.mdc-text-field--disabled) {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: #f87171 !important;
+    border-width: 1.5px !important;
+  }
 }
 
 /* ── Select / Autocomplete Panel ───────────────────────────────────────────── */

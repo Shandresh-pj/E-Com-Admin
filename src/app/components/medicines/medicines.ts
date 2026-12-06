@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed
+  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed, inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -26,6 +26,8 @@ import {
   STOCK_STATUS_META, HcEventType
 } from 'src/app/models/healthcare.models';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-medicines',
@@ -41,6 +43,7 @@ import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-ut
   styleUrl: './medicines.scss',
 })
 export class MedicinesComponent implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   medicines        = signal<Medicine[]>([]);
   loading          = signal(false);
   saving           = signal(false);
@@ -212,7 +215,12 @@ export class MedicinesComponent implements OnInit, OnDestroy {
   closeForm(): void { this.showForm.set(false); }
 
   save(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.saving.set(true);
     const id = this.editingId();
     const raw = this.form.getRawValue();
@@ -226,7 +234,7 @@ export class MedicinesComponent implements OnInit, OnDestroy {
       : this.common.postApi('medicines', payload);
     req$.subscribe({
       next: () => { this.alert.success('Medicine saved successfully'); this.saving.set(false); this.closeForm(); this.load(); },
-      error: (e: any) => { this.alert.error(e?.error?.message || 'Failed to save medicine'); this.saving.set(false); this.cdr.markForCheck(); },
+      error: (e: any) => { this.alert.error(getErrorMessage(e, 'Failed to save medicine')); this.saving.set(false); this.cdr.markForCheck(); },
     });
   }
 
@@ -235,7 +243,7 @@ export class MedicinesComponent implements OnInit, OnDestroy {
       if (!r.isConfirmed) return;
       this.common.deleteApi(`medicines/${med.id}`).subscribe({
         next: () => { this.alert.success('Medicine deleted'); this.load(); },
-        error: (e: any) => this.alert.error(e?.error?.message || 'Failed to delete'),
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Failed to delete medicine')),
       });
     });
   }

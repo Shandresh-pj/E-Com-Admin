@@ -471,7 +471,7 @@
           <h3 class="cal-modal-title">{{ editingId ? 'Edit Holiday' : 'Declare New Holiday' }}</h3>
           <p class="cal-modal-sub">{{ editingId ? 'Update the holiday record' : 'Add a company-wide holiday or festival leave' }}</p>
         </div>
-        <button class="cal-modal-close" (click)="closeForm()">
+        <button type="button" class="cal-modal-close" (click)="closeForm()">
           <i-tabler name="x" class="icon-16 d-flex"></i-tabler>
         </button>
       </div>
@@ -536,7 +536,7 @@
 
         <div class="cal-modal-actions">
           <button type="button" class="cal-btn ghost" (click)="closeForm()">Cancel</button>
-          <button type="submit" class="cal-btn primary" [disabled]="holidayForm.invalid || saving()">
+          <button type="submit" class="cal-btn primary" [disabled]="saving()">
             @if (saving()) { <div class="cal-btn-spinner"></div> Saving… }
             @else {
               <i-tabler [name]="editingId ? 'check' : 'calendar-plus'" class="icon-15 d-flex"></i-tabler>

@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder, FormGroup, Validators,
@@ -10,6 +10,8 @@ import { RazorpayService, RazorpayPaymentError } from 'src/app/services/razorpay
 import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { MaterialModule } from 'src/app/material.module';
 import { RouterModule } from '@angular/router';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 export interface SubscriptionModalData {
   plan: SubscriptionPlan;
@@ -26,6 +28,8 @@ export interface SubscriptionModalData {
   styleUrls: ['./subscription-checkout-modal.component.scss']
 })
 export class SubscriptionCheckoutModalComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdr = inject(ChangeDetectorRef);
   checkoutForm: FormGroup;
   mode = signal<'trial' | 'pay'>('trial');
   hasActiveTrialOrSub = signal(false);
@@ -97,7 +101,7 @@ export class SubscriptionCheckoutModalComponent implements OnInit {
       },
       error: (err: any) => {
         this.applyingCoupon.set(false);
-        this.alert.error(err?.error?.message || 'Could not validate coupon. Please try again.');
+        this.alert.error(getErrorMessage(err, 'Could not validate coupon'));
       }
     });
   }
@@ -114,7 +118,8 @@ export class SubscriptionCheckoutModalComponent implements OnInit {
   async onSubmit(): Promise<void> {
     if (this.checkoutForm.invalid) {
       this.checkoutForm.markAllAsTouched();
-      this.alert.warning('Please fill in all required fields correctly before proceeding.');
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewEncapsulation, inject } from '@angular/core';
 import { FormGroup, Validators, FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -9,6 +9,8 @@ import { MaterialModule } from 'src/app/material.module';
 import { AuthService } from 'src/app/Securities/Services/auth.service';
 import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { TokenService } from 'src/app/Securities/Services/token.service';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 // SEC-10: Frontend lockout configuration
 const MAX_FAILED_ATTEMPTS = 5;
@@ -29,6 +31,7 @@ const LOCKOUT_DURATION_MS = 30_000; // 30 seconds
   encapsulation: ViewEncapsulation.None
 })
 export class AppSideLoginComponent implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
 
   LoginForm: FormGroup;
   isLoading    = false;
@@ -84,7 +87,8 @@ export class AppSideLoginComponent implements OnInit, OnDestroy {
 
     if (this.LoginForm.invalid) {
       this.LoginForm.markAllAsTouched();
-      this.alert.warning('Please enter a valid email and password.');
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -153,10 +157,10 @@ export class AppSideLoginComponent implements OnInit, OnDestroy {
               this.triggerLockout();
               break;
             case 500:
-              this.alert.error('Internal server error. Please try again later.');
+              this.alert.error(getErrorMessage(err, 'Unable to sign in right now. Please try again shortly.'));
               break;
             default:
-              this.alert.error(err.error?.message || 'Something went wrong. Please try again.');
+              this.alert.error(getErrorMessage(err, 'Something went wrong. Please try again.'));
           }
         }
       });

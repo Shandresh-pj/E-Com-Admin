@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -27,6 +29,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   styleUrls: ['./setup-password.component.scss']
 })
 export class SetupPasswordComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   setupForm!: FormGroup;
   token = '';
@@ -58,10 +62,11 @@ export class SetupPasswordComponent implements OnInit {
   passwordMatchValidator(form: FormGroup) {
     const password = form.get('password');
     const confirmPassword = form.get('confirmPassword');
-    if (password?.value !== confirmPassword?.value) {
-      confirmPassword?.setErrors({ passwordMismatch: true });
-    } else {
-      confirmPassword?.setErrors(null);
+    if (password?.value && confirmPassword?.value && password.value !== confirmPassword.value) {
+      confirmPassword.setErrors({ ...(confirmPassword.errors || {}), passwordMismatch: true });
+    } else if (confirmPassword?.errors?.['passwordMismatch']) {
+      const { passwordMismatch, ...rest } = confirmPassword.errors;
+      confirmPassword.setErrors(Object.keys(rest).length ? rest : null);
     }
     return null;
   }
@@ -69,7 +74,13 @@ export class SetupPasswordComponent implements OnInit {
   get f() { return this.setupForm.controls; }
 
   onSubmit() {
-    if (this.setupForm.invalid || !this.token) {
+    if (this.setupForm.invalid) {
+      this.setupForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
+    if (!this.token) {
       return;
     }
 
@@ -89,7 +100,7 @@ export class SetupPasswordComponent implements OnInit {
       },
       error: (err: any) => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Password setup failed. Link may have expired or already been used.';
+        this.errorMessage = getErrorMessage(err, 'Password setup failed. Link may have expired or already been used.');
       }
     });
   }

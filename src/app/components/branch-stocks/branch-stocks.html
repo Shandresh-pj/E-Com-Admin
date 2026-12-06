@@ -83,7 +83,7 @@
 
     @if (showForm) {
       <mat-card-content class="p-24 b-t-1">
-        <form [formGroup]="stockForm" class="premium-form-grid p-t-24">
+        <form [formGroup]="stockForm" (ngSubmit)="submitStockUpdate()" class="premium-form-grid p-t-24">
           <div class="divider">
             <span>Branch Adjustment Details</span>
           </div>
@@ -98,6 +98,9 @@
                     <mat-option [value]="c.id">{{ c.name }}</mat-option>
                   }
                 </mat-select>
+                @if (stockForm.get('company_id')?.hasError('required')) {
+                  <mat-error>Company is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
@@ -110,6 +113,9 @@
                     <mat-option [value]="b.name">{{ b.name }}</mat-option>
                   }
                 </mat-select>
+                @if (stockForm.get('branch_name')?.hasError('required')) {
+                  <mat-error>Branch is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
@@ -122,6 +128,9 @@
                     <mat-option [value]="p.id">{{ p.name }}</mat-option>
                   }
                 </mat-select>
+                @if (stockForm.get('product_id')?.hasError('required')) {
+                  <mat-error>Product is required</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
@@ -131,7 +140,12 @@
             <div class="field-container">
               <mat-label class="f-w-600 m-b-8 d-block">Quantity <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
-                <input matInput type="number" formControlName="quantity" placeholder="Enter quantity Adjust amount">
+                <input matInput type="number" formControlName="quantity" placeholder="Enter quantity Adjust amount" min="1">
+                @if (stockForm.get('quantity')?.hasError('required')) {
+                  <mat-error>Quantity is required</mat-error>
+                } @else if (stockForm.get('quantity')?.hasError('min')) {
+                  <mat-error>Quantity must be at least 1</mat-error>
+                }
               </mat-form-field>
             </div>
 
@@ -144,6 +158,9 @@
                   <mat-option value="REMOVE">REMOVE Stock (-)</mat-option>
                   <mat-option value="SET">SET Stock (=)</mat-option>
                 </mat-select>
+                @if (stockForm.get('action')?.hasError('required')) {
+                  <mat-error>Adjustment action is required</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
@@ -152,7 +169,7 @@
             <button mat-stroked-button class="btn-rounded Cancel_Button" type="button" (click)="toggleForm()" [disabled]="loading">
               <mat-icon>close</mat-icon> Cancel
             </button>
-            <button mat-flat-button class="btn-rounded btn-gradient" type="button" (click)="submitStockUpdate()" [disabled]="loading || stockForm.invalid">
+            <button mat-flat-button class="btn-rounded btn-gradient" type="submit" [disabled]="loading">
               <mat-icon>check_circle</mat-icon> Submit Adjustment
             </button>
           </div>
@@ -160,7 +177,7 @@
       </mat-card-content>
     } @else if (showTransferForm) {
       <mat-card-content class="p-24 b-t-1">
-        <form [formGroup]="transferForm" class="premium-form-grid p-t-24">
+        <form [formGroup]="transferForm" (ngSubmit)="submitTransferRequest()" class="premium-form-grid p-t-24">
           <div class="divider">
             <span>Stock Transfer Request</span>
           </div>
@@ -175,6 +192,9 @@
                     <mat-option [value]="b.name">{{ b.name }}</mat-option>
                   }
                 </mat-select>
+                @if (transferForm.get('from_branch')?.hasError('required')) {
+                  <mat-error>Source branch is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
@@ -187,6 +207,9 @@
                     <mat-option [value]="b.name">{{ b.name }}</mat-option>
                   }
                 </mat-select>
+                @if (transferForm.get('to_branch')?.hasError('required')) {
+                  <mat-error>Destination branch is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
@@ -199,6 +222,9 @@
                     <mat-option [value]="p.id">{{ p.name }}</mat-option>
                   }
                 </mat-select>
+                @if (stockForm.get('product_id')?.hasError('required')) {
+                  <mat-error>Product is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
@@ -207,6 +233,11 @@
               <mat-label class="f-w-600 m-b-8 d-block">Quantity <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
                 <input matInput type="number" formControlName="quantity" placeholder="Enter quantity" min="1">
+                @if (transferForm.get('quantity')?.hasError('required')) {
+                  <mat-error>Quantity is required</mat-error>
+                } @else if (transferForm.get('quantity')?.hasError('min')) {
+                  <mat-error>Quantity must be at least 1</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
@@ -215,7 +246,7 @@
             <button mat-stroked-button class="btn-rounded Cancel_Button" type="button" (click)="toggleTransferForm()" [disabled]="loading">
               <mat-icon>close</mat-icon> Cancel
             </button>
-            <button mat-flat-button class="btn-rounded btn-gradient" type="button" (click)="submitTransferRequest()" [disabled]="loading || transferForm.invalid">
+            <button mat-flat-button class="btn-rounded btn-gradient" type="submit" [disabled]="loading">
               <mat-icon>swap_horiz</mat-icon> Submit Transfer Request
             </button>
           </div>

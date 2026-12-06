@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { MaterialModule } from 'src/app/material.module';
@@ -11,19 +11,29 @@ import { MatTable, TableColumn } from 'src/utils/mat-table/mat-table';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 // Custom validator: to_date must be >= from_date
 function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
   const from = group.get('from_date')?.value;
-  const to   = group.get('to_date')?.value;
+  const toCtrl = group.get('to_date');
+  const to = toCtrl?.value;
   if (from && to) {
     const fromDate = new Date(from);
     const toDate   = new Date(to);
     if (!isNaN(fromDate.getTime()) && !isNaN(toDate.getTime())) {
       if (toDate < fromDate) {
+        if (toCtrl && !toCtrl.hasError('dateRangeInvalid')) {
+          toCtrl.setErrors({ ...(toCtrl.errors || {}), dateRangeInvalid: true });
+        }
         return { dateRangeInvalid: true };
       }
     }
+  }
+  if (toCtrl?.errors?.['dateRangeInvalid']) {
+    const { dateRangeInvalid, ...rest } = toCtrl.errors;
+    toCtrl.setErrors(Object.keys(rest).length ? rest : null);
   }
   return null;
 }
@@ -66,6 +76,8 @@ export class Leave implements OnInit, OnDestroy {
 
   leaveTypes = ['CASUAL', 'SICK', 'EMERGENCY', 'EARNED'];
   leaveForm: FormGroup;
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdrRef = inject(ChangeDetectorRef);
   showForm  = false;
   loading   = false;
   isEditMode = false;
@@ -74,7 +86,7 @@ export class Leave implements OnInit, OnDestroy {
   currentUser:      any = null;
   detectedEmployee: any = null;
 
-  /** Leave balance â€” 100% dynamic from API */
+  /** Leave balance — 100% dynamic from API */
   leaveBalance = { CASUAL: 0, SICK: 0, EARNED: 0, EMERGENCY: 0 };
 
   /** Cache whether current user can approve (evaluated once, not every CD cycle) */
@@ -321,7 +333,7 @@ export class Leave implements OnInit, OnDestroy {
     });
   }
 
-  // â”€â”€â”€ Date Handling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Date Handling ─────────────────────────────────────────────────────
 
 
   /** Safely format any date value to dd-MM-yyyy string */
@@ -342,7 +354,7 @@ export class Leave implements OnInit, OnDestroy {
   }
 
   setupDateListeners(): void {
-    // FIX #7: Single auto-calculate listener â€” avoid duplicate with (dateChange) in template
+    // FIX #7: Single auto-calculate listener — avoid duplicate with (dateChange) in template
     const recalcDays = () => {
       const from = this.leaveForm.get('from_date')?.value;
       const to   = this.leaveForm.get('to_date')?.value;
@@ -361,7 +373,7 @@ export class Leave implements OnInit, OnDestroy {
     this.leaveForm.get('to_date')?.valueChanges.subscribe(recalcDays);
   }
 
-  // â”€â”€â”€ Form Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Form Actions ──────────────────────────────────────────────────────
 
   toggleForm(): void {
     this.showForm = !this.showForm;
@@ -390,13 +402,8 @@ export class Leave implements OnInit, OnDestroy {
   submitLeaveRequest(): void {
     if (this.leaveForm.invalid) {
       this.leaveForm.markAllAsTouched();
-
-      // Give user a helpful specific error message
-      if (this.leaveForm.hasError('dateRangeInvalid')) {
-        this.alert.error('End date cannot be before start date.');
-        return;
-      }
-      this.alert.error('Please fill all required fields correctly.');
+      this.cdrRef.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -433,8 +440,7 @@ export class Leave implements OnInit, OnDestroy {
         },
         error: (err: any) => {
           this.loading = false;
-          const msg = err?.error?.message || err?.message || 'Update failed. Please try again.';
-          this.alert.error(msg);
+          this.alert.error(getErrorMessage(err, 'Failed to update leave request'));
         }
       });
     } else {
@@ -447,14 +453,13 @@ export class Leave implements OnInit, OnDestroy {
         },
         error: (err: any) => {
           this.loading = false;
-          const msg = err?.error?.message || err?.message || 'Submission failed. Please try again.';
-          this.alert.error(msg);
+          this.alert.error(getErrorMessage(err, 'Failed to submit leave request'));
         }
       });
     }
   }
 
-  // â”€â”€â”€ Approve / Reject â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Approve / Reject ──────────────────────────────────────────────────
 
   approveLeave(row: any): void {
     if (!this.canApprove) {
@@ -502,7 +507,7 @@ export class Leave implements OnInit, OnDestroy {
     });
   }
 
-  // â”€â”€â”€ View Details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── View Details ──────────────────────────────────────────────────────
 
   selectedLeaveRecord: any = null;
   viewModalMode: 'VIEW' | 'EDIT' | null = null;
@@ -567,7 +572,7 @@ export class Leave implements OnInit, OnDestroy {
     this.rejectLeave(row);
   }
 
-  // â”€â”€â”€ Utility â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Utility ──────────────────────────────────────────────────────────
 
   /** Used in template for min-date on To Date picker */
   get minToDate(): Date | null {

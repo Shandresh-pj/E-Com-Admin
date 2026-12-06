@@ -515,7 +515,7 @@ button.mat-mdc-outlined-button[color="primary"],
     html.dark &, .dark-theme & { border-color: rgba(255, 255, 255, 0.14) !important; }
   }
 
-  &:hover:not(.mat-focused) {
+  &:hover:not(.mat-focused):not(.mat-form-field-invalid) {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
@@ -523,7 +523,7 @@ button.mat-mdc-outlined-button[color="primary"],
     }
   }
 
-  &.mat-focused {
+  &.mat-focused:not(.mat-form-field-invalid) {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
@@ -541,21 +541,32 @@ button.mat-mdc-outlined-button[color="primary"],
   }
 
   /* Invalid / Error field state */
-  &.ng-invalid.ng-touched {
+  &.mat-form-field-invalid {
     animation: pds-invalid-shake 0.4s ease-in-out !important;
 
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: #f43f5e !important;
-      border-width: 2px !important;
+      border-color: #ef4444 !important;
+      border-width: 1.5px !important;
     }
     .mdc-notched-outline {
-      filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.3)) !important;
+      filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.3)) !important;
     }
     .mat-mdc-floating-label {
-      color: #f43f5e !important;
+      color: #ef4444 !important;
       font-weight: 800 !important;
+    }
+
+    html.dark &, .dark-theme & {
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing {
+        border-color: #f87171 !important;
+      }
+      .mat-mdc-floating-label {
+        color: #f87171 !important;
+      }
     }
   }
 

@@ -327,6 +327,9 @@
                 <label class="hc-field-label">Brand / Trade Name <span class="req">*</span></label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput formControlName="name" placeholder="e.g. Calpol 500">
+                  @if (form.get('name')?.hasError('required')) {
+                    <mat-error>Medicine name is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -334,6 +337,9 @@
                 <label class="hc-field-label">Generic Name / Active Substance <span class="req">*</span></label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput formControlName="generic_name" placeholder="e.g. Paracetamol">
+                  @if (form.get('generic_name')?.hasError('required')) {
+                    <mat-error>Generic name is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -345,6 +351,9 @@
                       <mat-option [value]="f">{{ f }}</mat-option>
                     }
                   </mat-select>
+                  @if (form.get('dosage_form')?.hasError('required')) {
+                    <mat-error>Dosage form is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -352,6 +361,9 @@
                 <label class="hc-field-label">Strength <span class="req">*</span></label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput formControlName="strength" placeholder="e.g. 500mg, 10mg/ml">
+                  @if (form.get('strength')?.hasError('required')) {
+                    <mat-error>Strength is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -363,7 +375,7 @@
                       <mat-option [value]="u">{{ u }}</mat-option>
                     }
                   </mat-select>
-                  @if (form.get('unit')?.invalid && form.get('unit')?.touched) {
+                  @if (form.get('unit')?.hasError('required')) {
                     <mat-error>Unit is required</mat-error>
                   }
                 </mat-form-field>
@@ -373,7 +385,7 @@
                 <label class="hc-field-label">Manufacturer / Pharma Company <span class="req">*</span></label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput formControlName="manufacturer" placeholder="Pharma Brand Name">
-                  @if (form.get('manufacturer')?.invalid && form.get('manufacturer')?.touched) {
+                  @if (form.get('manufacturer')?.hasError('required')) {
                     <mat-error>Manufacturer is required</mat-error>
                   }
                 </mat-form-field>
@@ -383,7 +395,7 @@
                 <label class="hc-field-label">Batch Number <span class="req">*</span></label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput formControlName="batch_no" placeholder="e.g. BT-2025-001">
-                  @if (form.get('batch_no')?.invalid && form.get('batch_no')?.touched) {
+                  @if (form.get('batch_no')?.hasError('required')) {
                     <mat-error>Batch number is required</mat-error>
                   }
                 </mat-form-field>
@@ -395,7 +407,7 @@
                   <input matInput [matDatepicker]="mfgPicker" formControlName="manufacture_date" placeholder="DD-MM-YYYY">
                   <mat-datepicker-toggle matIconSuffix [for]="mfgPicker"></mat-datepicker-toggle>
                   <mat-datepicker #mfgPicker></mat-datepicker>
-                  @if (form.get('manufacture_date')?.invalid && form.get('manufacture_date')?.touched) {
+                  @if (form.get('manufacture_date')?.hasError('required')) {
                     <mat-error>Manufacture date is required</mat-error>
                   }
                 </mat-form-field>
@@ -407,7 +419,7 @@
                   <input matInput [matDatepicker]="expiryPicker" formControlName="expiry_date" placeholder="DD-MM-YYYY">
                   <mat-datepicker-toggle matIconSuffix [for]="expiryPicker"></mat-datepicker-toggle>
                   <mat-datepicker #expiryPicker></mat-datepicker>
-                  @if (form.get('expiry_date')?.invalid && form.get('expiry_date')?.touched) {
+                  @if (form.get('expiry_date')?.hasError('required')) {
                     <mat-error>Expiry date is required</mat-error>
                   }
                 </mat-form-field>
@@ -436,6 +448,11 @@
                 <label class="hc-field-label">Purchase Price (₹) <span class="req">*</span></label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput type="number" formControlName="purchase_price" min="0">
+                  @if (form.get('purchase_price')?.hasError('required')) {
+                    <mat-error>Purchase price is required</mat-error>
+                  } @else if (form.get('purchase_price')?.hasError('min')) {
+                    <mat-error>Purchase price cannot be negative</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -443,6 +460,11 @@
                 <label class="hc-field-label">MRP (₹) <span class="req">*</span></label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput type="number" formControlName="mrp" min="0">
+                  @if (form.get('mrp')?.hasError('required')) {
+                    <mat-error>MRP is required</mat-error>
+                  } @else if (form.get('mrp')?.hasError('min')) {
+                    <mat-error>MRP cannot be negative</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -450,6 +472,11 @@
                 <label class="hc-field-label">Selling Price (₹) <span class="req">*</span></label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput type="number" formControlName="selling_price" min="0">
+                  @if (form.get('selling_price')?.hasError('required')) {
+                    <mat-error>Selling price is required</mat-error>
+                  } @else if (form.get('selling_price')?.hasError('min')) {
+                    <mat-error>Selling price cannot be negative</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -457,6 +484,11 @@
                 <label class="hc-field-label">Reorder Level Threshold</label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput type="number" formControlName="reorder_level" min="0">
+                  @if (form.get('reorder_level')?.hasError('required')) {
+                    <mat-error>Reorder level is required</mat-error>
+                  } @else if (form.get('reorder_level')?.hasError('min')) {
+                    <mat-error>Reorder level cannot be negative</mat-error>
+                  }
                 </mat-form-field>
               </div>
 

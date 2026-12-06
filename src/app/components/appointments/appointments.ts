@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed
+  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed, inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -28,6 +28,8 @@ import {
 } from 'src/app/models/healthcare.models';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
 import { ClockTimepickerComponent } from '../clock-timepicker/clock-timepicker';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-appointments',
@@ -43,6 +45,7 @@ import { ClockTimepickerComponent } from '../clock-timepicker/clock-timepicker';
   styleUrl: './appointments.scss',
 })
 export class AppointmentsComponent implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   appointments        = signal<Appointment[]>([]);
   loading             = signal(false);
   saving              = signal(false);
@@ -272,12 +275,21 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
         this.form.patchValue({ appointment_time: result.startTime24 });
         this.updateFormValues();
         this.cdr.markForCheck();
+        const clockEl = document.querySelector('.hc-clock-display') as HTMLElement | null;
+        if (clockEl?.closest('form')?.dataset['guidedFocus'] === 'true') {
+          setTimeout(() => this.formFocus.advanceFromControl(clockEl), 60);
+        }
       }
     });
   }
 
   saveAppointment(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.saving.set(true);
 
     const raw = this.form.getRawValue();
@@ -308,7 +320,7 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
         this.loadAppointments();
       },
       error: (err: any) => {
-        this.alert.error(err?.error?.message || 'Failed to save appointment');
+        this.alert.error(getErrorMessage(err, 'Failed to save appointment'));
         this.saving.set(false);
         this.cdr.markForCheck();
       },
@@ -318,7 +330,7 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
   updateStatus(appt: Appointment, status: AppointmentStatus): void {
     this.common.patchApi(`appointments/${appt.id}/status`, { status }).subscribe({
       next: () => { this.alert.success(`Status updated to ${this.statusMeta[status]?.label}`); this.loadAppointments(); },
-      error: (err: any) => this.alert.error(err?.error?.message || 'Failed to update status'),
+      error: (err: any) => this.alert.error(getErrorMessage(err, 'Failed to update status')),
     });
   }
 

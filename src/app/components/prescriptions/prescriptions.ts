@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed
+  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed, inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
@@ -27,6 +27,8 @@ import {
   TIME_OF_DAY_META, HcEventType, MedicationScheduleItem
 } from 'src/app/models/healthcare.models';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-prescriptions',
@@ -42,6 +44,7 @@ import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-ut
   styleUrl: './prescriptions.scss',
 })
 export class PrescriptionsComponent implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   prescriptions        = signal<Prescription[]>([]);
   loading              = signal(false);
   saving               = signal(false);
@@ -274,7 +277,12 @@ export class PrescriptionsComponent implements OnInit, OnDestroy {
   closeForm(): void { this.showForm.set(false); }
 
   save(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.saving.set(true);
     const payload = {
       ...this.form.value,
@@ -295,7 +303,7 @@ export class PrescriptionsComponent implements OnInit, OnDestroy {
         this.closeForm();
         this.load();
       },
-      error: (e: any) => { this.alert.error(e?.error?.message || 'Failed to save'); this.saving.set(false); this.cdr.markForCheck(); },
+      error: (e: any) => { this.alert.error(getErrorMessage(e, 'Failed to save prescription')); this.saving.set(false); this.cdr.markForCheck(); },
     });
   }
 

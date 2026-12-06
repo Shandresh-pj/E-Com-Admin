@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TablerIconsModule } from 'angular-tabler-icons';
@@ -6,6 +6,8 @@ import { CommonService } from 'src/app/Securities/Services/common.service';
 import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { PermissionService } from 'src/app/Securities/Services/permissions.service';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 export type TranslationTab = 'matrix' | 'languages' | 'import_export';
 
@@ -17,6 +19,7 @@ export type TranslationTab = 'matrix' | 'languages' | 'import_export';
   styleUrl: './translation-management.scss'
 })
 export class TranslationManagementComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
   activeTab = signal<TranslationTab>('matrix');
   loading   = signal(false);
   saving    = signal(false);
@@ -148,7 +151,7 @@ export class TranslationManagementComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: (err: any) => {
-        this.alert.error(err?.error?.message || 'Failed to update key');
+        this.alert.error(getErrorMessage(err, 'Failed to update key'));
         this.saving.set(false);
         this.cdr.markForCheck();
       }
@@ -156,7 +159,12 @@ export class TranslationManagementComponent implements OnInit {
   }
 
   addKey(): void {
-    if (this.keyForm.invalid) { this.keyForm.markAllAsTouched(); return; }
+    if (this.keyForm.invalid) {
+      this.keyForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.saving.set(true);
     this.commonService.putApi('translations/values', this.keyForm.value).subscribe({
       next: () => {
@@ -167,7 +175,7 @@ export class TranslationManagementComponent implements OnInit {
         this.loadData();
       },
       error: (err: any) => {
-        this.alert.error(err?.error?.message || 'Failed to add key');
+        this.alert.error(getErrorMessage(err, 'Failed to add key'));
         this.saving.set(false);
       }
     });
@@ -192,7 +200,12 @@ export class TranslationManagementComponent implements OnInit {
   }
 
   saveLanguage(): void {
-    if (this.langForm.invalid) { this.langForm.markAllAsTouched(); return; }
+    if (this.langForm.invalid) {
+      this.langForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.saving.set(true);
     const req$ = this.editingLangId
       ? this.commonService.putApi(`languages/${this.editingLangId}`, this.langForm.value)
@@ -206,7 +219,7 @@ export class TranslationManagementComponent implements OnInit {
         this.loadData();
       },
       error: (err: any) => {
-        this.alert.error(err?.error?.message || 'Failed to save language');
+        this.alert.error(getErrorMessage(err, 'Failed to save language'));
         this.saving.set(false);
       }
     });

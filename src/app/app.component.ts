@@ -9,6 +9,7 @@ import { AuthService } from './Securities/Services/auth.service';
 import { LoaderComponent } from './shared/loader/loader.component';
 import { FestivalAnimationComponent } from './components/festival-animation/festival-animation.component';
 import { FestivalAnimationService } from './services/festival-animation.service';
+import { FormFocusService } from './services/form-focus.service';
 
 @Component({
     selector: 'app-root',
@@ -26,10 +27,12 @@ export class AppComponent implements OnInit {
     public animService: FestivalAnimationService,
     private router: Router,
     private activatedRoute: ActivatedRoute,
-    private titleService: Title
+    private titleService: Title,
+    private formFocus: FormFocusService
   ) {}
 
   ngOnInit(): void {
+    this.formFocus.init();
     const token = this.tokenService.getToken();
     if (token) {
       // Hydrate synchronously from the token first so the UI has something

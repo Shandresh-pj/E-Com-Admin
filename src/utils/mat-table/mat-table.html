@@ -134,6 +134,9 @@
                   <mat-icon>visibility</mat-icon>
                 </button>
               }
+              @if (customActionTemplate) {
+                <ng-container *ngTemplateOutlet="customActionTemplate; context: { $implicit: row }"></ng-container>
+              }
               @if (showEdit) {
                 <button mat-icon-button class="btn-action edit" (click)="edit(row)" [matTooltip]="'common.edit' | translate">
                   <mat-icon>edit</mat-icon>

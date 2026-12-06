@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -15,6 +15,8 @@ import { AuthService } from 'src/app/Securities/Services/auth.service';
 import { SocketService } from 'src/app/Securities/Services/socket.service';
 import { Subscription } from 'rxjs';
 import { MatTable, TableColumn } from 'src/utils/mat-table/mat-table';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-stocks',
@@ -35,6 +37,7 @@ import { MatTable, TableColumn } from 'src/utils/mat-table/mat-table';
   styleUrl: './stocks.scss',
 })
 export class Stocks implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   products: any[] = [];
   stockLogs: any[] = [];
 
@@ -180,6 +183,8 @@ export class Stocks implements OnInit, OnDestroy {
   submitStockUpdate() {
     if (this.stockForm.invalid) {
       this.stockForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -195,7 +200,7 @@ export class Stocks implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Stock adjustment failed:', err);
-        this.alert.error("Adjustment failed: " + (err.error?.message || "Internal error"));
+        this.alert.error(getErrorMessage(err, 'Failed to submit stock adjustment'));
         this.loading = false;
       }
     });
@@ -211,7 +216,7 @@ export class Stocks implements OnInit, OnDestroy {
         this.loading = false;
       },
       error: (err) => {
-        this.alert.error(err.error?.message || "Action failed");
+        this.alert.error(getErrorMessage(err, 'Failed to process stock adjustment'));
         this.loading = false;
       }
     });

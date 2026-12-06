@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed
+  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed, inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -23,6 +23,8 @@ import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { PermissionService } from 'src/app/Securities/Services/permissions.service';
 import { SocketService } from 'src/app/Securities/Services/socket.service';
 import { Doctor } from 'src/app/models/healthcare.models';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-doctors',
@@ -38,6 +40,7 @@ import { Doctor } from 'src/app/models/healthcare.models';
   styleUrl: './doctors.scss',
 })
 export class DoctorsComponent implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   doctors               = signal<Doctor[]>([]);
   branches              = signal<{ id: number; name?: string; branch_name?: string }[]>([]);
   loading               = signal(false);
@@ -311,6 +314,8 @@ export class DoctorsComponent implements OnInit, OnDestroy {
   saveDoctor(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
     this.saving.set(true);
@@ -366,7 +371,7 @@ export class DoctorsComponent implements OnInit, OnDestroy {
         this.loadDoctors();
       },
       error: (err: any) => {
-        this.alert.error(err?.error?.message || 'Failed to save doctor details');
+        this.alert.error(getErrorMessage(err, 'Failed to save doctor details'));
         this.saving.set(false);
         this.cdr.markForCheck();
       },
@@ -385,7 +390,7 @@ export class DoctorsComponent implements OnInit, OnDestroy {
             this.alert.success('Doctor deactivated');
             this.loadDoctors();
           },
-          error: (err: any) => this.alert.error(err?.error?.message || 'Action failed'),
+          error: (err: any) => this.alert.error(getErrorMessage(err, 'Failed to update doctor status')),
         });
       } else {
         this.common.putApi(`doctors/${doctor.id}`, { ...doctor, is_active: true }).subscribe({
@@ -393,7 +398,7 @@ export class DoctorsComponent implements OnInit, OnDestroy {
             this.alert.success('Doctor activated');
             this.loadDoctors();
           },
-          error: (err: any) => this.alert.error(err?.error?.message || 'Action failed'),
+          error: (err: any) => this.alert.error(getErrorMessage(err, 'Failed to update doctor status')),
         });
       }
     });

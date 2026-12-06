@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -16,6 +16,8 @@ import { SessionService } from 'src/app/Securities/Services/session.service';
 import { SocketService } from 'src/app/Securities/Services/socket.service';
 import { Subscription } from 'rxjs';
 import { MatTable, TableColumn } from 'src/utils/mat-table/mat-table';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-branch-stocks',
@@ -36,6 +38,7 @@ import { MatTable, TableColumn } from 'src/utils/mat-table/mat-table';
   styleUrl: './branch-stocks.scss',
 })
 export class BranchStocks implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   inventoryColumns: TableColumn[] = [
     { columnDef: 'branch_name', header: 'Branch Name' },
     { columnDef: 'product_name', header: 'Product' },
@@ -246,6 +249,8 @@ export class BranchStocks implements OnInit, OnDestroy {
   submitStockUpdate() {
     if (this.stockForm.invalid) {
       this.stockForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -268,7 +273,7 @@ export class BranchStocks implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Stock update failed:', err);
-        this.alert.error("Adjustment failed: " + (err.error?.message || "Internal error"));
+        this.alert.error(getErrorMessage(err, 'Failed to submit branch stock adjustment'));
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -278,6 +283,8 @@ export class BranchStocks implements OnInit, OnDestroy {
   submitTransferRequest() {
     if (this.transferForm.invalid) {
       this.transferForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -304,7 +311,7 @@ export class BranchStocks implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Transfer request failed:', err);
-        this.alert.error("Transfer failed: " + (err.error?.message || "Internal error"));
+        this.alert.error(getErrorMessage(err, 'Failed to submit stock transfer request'));
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -322,7 +329,7 @@ export class BranchStocks implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.alert.error(err.error?.message || "Action failed");
+        this.alert.error(getErrorMessage(err, 'Failed to process stock transfer'));
         this.loading = false;
         this.cdr.detectChanges();
       }

@@ -242,7 +242,7 @@
           </div>
         </div>
 
-        <form [formGroup]="couponForm" class="ck-form" novalidate autocomplete="off">
+        <form [formGroup]="couponForm" (ngSubmit)="saveCoupon()" class="ck-form" novalidate autocomplete="off">
 
           <!-- ── Section: Identity ── -->
           <div class="ck-section">
@@ -446,10 +446,8 @@
               <mat-icon>close</mat-icon> Cancel
             </button>
             <button
-              type="button"
-              class="ck-btn-primary"
-              [disabled]="couponForm.invalid"
-              (click)="saveCoupon()">
+              type="submit"
+              class="ck-btn-primary">
               <span class="ck-btn-primary__shine"></span>
               <mat-icon>{{ editingCoupon ? 'save' : 'rocket_launch' }}</mat-icon>
               <span>{{ editingCoupon ? 'Save Changes' : 'Create Coupon' }}</span>

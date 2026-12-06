@@ -174,7 +174,7 @@
     <!-- Actions -->
     <div class="form-actions">
       <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="loading()">Cancel</button>
-      <button type="submit" class="btn-submit" [class.btn-pay]="mode() === 'pay'" [disabled]="loading() || checkoutForm.invalid">
+      <button type="submit" class="btn-submit" [class.btn-pay]="mode() === 'pay'" [disabled]="loading()">
         @if (loading()) {
         <span class="spinner"></span> Processing...
         } @else {

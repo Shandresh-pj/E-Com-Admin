@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +9,8 @@ import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { CommonService } from 'src/app/Securities/Services/common.service';
 import { SessionService } from 'src/app/Securities/Services/session.service';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const newPassword = control.get('newPassword')?.value;
@@ -45,6 +47,8 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   styleUrl: './change-password.scss',
 })
 export class ChangePassword {
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdr = inject(ChangeDetectorRef);
   ChangePasswordForm: FormGroup;
   hideCurrent = true;
   hideNew = true;
@@ -69,6 +73,8 @@ export class ChangePassword {
   onSubmit(form: FormGroup) {
     if (form.invalid) {
       form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -95,7 +101,7 @@ export class ChangePassword {
       },
       error: (err: any) => {
         this.isLoading = false;
-        this.alert.error(err?.error?.message || "Failed to change password");
+        this.alert.error(getErrorMessage(err, 'Failed to change password'));
       }
     });
   }

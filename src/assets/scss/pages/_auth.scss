@@ -702,26 +702,37 @@ $nc-border:  rgba(255,255,255,0.08);
   .mdc-notched-outline__trailing { border-radius:0 12px 12px 0 !important; background:rgba(255,255,255,0.028) !important; }
   .mdc-notched-outline__notch    { background:rgba(255,255,255,0.028) !important; }
 
-  .mdc-notched-outline__leading,
-  .mdc-notched-outline__notch,
-  .mdc-notched-outline__trailing {
-    border-color: rgba(255,255,255,0.09) !important;
-    transition: border-color 0.2s ease, filter 0.2s ease !important;
-  }
-
-  &.mat-focused {
+  &:not(.mat-form-field-invalid) {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: rgba(124,92,252,0.88) !important;
-      border-width: 1.5px !important;
+      border-color: rgba(255,255,255,0.09) !important;
+      transition: border-color 0.2s ease, filter 0.2s ease !important;
     }
-    .mdc-notched-outline { filter:drop-shadow(0 0 10px rgba(124,92,252,0.3)); }
+
+    &.mat-focused {
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing {
+        border-color: rgba(124,92,252,0.88) !important;
+        border-width: 1.5px !important;
+      }
+      .mdc-notched-outline { filter:drop-shadow(0 0 10px rgba(124,92,252,0.3)); }
+    }
+    &:hover:not(.mat-focused) {
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing { border-color:rgba(255,255,255,0.17) !important; }
+    }
   }
-  &:hover:not(.mat-focused) {
+
+  &.mat-form-field-invalid {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
-    .mdc-notched-outline__trailing { border-color:rgba(255,255,255,0.17) !important; }
+    .mdc-notched-outline__trailing {
+      border-color: #f87171 !important;
+      border-width: 1.5px !important;
+    }
   }
 
   .mat-mdc-input-element {

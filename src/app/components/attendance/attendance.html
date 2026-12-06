@@ -410,6 +410,9 @@
                       <mat-option [value]="emp.id">{{ emp.name }} ({{ emp.email }})</mat-option>
                     }
                   </mat-select>
+                  @if (attendanceForm.get('employee_id')?.hasError('required')) {
+                    <mat-error>Employee is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -421,6 +424,9 @@
                       <mat-option [value]="comp.id">{{ comp.name }}</mat-option>
                     }
                   </mat-select>
+                  @if (attendanceForm.get('company_id')?.hasError('required')) {
+                    <mat-error>Company is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -432,6 +438,9 @@
                       <mat-option [value]="b.id">{{ b.name }}</mat-option>
                     }
                   </mat-select>
+                  @if (attendanceForm.get('branch_id')?.hasError('required')) {
+                    <mat-error>Branch is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -441,6 +450,9 @@
                   <input matInput [matDatepicker]="formPicker" formControlName="attendance_date" placeholder="Choose Date">
                   <mat-datepicker-toggle matIconSuffix [for]="formPicker"></mat-datepicker-toggle>
                   <mat-datepicker #formPicker></mat-datepicker>
+                  @if (attendanceForm.get('attendance_date')?.hasError('required')) {
+                    <mat-error>Attendance date is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -448,6 +460,9 @@
                 <mat-form-field appearance="outline" class="w-100">
                   <mat-label>Check-In Time (HH:mm:ss)</mat-label>
                   <input matInput formControlName="check_in" placeholder="09:00:00">
+                  @if (attendanceForm.get('check_in')?.hasError('required')) {
+                    <mat-error>Check-in time is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -468,6 +483,9 @@
                     <mat-option value="ON_LEAVE">ON_LEAVE</mat-option>
                     <mat-option value="ABSENT">ABSENT</mat-option>
                   </mat-select>
+                  @if (attendanceForm.get('status')?.hasError('required')) {
+                    <mat-error>Status is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
             </div>

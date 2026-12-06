@@ -26,7 +26,7 @@
   <!-- Record Payment Form -->
   @if (showForm) {
     <mat-card-content class="form-section b-t-1">
-      <form [formGroup]="paymentForm">
+      <form [formGroup]="paymentForm" (ngSubmit)="recordPayment()">
         <div class="form-row">
           <!-- Select Order -->
           <div class="form-field-group">
@@ -37,6 +37,9 @@
                   <mat-option [value]="o.id">{{ o.invoice_no }} (${{ o.total }})</mat-option>
                 }
               </mat-select>
+              @if (paymentForm.get('order_id')?.hasError('required')) {
+                <mat-error>Order is required</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -49,6 +52,9 @@
                   <mat-option [value]="e.id">{{ e.name }}</mat-option>
                 }
               </mat-select>
+              @if (paymentForm.get('user_id')?.hasError('required')) {
+                <mat-error>Payer is required</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -72,6 +78,9 @@
                 <mat-option value="GIFT_CARD">GIFT CARD</mat-option>
                 <mat-option value="PARTIAL">PARTIAL</mat-option>
               </mat-select>
+              @if (paymentForm.get('method')?.hasError('required')) {
+                <mat-error>Payment method is required</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -79,7 +88,12 @@
           <div class="form-field-group">
             <span class="field-label">Amount Paid ($) <span class="text-danger">*</span></span>
             <mat-form-field appearance="outline">
-              <input matInput type="number" step="0.01" formControlName="amount" placeholder="Enter amount">
+              <input matInput type="number" step="0.01" formControlName="amount" placeholder="Enter amount" min="0.01">
+              @if (paymentForm.get('amount')?.hasError('required')) {
+                <mat-error>Payment amount is required</mat-error>
+              } @else if (paymentForm.get('amount')?.hasError('min')) {
+                <mat-error>Amount must be greater than 0</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -92,6 +106,9 @@
                 <mat-option value="PENDING">PENDING</mat-option>
                 <mat-option value="FAILED">FAILED</mat-option>
               </mat-select>
+              @if (paymentForm.get('status')?.hasError('required')) {
+                <mat-error>Payment status is required</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -113,8 +130,8 @@
         </div>
 
         <div class="form-actions">
-          <button mat-stroked-button class="me-3" (click)="toggleForm()" [disabled]="loading">Cancel</button>
-          <button mat-flat-button color="primary" (click)="recordPayment()" [disabled]="loading || paymentForm.invalid">
+          <button mat-stroked-button type="button" class="me-3" (click)="toggleForm()" [disabled]="loading">Cancel</button>
+          <button mat-flat-button type="submit" color="primary" [disabled]="loading">
             Record Payment
           </button>
         </div>

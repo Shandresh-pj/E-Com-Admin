@@ -1,10 +1,10 @@
 ﻿// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// WORKFORCE ATTENDANCE TERMINAL â€” Premium Liquid Glass Architecture v4.0
+// WORKFORCE ATTENDANCE TERMINAL — Premium Liquid Glass Architecture v4.0
 // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
-// â”€â”€ GLASS BASE CARD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── GLASS BASE CARD ────────────────────────────────────────────────────────
 .glass-card {
   background: rgba(255, 255, 255, 0.82) !important;
   backdrop-filter: blur(28px) saturate(190%) !important;
@@ -28,7 +28,7 @@
   }
 }
 
-// â”€â”€ STATS SUMMARY CARDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── STATS SUMMARY CARDS ─────────────────────────────────────────────────────
 .stats-card {
   position: relative;
   overflow: hidden;
@@ -69,7 +69,7 @@
 .bg-light-success { background: rgba(16, 185, 129, 0.12) !important; color: #059669 !important; }
 .bg-light-info    { background: rgba(6, 182, 212, 0.12)  !important; color: #0891b2 !important; }
 
-// â”€â”€ FUTURISTIC CYBER DIGITAL CLOCK â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── FUTURISTIC CYBER DIGITAL CLOCK ──────────────────────────────────────────
 .cyber-clock-card {
   background: linear-gradient(135deg, #090d1a 0%, #0f172a 60%, #1e1b4b 100%) !important;
   border: 1.5px solid rgba(99, 102, 241, 0.3) !important;
@@ -153,7 +153,7 @@
   100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
 }
 
-// â”€â”€ ACTION TERMINAL BUTTONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── ACTION TERMINAL BUTTONS ────────────────────────────────────────────────
 .btn-terminal {
   padding: 0 26px !important;
   font-weight: 800 !important;
@@ -214,7 +214,7 @@
   to   { transform: rotate(360deg); }
 }
 
-// â”€â”€ LIQUID GLASS BREAK TIMER CARD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── LIQUID GLASS BREAK TIMER CARD ──────────────────────────────────────────
 .liquid-glass-break-card {
   background: linear-gradient(135deg, rgba(254, 243, 199, 0.9) 0%, rgba(253, 230, 138, 0.75) 100%) !important;
   backdrop-filter: blur(24px) !important;
@@ -240,7 +240,7 @@
   }
 }
 
-// â”€â”€ BIOMETRIC LASER SCANNER MODAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── BIOMETRIC LASER SCANNER MODAL ───────────────────────────────────────────
 .modal-backdrop-custom {
   position: fixed; top: 0; left: 0;
   width: 100vw; height: 100vh;
@@ -287,7 +287,7 @@
   to   { top: 90%; }
 }
 
-// â”€â”€ MOBILE RESPONSIVE ADAPTATIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── MOBILE RESPONSIVE ADAPTATIONS ─────────────────────────────────────────
 @media (max-width: 768px) {
   .btn-terminal {
     width: 100% !important;

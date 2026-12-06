@@ -266,7 +266,7 @@
             <button
               type="submit"
               class="cp-btn-submit"
-              [disabled]="couponForm.invalid || isLoading()">
+              [disabled]="isLoading()">
               @if (isLoading()) {
                 <div class="cp-btn-submit__spinner"></div>
               } @else {

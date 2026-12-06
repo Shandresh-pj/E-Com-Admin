@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, ViewChild, AfterViewInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -16,6 +16,8 @@ import { AuthService } from 'src/app/Securities/Services/auth.service';
 import { environment } from 'src/environment/environment';
 import { GoogleMapsService, FareCalculation, LocationCoordinates } from 'src/app/services/google-maps.service';
 import { TableColumn } from 'src/utils/mat-table/mat-table';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 declare var google: any;
 declare var L: any;
@@ -67,6 +69,7 @@ export interface DeliveryTrackingRecord {
   styleUrl: './delivery-tracking.scss',
 })
 export class DeliveryTracking implements OnInit, OnDestroy, AfterViewInit {
+  private readonly formFocus = inject(FormFocusService);
   @ViewChild('mapContainer') mapContainerRef!: ElementRef;
 
   googleMapsApiKey = environment.googleMapsApiKey || 'YOUR_GOOGLE_MAPS_API_KEY';
@@ -740,6 +743,8 @@ export class DeliveryTracking implements OnInit, OnDestroy, AfterViewInit {
   startDelivery() {
     if (this.trackingForm.invalid) {
       this.trackingForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -754,7 +759,7 @@ export class DeliveryTracking implements OnInit, OnDestroy, AfterViewInit {
       },
       error: (err) => {
         console.error('Failed to start delivery:', err);
-        this.alert.error("Failed to start: " + (err.error?.message || "Internal error"));
+        this.alert.error(getErrorMessage(err, 'Failed to start delivery'));
         this.loading = false;
       }
     });
@@ -779,6 +784,8 @@ export class DeliveryTracking implements OnInit, OnDestroy, AfterViewInit {
   submitLocationUpdate() {
     if (this.locationForm.invalid || !this.selectedTrackingId) {
       this.locationForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -804,7 +811,7 @@ export class DeliveryTracking implements OnInit, OnDestroy, AfterViewInit {
       },
       error: (err) => {
         console.error('Failed to update location:', err);
-        this.alert.error("Location update failed: " + (err.error?.message || "Internal error"));
+        this.alert.error(getErrorMessage(err, 'Failed to update location'));
         this.loading = false;
       }
     });
@@ -821,7 +828,7 @@ export class DeliveryTracking implements OnInit, OnDestroy, AfterViewInit {
           },
           error: (err) => {
             console.error('Failed to mark delivered:', err);
-            this.alert.error("Mark delivered failed: " + (err.error?.message || "Internal error"));
+            this.alert.error(getErrorMessage(err, 'Failed to mark trip as delivered'));
             this.loading = false;
           }
         });
@@ -840,7 +847,7 @@ export class DeliveryTracking implements OnInit, OnDestroy, AfterViewInit {
           },
           error: (err) => {
             console.error('Failed to delete tracking:', err);
-            this.alert.error("Delete failed: " + (err.error?.message || "Internal error"));
+            this.alert.error(getErrorMessage(err, 'Failed to delete tracking record'));
             this.loading = false;
           }
         });

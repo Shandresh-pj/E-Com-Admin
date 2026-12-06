@@ -14,12 +14,57 @@ export interface PromptOptions {
   providedIn: 'root'
 })
 export class AlertService {
+  private lastAlertAt = 0;
+
+  wasAlertShownSince(timestamp: number): boolean {
+    return this.lastAlertAt >= timestamp;
+  }
+
+  private normalizeText(message: unknown, fallback: string): string {
+    if (typeof message === 'string') {
+      const trimmed = message.trim();
+      if (!trimmed || trimmed.toLowerCase() === '[object object]') return fallback;
+      return trimmed;
+    }
+    if (message instanceof Error && message.message) {
+      return message.message;
+    }
+    if (message && typeof message === 'object') {
+      const m = (message as any).message || (message as any).error;
+      if (typeof m === 'string' && m.trim()) return m.trim();
+    }
+    return fallback;
+  }
+
+  private escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  private buildBodyOptions(message: unknown, fallback: string): { html?: string; text?: string } {
+    const clean = this.normalizeText(message, fallback);
+    if (clean.includes('\n')) {
+      const lines = clean
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => `<div style="margin-bottom:4px;">${this.escapeHtml(line)}</div>`)
+        .join('');
+      return { html: `<div style="text-align:left;line-height:1.45;">${lines}</div>` };
+    }
+    return { text: clean };
+  }
 
   /**
    * Core execution method — standardizes all popups into the enterprise
    * liquid glassmorphism theme with a strict limit of 1 or 2 action buttons.
    */
   fire(options: SweetAlertOptions): Promise<SweetAlertResult<any>> {
+    this.lastAlertAt = Date.now();
     // Prevent multiple alerts from overlapping — close any existing popup cleanly
     if (Swal.isVisible()) {
       Swal.close();
@@ -94,7 +139,7 @@ export class AlertService {
     return this.fire({
       icon: 'error',
       title,
-      text: message,
+      ...this.buildBodyOptions(message, 'Something went wrong. Please try again.'),
       showConfirmButton: true,
       showCancelButton: false,
       confirmButtonText: 'Dismiss'
@@ -108,7 +153,7 @@ export class AlertService {
     return this.fire({
       icon: 'warning',
       title,
-      text: message,
+      ...this.buildBodyOptions(message, 'Please check your input and try again.'),
       showConfirmButton: true,
       showCancelButton: false,
       confirmButtonText: 'Got it'

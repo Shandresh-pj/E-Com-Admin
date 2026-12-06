@@ -310,6 +310,9 @@
                         <mat-option [value]="p.id">{{ p.name }} ({{ p.patient_code }})</mat-option>
                       }
                     </mat-select>
+                    @if (form.get('patient_id')?.hasError('required')) {
+                      <mat-error>Patient is required</mat-error>
+                    }
                   </mat-form-field>
                 </div>
 
@@ -321,6 +324,9 @@
                         <mat-option [value]="d.id">Dr. {{ d.name }}</mat-option>
                       }
                     </mat-select>
+                    @if (form.get('doctor_id')?.hasError('required')) {
+                      <mat-error>Doctor is required</mat-error>
+                    }
                   </mat-form-field>
                 </div>
               </div>
@@ -336,6 +342,9 @@
                   <label class="hc-field-label">Chief Complaint <span class="req">*</span></label>
                   <mat-form-field appearance="outline" class="w-100">
                     <textarea matInput formControlName="chief_complaint" rows="2" placeholder="Primary symptoms or reasons for visit..."></textarea>
+                    @if (form.get('chief_complaint')?.hasError('required')) {
+                      <mat-error>Chief complaint is required</mat-error>
+                    }
                   </mat-form-field>
                 </div>
 

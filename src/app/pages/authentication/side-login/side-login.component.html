@@ -136,7 +136,7 @@
 
         <!-- Submit CTA Button with Shimmer Animation -->
         <button mat-raised-button color="primary" class="submit-cta-btn" type="submit"
-                [disabled]="LoginForm.invalid || isLoading || isLockedOut"
+                [disabled]="isLoading || isLockedOut"
                 [attr.aria-busy]="isLoading">
           <span class="cta-shimmer" aria-hidden="true"></span>
           @if (isLoading) {

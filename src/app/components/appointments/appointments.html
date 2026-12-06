@@ -382,7 +382,7 @@
                         <mat-option [value]="p.id">{{ getPatientLabel(p) }}</mat-option>
                       }
                     </mat-select>
-                    @if (form.get('patient_id')?.hasError('required') && form.get('patient_id')?.touched) {
+                    @if (form.get('patient_id')?.hasError('required')) {
                       <mat-error>Patient is required</mat-error>
                     }
                   </mat-form-field>
@@ -396,7 +396,7 @@
                         <mat-option [value]="d.id">{{ getDoctorLabel(d) }}</mat-option>
                       }
                     </mat-select>
-                    @if (form.get('doctor_id')?.hasError('required') && form.get('doctor_id')?.touched) {
+                    @if (form.get('doctor_id')?.hasError('required')) {
                       <mat-error>Doctor is required</mat-error>
                     }
                   </mat-form-field>
@@ -416,7 +416,7 @@
                     <input matInput [matDatepicker]="apptPicker" formControlName="appointment_date" placeholder="DD-MM-YYYY">
                     <mat-datepicker-toggle matIconSuffix [for]="apptPicker"></mat-datepicker-toggle>
                     <mat-datepicker #apptPicker></mat-datepicker>
-                    @if (form.get('appointment_date')?.hasError('required') && form.get('appointment_date')?.touched) {
+                    @if (form.get('appointment_date')?.hasError('required')) {
                       <mat-error>Date is required</mat-error>
                     }
                   </mat-form-field>
@@ -425,7 +425,7 @@
                 <div class="col-md-4 m-b-16">
                   <label class="hc-field-label">Time Slot <span class="req">*</span></label>
                   <div class="hc-clock-field">
-                    <div class="hc-clock-display" (click)="openClockPicker()">
+                    <div class="hc-clock-display" tabindex="0" (click)="openClockPicker()" (keydown.enter)="openClockPicker(); $event.preventDefault()">
                       <i-tabler name="clock" class="hc-clock-icon"></i-tabler>
                       <span class="hc-clock-value">{{ form.get('appointment_time')?.value || '09:00' }}</span>
                       <span class="hc-clock-hint">Click to change</span>
@@ -434,7 +434,7 @@
                     <input type="hidden" formControlName="appointment_time">
                   </div>
                   @if (form.get('appointment_time')?.hasError('required') && form.get('appointment_time')?.touched) {
-                    <small class="text-danger">Time slot is required</small>
+                    <mat-error style="display:block;margin-top:4px;">Time slot is required</mat-error>
                   }
                 </div>
 
@@ -442,6 +442,11 @@
                   <label class="hc-field-label">Consultation Fee (₹) <span class="req">*</span></label>
                   <mat-form-field appearance="outline" class="w-100">
                     <input matInput type="number" formControlName="consultation_fee" min="0">
+                    @if (form.get('consultation_fee')?.hasError('required')) {
+                      <mat-error>Consultation fee is required</mat-error>
+                    } @else if (form.get('consultation_fee')?.hasError('min')) {
+                      <mat-error>Consultation fee cannot be negative</mat-error>
+                    }
                   </mat-form-field>
                 </div>
 

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,6 +9,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { CouponService, Coupon } from '../../services/coupon.service';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
 import { MatInputModule } from '@angular/material/input';
+import { AlertService } from 'src/app/Securities/Services/alert.service';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-coupons',
@@ -28,6 +31,9 @@ import { MatInputModule } from '@angular/material/input';
   styleUrls: ['./coupons.scss']
 })
 export class Coupons implements OnInit {
+  private readonly alert = inject(AlertService);
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdr = inject(ChangeDetectorRef);
   coupons: any[] = [];
   isLoading = false;
 
@@ -85,6 +91,8 @@ export class Coupons implements OnInit {
   saveCoupon(): void {
     if (this.couponForm.invalid) {
       this.couponForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -105,6 +113,7 @@ export class Coupons implements OnInit {
       },
       error: (err: any) => {
         console.error('[Coupons] Save failed', err);
+        this.alert.error(getErrorMessage(err, 'Failed to save coupon'));
       }
     });
   }

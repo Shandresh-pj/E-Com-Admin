@@ -196,7 +196,7 @@
     <div class="glass-card form-glass-card">
       
       @if (activeFormType === 'manual') {
-        <form (ngSubmit)="submitManualEntry()" #manual="ngForm" class="premium-form-grid">
+        <form (ngSubmit)="submitManualEntry(manual)" #manual="ngForm" class="premium-form-grid">
           
           <div class="divider">
             <span>Manual Branch P&amp;L Ledger Entry</span>
@@ -206,22 +206,28 @@
             <div class="field-container">
               <mat-label class="f-w-600 m-b-8 d-block">Target Branch <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
-                <mat-select [(ngModel)]="manualForm.branch_id" name="branch_id" required>
+                <mat-select [(ngModel)]="manualForm.branch_id" name="branch_id" #branchCtrl="ngModel" required>
                   @for (b of branches; track b.id) {
                     @if (b.id !== 0) {
                       <mat-option [value]="b.id">{{ b.name }}</mat-option>
                     }
                   }
                 </mat-select>
+                @if (branchCtrl.invalid) {
+                  <mat-error>Target branch is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
             <div class="field-container">
               <mat-label class="f-w-600 m-b-8 d-block">Record Date <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
-                <input matInput [matDatepicker]="recordPicker" [(ngModel)]="manualForm.record_date" name="record_date" placeholder="DD-MM-YYYY" required readonly (click)="recordPicker.open()">
+                <input matInput [matDatepicker]="recordPicker" [(ngModel)]="manualForm.record_date" name="record_date" #recordDateCtrl="ngModel" placeholder="DD-MM-YYYY" required readonly (click)="recordPicker.open()">
                 <mat-datepicker-toggle matIconSuffix [for]="recordPicker"></mat-datepicker-toggle>
                 <mat-datepicker #recordPicker></mat-datepicker>
+                @if (recordDateCtrl.invalid) {
+                  <mat-error>Record date is required</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
@@ -231,7 +237,10 @@
               <mat-label class="f-w-600 m-b-8 d-block">Gross Revenue (INR) <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
                 <mat-icon matPrefix style="margin-right: 8px; color: #10b981;">currency_rupee</mat-icon>
-                <input matInput type="number" [(ngModel)]="manualForm.revenue" name="revenue" placeholder="0.00" required>
+                <input matInput type="number" [(ngModel)]="manualForm.revenue" name="revenue" #revCtrl="ngModel" placeholder="0.00" min="0" required>
+                @if (revCtrl.invalid) {
+                  <mat-error>Gross revenue is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
@@ -239,7 +248,10 @@
               <mat-label class="f-w-600 m-b-8 d-block">Cost of Goods Sold (COGS) <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
                 <mat-icon matPrefix style="margin-right: 8px; color: #f59e0b;">currency_rupee</mat-icon>
-                <input matInput type="number" [(ngModel)]="manualForm.cogs" name="cogs" placeholder="0.00" required>
+                <input matInput type="number" [(ngModel)]="manualForm.cogs" name="cogs" #cogsCtrl="ngModel" placeholder="0.00" min="0" required>
+                @if (cogsCtrl.invalid) {
+                  <mat-error>COGS is required</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
@@ -249,7 +261,10 @@
               <mat-label class="f-w-600 m-b-8 d-block">Operating Expenses (OPEX) <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
                 <mat-icon matPrefix style="margin-right: 8px; color: #ef4444;">currency_rupee</mat-icon>
-                <input matInput type="number" [(ngModel)]="manualForm.operating_expenses" name="operating_expenses" placeholder="0.00" required>
+                <input matInput type="number" [(ngModel)]="manualForm.operating_expenses" name="operating_expenses" #opexCtrl="ngModel" placeholder="0.00" min="0" required>
+                @if (opexCtrl.invalid) {
+                  <mat-error>Operating expenses is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
@@ -263,14 +278,14 @@
 
           <div class="flex m-t-12" style="justify-content: flex-end; gap: 16px;">
             <button mat-stroked-button class="glass-btn" type="button" (click)="closeForm()">Cancel</button>
-            <button mat-flat-button class="glass-btn glass-btn-primary" type="submit" [disabled]="!manual.valid">Save Entry</button>
+            <button mat-flat-button class="glass-btn glass-btn-primary" type="submit">Save Entry</button>
           </div>
 
         </form>
       }
 
       @if (activeFormType === 'auto') {
-        <form (ngSubmit)="submitAutoCalc()" #auto="ngForm" class="premium-form-grid">
+        <form (ngSubmit)="submitAutoCalc(auto)" #auto="ngForm" class="premium-form-grid">
           
           <div class="divider">
             <span>Automated POS &amp; Ledger Batch Calculator</span>
@@ -280,25 +295,31 @@
             <div class="field-container">
               <mat-label class="f-w-600 m-b-8 d-block">Start Date <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
-                <input matInput [matDatepicker]="startPicker" [(ngModel)]="autoCalcForm.start_date" name="start_date" placeholder="DD-MM-YYYY" required readonly (click)="startPicker.open()">
+                <input matInput [matDatepicker]="startPicker" [(ngModel)]="autoCalcForm.start_date" name="start_date" #startDateCtrl="ngModel" placeholder="DD-MM-YYYY" required readonly (click)="startPicker.open()">
                 <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
                 <mat-datepicker #startPicker></mat-datepicker>
+                @if (startDateCtrl.invalid) {
+                  <mat-error>Start date is required</mat-error>
+                }
               </mat-form-field>
             </div>
 
             <div class="field-container">
               <mat-label class="f-w-600 m-b-8 d-block">End Date <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
-                <input matInput [matDatepicker]="endPicker" [(ngModel)]="autoCalcForm.end_date" name="end_date" placeholder="DD-MM-YYYY" required readonly (click)="endPicker.open()">
+                <input matInput [matDatepicker]="endPicker" [(ngModel)]="autoCalcForm.end_date" name="end_date" #endDateCtrl="ngModel" placeholder="DD-MM-YYYY" required readonly (click)="endPicker.open()">
                 <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
                 <mat-datepicker #endPicker></mat-datepicker>
+                @if (endDateCtrl.invalid) {
+                  <mat-error>End date is required</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
 
           <div class="flex m-t-12" style="justify-content: flex-end; gap: 16px;">
             <button mat-stroked-button class="glass-btn" type="button" (click)="closeForm()">Cancel</button>
-            <button mat-flat-button class="glass-btn glass-btn-primary" type="submit" [disabled]="!auto.valid">Calculate Now</button>
+            <button mat-flat-button class="glass-btn glass-btn-primary" type="submit">Calculate Now</button>
           </div>
 
         </form>

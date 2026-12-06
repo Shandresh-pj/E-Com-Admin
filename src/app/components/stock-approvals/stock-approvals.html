@@ -362,6 +362,9 @@
                             <mat-option [value]="m.id">{{ m.name }}</mat-option>
                           }
                         </mat-select>
+                        @if (items.at(i).get('medicine_id')?.hasError('required')) {
+                          <mat-error>Medicine is required</mat-error>
+                        }
                       </mat-form-field>
                     </div>
 
@@ -369,6 +372,9 @@
                       <label class="hc-field-label">Batch Number <span class="req">*</span></label>
                       <mat-form-field appearance="outline" class="w-100">
                         <input matInput formControlName="batch_number" placeholder="e.g. BATCH-882">
+                        @if (items.at(i).get('batch_number')?.hasError('required')) {
+                          <mat-error>Batch number is required</mat-error>
+                        }
                       </mat-form-field>
                     </div>
 
@@ -376,6 +382,11 @@
                       <label class="hc-field-label">Quantity Inward <span class="req">*</span></label>
                       <mat-form-field appearance="outline" class="w-100">
                         <input matInput type="number" formControlName="quantity" min="1">
+                        @if (items.at(i).get('quantity')?.hasError('required')) {
+                          <mat-error>Quantity is required</mat-error>
+                        } @else if (items.at(i).get('quantity')?.hasError('min')) {
+                          <mat-error>Quantity must be at least 1</mat-error>
+                        }
                       </mat-form-field>
                     </div>
 
@@ -385,6 +396,9 @@
                         <input matInput [matDatepicker]="mfgPicker" formControlName="manufacture_date" placeholder="DD-MM-YYYY">
                         <mat-datepicker-toggle matIconSuffix [for]="mfgPicker"></mat-datepicker-toggle>
                         <mat-datepicker #mfgPicker></mat-datepicker>
+                        @if (items.at(i).get('manufacture_date')?.hasError('required')) {
+                          <mat-error>Manufacture date is required</mat-error>
+                        }
                       </mat-form-field>
                     </div>
 
@@ -394,6 +408,9 @@
                         <input matInput [matDatepicker]="expPicker" formControlName="expiry_date" placeholder="DD-MM-YYYY">
                         <mat-datepicker-toggle matIconSuffix [for]="expPicker"></mat-datepicker-toggle>
                         <mat-datepicker #expPicker></mat-datepicker>
+                        @if (items.at(i).get('expiry_date')?.hasError('required')) {
+                          <mat-error>Expiry date is required</mat-error>
+                        }
                       </mat-form-field>
                     </div>
 
@@ -401,6 +418,11 @@
                       <label class="hc-field-label">Unit Cost Price (₹) <span class="req">*</span></label>
                       <mat-form-field appearance="outline" class="w-100">
                         <input matInput type="number" formControlName="unit_cost" min="0">
+                        @if (items.at(i).get('unit_cost')?.hasError('required')) {
+                          <mat-error>Unit cost is required</mat-error>
+                        } @else if (items.at(i).get('unit_cost')?.hasError('min')) {
+                          <mat-error>Unit cost cannot be negative</mat-error>
+                        }
                       </mat-form-field>
                     </div>
 
@@ -408,6 +430,11 @@
                       <label class="hc-field-label">Selling Price (₹) <span class="req">*</span></label>
                       <mat-form-field appearance="outline" class="w-100">
                         <input matInput type="number" formControlName="selling_price" min="0">
+                        @if (items.at(i).get('selling_price')?.hasError('required')) {
+                          <mat-error>Selling price is required</mat-error>
+                        } @else if (items.at(i).get('selling_price')?.hasError('min')) {
+                          <mat-error>Selling price cannot be negative</mat-error>
+                        }
                       </mat-form-field>
                     </div>
                   </div>

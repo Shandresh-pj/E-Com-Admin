@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -7,6 +7,8 @@ import { of } from 'rxjs';
 import { catchError, map, debounceTime, take, switchMap } from 'rxjs/operators';
 import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { SubscriptionService } from 'src/app/services/subscription.service';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-contact',
@@ -17,6 +19,8 @@ import { SubscriptionService } from 'src/app/services/subscription.service';
   encapsulation: ViewEncapsulation.None
 })
 export class ContactComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdr = inject(ChangeDetectorRef);
   contactForm!: FormGroup;
   isLoading = false;
   isSuccess = false;
@@ -194,8 +198,13 @@ export class ContactComponent implements OnInit {
   get f() { return this.contactForm.controls; }
 
   onSubmit() {
-    if (this.contactForm.invalid || !this.isVerified) {
+    if (this.contactForm.invalid) {
       this.contactForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
+    if (!this.isVerified) {
       return;
     }
 
@@ -223,7 +232,7 @@ export class ContactComponent implements OnInit {
           this.isSuccess = true;
           this.alert.success('We\'ve dispatched an encrypted verification link to your work email.', 'Workspace Request Submitted!');
         } else {
-          this.errorMessage = err.error?.message || 'Something went wrong. Please try again.';
+          this.errorMessage = getErrorMessage(err, 'Something went wrong. Please try again.');
           this.resetVerification();
         }
       }

@@ -50,7 +50,7 @@ const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
 })
 export class FullComponent implements OnInit {
   // A signal (not a plain field) so the sidebar updates the instant a
-  // socket-driven permissions refresh rebuilds it â€” a plain field mutated
+  // socket-driven permissions refresh rebuilds it — a plain field mutated
   // inside an effect() isn't guaranteed to be picked up by the same
   // change-detection pass the effect ran in (Angular Signals gotcha).
   navItems = signal<NavItem[]>([]);
@@ -59,7 +59,7 @@ export class FullComponent implements OnInit {
 
   /**
    * Sidebar items come from two sources, merged:
-   *  1. Menus granted through Permission Management (JWT `menus` â€” matched by path).
+   *  1. Menus granted through Permission Management (JWT `menus` — matched by path).
    *     Granting a menu to an admin/branch/employee makes it appear on their next login.
    *  2. The static role matrix in sidebar-data.ts (legacy fallback).
    * Super Admin always sees everything. Captions without any visible item under
@@ -586,7 +586,7 @@ export class FullComponent implements OnInit {
   }
 
   // A handful of Menu records store an icon "name" that was never a real
-  // Bootstrap Icons glyph (e.g. "Badge", "settings", "shopping-cart") â€” those
+  // Bootstrap Icons glyph (e.g. "Badge", "settings", "shopping-cart") — those
   // resolve to no ::before content at all (not just the wrong icon, an empty
   // slot), because bootstrap-icons only defines rules for its actual glyph
   // names. Map the known-bad ones to a real equivalent; everything else

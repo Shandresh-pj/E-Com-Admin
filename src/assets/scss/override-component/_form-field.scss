@@ -48,24 +48,24 @@ html {
     }
 
     /* Single unified outline with dynamic animated border */
+    &:not(.mat-form-field-invalid):not(.mat-focused) {
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing {
+        border-color: var(--glass-border, rgba(148, 163, 184, 0.35)) !important;
+        transition: border-color 0.3s ease, border-width 0.3s ease !important;
+      }
+    }
     .mdc-notched-outline__leading {
       border-top-left-radius: 12px !important;
       border-bottom-left-radius: 12px !important;
-      border-color: var(--glass-border, rgba(148, 163, 184, 0.35)) !important;
-      transition: border-color 0.3s ease, border-width 0.3s ease !important;
-    }
-    .mdc-notched-outline__notch {
-      border-color: var(--glass-border, rgba(148, 163, 184, 0.35)) !important;
-      transition: border-color 0.3s ease, border-width 0.3s ease !important;
     }
     .mdc-notched-outline__trailing {
       border-top-right-radius: 12px !important;
       border-bottom-right-radius: 12px !important;
-      border-color: var(--glass-border, rgba(148, 163, 184, 0.35)) !important;
-      transition: border-color 0.3s ease, border-width 0.3s ease !important;
     }
 
-    &:hover:not(.mat-focused) {
+    &:hover:not(.mat-focused):not(.mat-form-field-invalid) {
       .mdc-notched-outline__leading,
       .mdc-notched-outline__notch,
       .mdc-notched-outline__trailing {
@@ -73,7 +73,7 @@ html {
       }
     }
 
-    &.mat-focused {
+    &.mat-focused:not(.mat-form-field-invalid) {
       .mdc-notched-outline__leading,
       .mdc-notched-outline__notch,
       .mdc-notched-outline__trailing {
@@ -87,6 +87,33 @@ html {
         color: var(--brand-primary, #6366f1) !important;
         font-weight: 700 !important;
         letter-spacing: 0.04em !important;
+      }
+    }
+
+    &.mat-form-field-invalid {
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing {
+        border-color: var(--color-error, #ef4444) !important;
+        border-width: 1.5px !important;
+      }
+      &.mat-focused .mdc-notched-outline {
+        filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.32)) !important;
+      }
+      .mat-mdc-floating-label {
+        color: var(--color-error, #ef4444) !important;
+      }
+    }
+
+    .mat-mdc-form-field-error,
+    mat-error {
+      color: #ef4444 !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      line-height: 1.35 !important;
+
+      html.dark &, .dark-theme & {
+        color: #f87171 !important;
       }
     }
 

@@ -15,7 +15,7 @@
       <div class="d-flex align-items-center justify-content-between">
         <div>
           <p class="f-s-12 text-muted text-uppercase f-w-700 m-b-4 letter-spacing-1">Monthly Gross Disbursal</p>
-          <h3 class="f-w-800 m-b-0 text-primary">â‚¹{{ formatAmount(totalGrossPayout) }}</h3>
+          <h3 class="f-w-800 m-b-0 text-primary">₹{{ formatAmount(totalGrossPayout) }}</h3>
         </div>
         <div class="stats-icon bg-light-primary rounded-12 p-12">
           <mat-icon class="text-primary icon-26">account_balance_wallet</mat-icon>
@@ -28,7 +28,7 @@
       <div class="d-flex align-items-center justify-content-between">
         <div>
           <p class="f-s-12 text-muted text-uppercase f-w-700 m-b-4 letter-spacing-1">Net Salary Disbursed</p>
-          <h3 class="f-w-800 m-b-0 text-success">â‚¹{{ formatAmount(totalNetPayout) }}</h3>
+          <h3 class="f-w-800 m-b-0 text-success">₹{{ formatAmount(totalNetPayout) }}</h3>
         </div>
         <div class="stats-icon bg-light-success rounded-12 p-12">
           <mat-icon class="text-success icon-26">payments</mat-icon>
@@ -41,7 +41,7 @@
       <div class="d-flex align-items-center justify-content-between">
         <div>
           <p class="f-s-12 text-muted text-uppercase f-w-700 m-b-4 letter-spacing-1">Statutory Deductions (PF/ESI/TDS)</p>
-          <h3 class="f-w-800 m-b-0 text-warning">â‚¹{{ formatAmount(totalDeductionsSum) }}</h3>
+          <h3 class="f-w-800 m-b-0 text-warning">₹{{ formatAmount(totalDeductionsSum) }}</h3>
         </div>
         <div class="stats-icon bg-light-warning rounded-12 p-12">
           <mat-icon class="text-warning icon-26">receipt_long</mat-icon>
@@ -154,26 +154,26 @@
             <div class="col-md-6">
               <div class="p-16 bg-white rounded-12 shadow-sm">
                 <h6 class="f-w-700 text-success m-b-12">Earnings Breakdown</h6>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>Basic Salary:</span><strong>â‚¹{{ formatAmount(payslipDetails.basic_salary) }}</strong></div>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>HRA:</span><strong>â‚¹{{ formatAmount(payslipDetails.hra) }}</strong></div>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>DA:</span><strong>â‚¹{{ formatAmount(payslipDetails.da) }}</strong></div>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>Allowances:</span><strong>â‚¹{{ formatAmount(payslipDetails.allowances) }}</strong></div>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>Overtime Payout:</span><strong>â‚¹{{ formatAmount(payslipDetails.overtime_amount) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>Basic Salary:</span><strong>₹{{ formatAmount(payslipDetails.basic_salary) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>HRA:</span><strong>₹{{ formatAmount(payslipDetails.hra) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>DA:</span><strong>₹{{ formatAmount(payslipDetails.da) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>Allowances:</span><strong>₹{{ formatAmount(payslipDetails.allowances) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>Overtime Payout:</span><strong>₹{{ formatAmount(payslipDetails.overtime_amount) }}</strong></div>
                 <hr>
-                <div class="d-flex justify-content-between f-s-14 f-w-800 text-success"><span>GROSS EARNINGS:</span><span>â‚¹{{ formatAmount(payslipDetails.gross_salary) }}</span></div>
+                <div class="d-flex justify-content-between f-s-14 f-w-800 text-success"><span>GROSS EARNINGS:</span><span>₹{{ formatAmount(payslipDetails.gross_salary) }}</span></div>
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="p-16 bg-white rounded-12 shadow-sm">
                 <h6 class="f-w-700 text-danger m-b-12">Deductions Breakdown</h6>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>PF (12%):</span><strong>â‚¹{{ formatAmount(payslipDetails.pf_deduction) }}</strong></div>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>ESI (0.75%):</span><strong>â‚¹{{ formatAmount(payslipDetails.esi_deduction) }}</strong></div>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>TDS Tax:</span><strong>â‚¹{{ formatAmount(payslipDetails.tds_deduction) }}</strong></div>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>Professional Tax (PT):</span><strong>â‚¹{{ formatAmount(payslipDetails.pt_deduction) }}</strong></div>
-                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>LOP / Loan Deduction:</span><strong>â‚¹{{ formatAmount((payslipDetails.lop_deduction || 0) + (payslipDetails.loan_deduction || 0)) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>PF (12%):</span><strong>₹{{ formatAmount(payslipDetails.pf_deduction) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>ESI (0.75%):</span><strong>₹{{ formatAmount(payslipDetails.esi_deduction) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>TDS Tax:</span><strong>₹{{ formatAmount(payslipDetails.tds_deduction) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>Professional Tax (PT):</span><strong>₹{{ formatAmount(payslipDetails.pt_deduction) }}</strong></div>
+                <div class="d-flex justify-content-between f-s-13 m-b-4"><span>LOP / Loan Deduction:</span><strong>₹{{ formatAmount((payslipDetails.lop_deduction || 0) + (payslipDetails.loan_deduction || 0)) }}</strong></div>
                 <hr>
-                <div class="d-flex justify-content-between f-s-14 f-w-800 text-danger"><span>TOTAL DEDUCTIONS:</span><span>â‚¹{{ formatAmount(payslipDetails.total_deductions) }}</span></div>
+                <div class="d-flex justify-content-between f-s-14 f-w-800 text-danger"><span>TOTAL DEDUCTIONS:</span><span>₹{{ formatAmount(payslipDetails.total_deductions) }}</span></div>
               </div>
             </div>
           </div>
@@ -181,7 +181,7 @@
           <div class="d-flex justify-content-between align-items-center bg-primary text-white p-16 rounded-12">
             <div>
               <span class="f-s-12 text-uppercase text-white-75 letter-spacing-1">FINAL NET PAYABLE AMOUNT</span>
-              <h3 class="f-w-800 text-white m-b-0">â‚¹{{ formatAmount(payslipDetails.net_salary) }}</h3>
+              <h3 class="f-w-800 text-white m-b-0">₹{{ formatAmount(payslipDetails.net_salary) }}</h3>
             </div>
             <button mat-flat-button color="accent" (click)="downloadPayslipPDF(payslipDetails)">
               <mat-icon>picture_as_pdf</mat-icon> Export Payslip PDF
@@ -276,34 +276,34 @@
 
             @if (salaryAssignForm.get('salary_type')?.value === 'DAILY') {
             <div class="input-field-group">
-              <label>Daily Per-Day Rate (â‚¹)</label>
+              <label>Daily Per-Day Rate (₹)</label>
               <input type="number" formControlName="daily_rate" placeholder="1500" class="salary-num-input">
-              <span class="field-hint">26 Working Days = Est. â‚¹{{ (salaryAssignForm.get('daily_rate')?.value || 0) * 26 }} Base</span>
+              <span class="field-hint">26 Working Days = Est. ₹{{ (salaryAssignForm.get('daily_rate')?.value || 0) * 26 }} Base</span>
             </div>
             } @else {
             <div class="input-field-group">
-              <label>Monthly Basic Salary (â‚¹)</label>
+              <label>Monthly Basic Salary (₹)</label>
               <input type="number" formControlName="basic_salary" placeholder="50000" class="salary-num-input">
             </div>
             }
 
             <div class="input-field-group">
-              <label>HRA - House Rent Allowance (â‚¹)</label>
+              <label>HRA - House Rent Allowance (₹)</label>
               <input type="number" formControlName="hra" placeholder="20000" class="salary-num-input">
             </div>
 
             <div class="input-field-group">
-              <label>DA - Dearness Allowance (â‚¹)</label>
+              <label>DA - Dearness Allowance (₹)</label>
               <input type="number" formControlName="da" placeholder="4000" class="salary-num-input">
             </div>
 
             <div class="input-field-group">
-              <label>Other Special Allowances (â‚¹)</label>
+              <label>Other Special Allowances (₹)</label>
               <input type="number" formControlName="allowances" placeholder="5000" class="salary-num-input">
             </div>
 
             <div class="input-field-group">
-              <label>Overtime Per-Hour Rate (â‚¹)</label>
+              <label>Overtime Per-Hour Rate (₹)</label>
               <input type="number" formControlName="overtime_rate" placeholder="250" class="salary-num-input">
             </div>
           </div>
@@ -313,27 +313,27 @@
             <h4 class="card-subtitle text-danger"><mat-icon>trending_down</mat-icon> Statutory & Other Deductions</h4>
 
             <div class="input-field-group">
-              <label>PF - Provident Fund (12%) (â‚¹)</label>
+              <label>PF - Provident Fund (12%) (₹)</label>
               <input type="number" formControlName="pf" placeholder="6000" class="salary-num-input">
             </div>
 
             <div class="input-field-group">
-              <label>ESI - State Insurance (0.75%) (â‚¹)</label>
+              <label>ESI - State Insurance (0.75%) (₹)</label>
               <input type="number" formControlName="esi" placeholder="540" class="salary-num-input">
             </div>
 
             <div class="input-field-group">
-              <label>TDS Tax Deduction (â‚¹)</label>
+              <label>TDS Tax Deduction (₹)</label>
               <input type="number" formControlName="tds" placeholder="2000" class="salary-num-input">
             </div>
 
             <div class="input-field-group">
-              <label>PT - Professional Tax (â‚¹)</label>
+              <label>PT - Professional Tax (₹)</label>
               <input type="number" formControlName="pt" placeholder="200" class="salary-num-input">
             </div>
 
             <div class="input-field-group">
-              <label>Loan / Advance Repayment (â‚¹)</label>
+              <label>Loan / Advance Repayment (₹)</label>
               <input type="number" formControlName="loan_deduction" placeholder="0" class="salary-num-input">
             </div>
           </div>
@@ -344,17 +344,17 @@
         <div class="salary-summary-banner">
           <div class="summary-col">
             <span class="sum-lbl">Gross Earnings</span>
-            <span class="sum-val text-success">â‚¹{{ formatAmount(computedGross) }}</span>
+            <span class="sum-val text-success">₹{{ formatAmount(computedGross) }}</span>
           </div>
           <div class="sum-sep">âˆ’</div>
           <div class="summary-col">
             <span class="sum-lbl">Total Deductions</span>
-            <span class="sum-val text-danger">â‚¹{{ formatAmount(computedDeductions) }}</span>
+            <span class="sum-val text-danger">₹{{ formatAmount(computedDeductions) }}</span>
           </div>
           <div class="sum-sep">=</div>
           <div class="summary-col highlight">
             <span class="sum-lbl">Estimated Net Payout</span>
-            <span class="sum-val net-val">â‚¹{{ formatAmount(computedNet) }}</span>
+            <span class="sum-val net-val">₹{{ formatAmount(computedNet) }}</span>
           </div>
         </div>
 

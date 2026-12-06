@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -10,6 +10,8 @@ import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { CommonService } from 'src/app/Securities/Services/common.service';
 import { PermissionService } from 'src/app/Securities/Services/permissions.service';
 import { PHONE_PATTERN } from 'src/utils/app-validators';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 import { MatTable } from 'src/utils/mat-table/mat-table';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
 
@@ -74,6 +76,8 @@ export class Employees implements OnInit {
   loading        = false;
   SelectedEmployessId: any;
   SelectedEmployee: any = null;
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdrRef = inject(ChangeDetectorRef);
 
   constructor(
     private fb: FormBuilder,
@@ -214,7 +218,7 @@ export class Employees implements OnInit {
           },
           error: (err: any) => {
             console.error('Failed to delete employee:', err);
-            this.alert.error('Failed to delete employee: ' + (err.error?.message || 'Internal Error'));
+            this.alert.error(getErrorMessage(err, 'Failed to delete employee'));
           }
         });
       }
@@ -316,7 +320,8 @@ export class Employees implements OnInit {
   submit(form: FormGroup) {
     if (form.invalid) {
       form.markAllAsTouched();
-      this.alert.warning('Please fill in all required employee fields.');
+      this.cdrRef.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -333,7 +338,7 @@ export class Employees implements OnInit {
         },
         error: (err: any) => {
           console.error('Failed to create employee:', err);
-          this.alert.error('Failed to create employee: ' + (err.error?.message || 'Internal Error'));
+          this.alert.error(getErrorMessage(err, 'Failed to create employee'));
           this.loading = false;
         }
       });
@@ -347,7 +352,7 @@ export class Employees implements OnInit {
         },
         error: (err: any) => {
           console.error('Failed to update employee:', err);
-          this.alert.error('Failed to update employee: ' + (err.error?.message || 'Internal Error'));
+          this.alert.error(getErrorMessage(err, 'Failed to update employee'));
           this.loading = false;
         }
       });

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +14,8 @@ import { PermissionService } from 'src/app/Securities/Services/permissions.servi
 import { PHONE_PATTERN } from 'src/utils/app-validators';
 import { MatTable } from 'src/utils/mat-table/mat-table';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-branch',
@@ -34,6 +36,8 @@ import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
   styleUrl: './branch.scss',
 })
 export class Branch {
+  private readonly _formFocus = inject(FormFocusService);
+  private readonly _cdr = inject(ChangeDetectorRef);
   tableColumns = [
     {
       columnDef: 'id',

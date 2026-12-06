@@ -83,7 +83,7 @@
 
     <mat-card-content class="b-t-1">
 
-        <form [formGroup]="BranchForm">
+        <form [formGroup]="BranchForm" (ngSubmit)="submit(BranchForm)">
 
             <div class="row">
                 <div class="col-lg-4">
@@ -161,11 +161,11 @@
 
             <div class="m-t-12">
 
-                <button mat-stroked-button class="me-3 Cancel_Button" (click)="cancelBranch()">
+                <button mat-stroked-button type="button" class="me-3 Cancel_Button" (click)="cancelBranch()">
                     {{ 'common.cancel' | translate }}
                 </button>
 
-                <button mat-flat-button color="primary" (click)="submit(BranchForm)">
+                <button mat-flat-button type="submit" color="primary">
                     {{ Update_button ? ('common.update' | translate) : ('common.submit' | translate) }}
                 </button>
 

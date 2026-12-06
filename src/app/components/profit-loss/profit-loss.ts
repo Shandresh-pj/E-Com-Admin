@@ -1,6 +1,6 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -25,6 +25,7 @@ import { AuthService } from 'src/app/Securities/Services/auth.service';
 import { CommonService } from 'src/app/Securities/Services/common.service';
 import { PermissionService } from 'src/app/Securities/Services/permissions.service';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
+import { FormFocusService } from 'src/app/services/form-focus.service';
 
 export interface Branch {
   id: number;
@@ -173,6 +174,8 @@ export class ProfitLossComponent implements OnInit {
     private commonService: CommonService,
     public perm: PermissionService
   ) {}
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit() {
     // Read company and branch from session
@@ -269,8 +272,14 @@ export class ProfitLossComponent implements OnInit {
     return formatDateDDMMYYYY(dateVal);
   }
 
-  submitManualEntry() {
-    if (!this.manualForm.record_date || this.manualForm.revenue === null || this.manualForm.cogs === null || this.manualForm.operating_expenses === null) return;
+  submitManualEntry(form?: NgForm) {
+    if (form && form.invalid) {
+      form.control.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
+    if (!this.manualForm.branch_id || !this.manualForm.record_date || this.manualForm.revenue === null || this.manualForm.cogs === null || this.manualForm.operating_expenses === null) return;
 
     const rev = Number(this.manualForm.revenue);
     const cogs = Number(this.manualForm.cogs);
@@ -328,7 +337,13 @@ export class ProfitLossComponent implements OnInit {
       });
   }
 
-  submitAutoCalc() {
+  submitAutoCalc(form?: NgForm) {
+    if (form && form.invalid) {
+      form.control.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     if (!this.autoCalcForm.start_date || !this.autoCalcForm.end_date) return;
 
     const payload = {

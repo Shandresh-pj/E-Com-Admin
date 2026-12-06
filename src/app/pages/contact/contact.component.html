@@ -324,7 +324,7 @@
             </div>
           </div>
 
-          <button type="submit" class="submit-btn" [disabled]="contactForm.invalid || !isVerified || isLoading">
+          <button type="submit" class="submit-btn" [disabled]="!isVerified || isLoading">
             <span class="btn-shimmer"></span>
             @if (isLoading) {
             <span>Provisioning Workspace...</span>

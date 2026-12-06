@@ -1,4 +1,4 @@
-﻿<div class="psh-root">
+<div class="psh-root">
   <div class="psh-bg" aria-hidden="true">
     <div class="psh-orb psh-orb--a"></div>
     <div class="psh-orb psh-orb--b"></div>
@@ -48,10 +48,10 @@
     </div>
   </mat-card-header>
 
-  <!-- â”€â”€ Create Order View â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <!-- ── Create Order View ───────────────────────────────────────────────── -->
   @if (showCreateForm) {
     <mat-card-content class="p-24 b-t-1">
-      <form [formGroup]="orderForm">
+      <form [formGroup]="orderForm" (ngSubmit)="submitOrder()">
         <div class="row">
           <div class="col-lg-6 col-md-6 col-sm-12 m-b-16">
             <mat-label class="f-w-600 m-b-8 d-block">{{ 'orders.company_owner' | translate }} <span class="text-danger">*</span></mat-label>
@@ -62,6 +62,9 @@
                   <mat-option [value]="c.id">{{ c.name }}</mat-option>
                 }
               </mat-select>
+              @if (orderForm.get('company_id')?.hasError('required')) {
+                <mat-error>Company is required</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -92,9 +95,12 @@
                 <mat-form-field appearance="outline" class="w-100">
                   <mat-select formControlName="product_id" placeholder="Select Product">
                     @for(p of products; track p.id) {
-                      <mat-option [value]="p.id">{{ p.name }} (â‚¹{{ p.price }})</mat-option>
+                      <mat-option [value]="p.id">{{ p.name }} (₹{{ p.price }})</mat-option>
                     }
                   </mat-select>
+                  @if (item.get('product_id')?.hasError('required')) {
+                    <mat-error>Product is required</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -110,6 +116,11 @@
                 <mat-label class="f-w-600 m-b-4 d-block">{{ 'common.qty' | translate }} <span class="text-danger">*</span></mat-label>
                 <mat-form-field appearance="outline" class="w-100">
                   <input matInput type="number" formControlName="quantity" min="1">
+                  @if (item.get('quantity')?.hasError('required')) {
+                    <mat-error>Quantity is required</mat-error>
+                  } @else if (item.get('quantity')?.hasError('min')) {
+                    <mat-error>Quantity must be at least 1</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -136,6 +147,9 @@
                 <mat-option value="CARD"><mat-icon style="font-size:16px;vertical-align:middle;margin-right:6px">credit_card</mat-icon>CARD</mat-option>
                 <mat-option value="ONLINE"><mat-icon style="font-size:16px;vertical-align:middle;margin-right:6px">qr_code</mat-icon>ONLINE / UPI</mat-option>
               </mat-select>
+              @if (orderForm.get('payment.method')?.hasError('required')) {
+                <mat-error>Payment method is required</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -147,6 +161,9 @@
                 <mat-option value="PENDING">PENDING</mat-option>
                 <mat-option value="FAILED">FAILED</mat-option>
               </mat-select>
+              @if (orderForm.get('payment.status')?.hasError('required')) {
+                <mat-error>Payment status is required</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -171,15 +188,15 @@
             <div class="order-summary-card">
               <div class="summary-line">
                 <span class="label">{{ 'orders.subtotal' | translate }}</span>
-                <span class="value">â‚¹{{ calculateSubtotal() | number:'1.2-2' }}</span>
+                <span class="value">₹{{ calculateSubtotal() | number:'1.2-2' }}</span>
               </div>
               <div class="summary-line">
                 <span class="label text-danger">{{ 'orders.promo_discount' | translate }}</span>
-                <span class="value text-danger">-â‚¹{{ calculateDiscountValue() | number:'1.2-2' }}</span>
+                <span class="value text-danger">-₹{{ calculateDiscountValue() | number:'1.2-2' }}</span>
               </div>
               <div class="summary-line total-line">
                 <span class="label">{{ 'orders.grand_total' | translate }}</span>
-                <span class="value grand-total">â‚¹{{ calculateTotal() | number:'1.2-2' }}</span>
+                <span class="value grand-total">₹{{ calculateTotal() | number:'1.2-2' }}</span>
               </div>
             </div>
           </div>
@@ -187,8 +204,8 @@
 
         <div class="m-t-16 d-flex gap-12">
           <button mat-stroked-button type="button" (click)="toggleCreateForm()" [disabled]="loading">{{ 'common.cancel' | translate }}</button>
-          <button mat-flat-button class="btn-gradient btn-rounded" type="button" (click)="submitOrder()"
-            [disabled]="loading || orderForm.invalid || items.length === 0">
+          <button mat-flat-button class="btn-gradient btn-rounded" type="submit"
+            [disabled]="loading">
             <mat-icon class="m-r-4">check_circle</mat-icon>
             {{ 'orders.submit_order' | translate }}
           </button>
@@ -197,7 +214,7 @@
     </mat-card-content>
   }
 
-  <!-- â”€â”€ Order Details (Receipt) View â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <!-- ── Order Details (Receipt) View ──────────────────────────────────────── -->
   @else if (viewDetailsMode) {
     <mat-card-content class="p-24 b-t-1">
       <div class="order-receipt">
@@ -265,9 +282,9 @@
                   @for(item of selectedOrder?.items; track item.id) {
                     <tr>
                       <td class="f-w-500">{{ item?.product?.name || getProductName(item.product_id) }}</td>
-                      <td>â‚¹{{ item.price }}</td>
+                      <td>₹{{ item.price }}</td>
                       <td>Ã— {{ item.quantity }}</td>
-                      <td class="text-end f-w-600">â‚¹{{ (item.price * item.quantity) | number:'1.2-2' }}</td>
+                      <td class="text-end f-w-600">₹{{ (item.price * item.quantity) | number:'1.2-2' }}</td>
                     </tr>
                   }
                 </tbody>
@@ -277,17 +294,17 @@
             <div class="order-summary-card compact">
               <div class="summary-line">
                 <span class="label">{{ 'orders.subtotal' | translate }}</span>
-                <span class="value">â‚¹{{ selectedOrder?.subtotal | number:'1.2-2' }}</span>
+                <span class="value">₹{{ selectedOrder?.subtotal | number:'1.2-2' }}</span>
               </div>
               @if (selectedOrder?.discount > 0) {
               <div class="summary-line">
                 <span class="label text-danger">{{ 'orders.discount_applied' | translate }}</span>
-                <span class="value text-danger">-â‚¹{{ selectedOrder?.discount | number:'1.2-2' }}</span>
+                <span class="value text-danger">-₹{{ selectedOrder?.discount | number:'1.2-2' }}</span>
               </div>
               }
               <div class="summary-line total-line">
                 <span class="label">{{ 'orders.total_paid' | translate }}</span>
-                <span class="value grand-total">â‚¹{{ selectedOrder?.total | number:'1.2-2' }}</span>
+                <span class="value grand-total">₹{{ selectedOrder?.total | number:'1.2-2' }}</span>
               </div>
             </div>
 
@@ -351,7 +368,7 @@
     </mat-card-content>
   }
 
-  <!-- â”€â”€ Orders List Table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <!-- ── Orders List Table ──────────────────────────────────────────────────── -->
   @else {
     <mat-card-content class="b-t-1">
       <app-mat-table
@@ -377,7 +394,7 @@
         </span>
       </ng-template>
 
-      <!-- delivery_status badge â€” FIXED: was using row.status incorrectly -->
+      <!-- delivery_status badge — FIXED: was using row.status incorrectly -->
       <ng-template #deliveryStatusTpl let-row>
         <span class="tbl-badge"
           [style.background]="getDeliveryStatusColor(row.delivery_status) + '20'"

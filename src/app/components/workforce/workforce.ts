@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { MaterialModule } from 'src/app/material.module';
@@ -10,6 +10,8 @@ import { MatTable as CustomMatTableComponent } from 'src/utils/mat-table/mat-tab
 
 import { MatDialog } from '@angular/material/dialog';
 import { ClockTimepickerComponent } from 'src/app/components/clock-timepicker/clock-timepicker';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-workforce',
@@ -26,6 +28,7 @@ import { ClockTimepickerComponent } from 'src/app/components/clock-timepicker/cl
   styleUrl: './workforce.scss'
 })
 export class Workforce implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
 
   // ─── Navigation ────────────────────────────────────────────────────────────
   activeTab = 0;
@@ -337,13 +340,18 @@ export class Workforce implements OnInit {
     if (confirm(`Delete shift pattern "${row.name}"?`)) {
       this.commonService.deleteApi(`shifts/${row.id}`).subscribe({
         next:  () => { this.alert.success('Shift deleted'); this.loadShifts(); },
-        error: (e: any) => this.alert.error('Failed: ' + (e.error?.message || 'Error'))
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Failed to delete shift'))
       });
     }
   }
 
   submitShift() {
-    if (this.shiftForm.invalid) { this.shiftForm.markAllAsTouched(); return; }
+    if (this.shiftForm.invalid) {
+      this.shiftForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.loadingShifts = true;
     const payload = { ...this.shiftForm.value, company_id: this.selectedCompanyId };
     const api$ = this.editingShiftId
@@ -351,7 +359,7 @@ export class Workforce implements OnInit {
       : this.commonService.postApi('shifts', payload);
     api$.subscribe({
       next:  () => { this.alert.success(this.editingShiftId ? 'Shift updated' : 'Shift created'); this.toggleShiftForm(); this.loadShifts(); },
-      error: (e: any) => { this.alert.error('Failed: ' + (e.error?.message || 'Error')); this.loadingShifts = false; }
+      error: (e: any) => { this.alert.error(getErrorMessage(e, 'Failed to save shift')); this.loadingShifts = false; }
     });
   }
 
@@ -371,13 +379,18 @@ export class Workforce implements OnInit {
     if (confirm(`Delete break policy "${row.name}"?`)) {
       this.commonService.deleteApi(`break-policies/${row.id}`).subscribe({
         next:  () => { this.alert.success('Policy deleted'); this.loadPolicies(); },
-        error: (e: any) => this.alert.error('Failed: ' + (e.error?.message || 'Error'))
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Failed to delete break policy'))
       });
     }
   }
 
   submitPolicy() {
-    if (this.policyForm.invalid) { this.policyForm.markAllAsTouched(); return; }
+    if (this.policyForm.invalid) {
+      this.policyForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.loadingPolicies = true;
     const payload = { ...this.policyForm.value, company_id: this.selectedCompanyId };
     const api$ = this.editingPolicyId
@@ -385,7 +398,7 @@ export class Workforce implements OnInit {
       : this.commonService.postApi('break-policies', payload);
     api$.subscribe({
       next:  () => { this.alert.success(this.editingPolicyId ? 'Policy updated' : 'Policy saved'); this.togglePolicyForm(); this.loadPolicies(); },
-      error: (e: any) => { this.alert.error('Failed: ' + (e.error?.message || 'Error')); this.loadingPolicies = false; }
+      error: (e: any) => { this.alert.error(getErrorMessage(e, 'Failed to save break policy')); this.loadingPolicies = false; }
     });
   }
 
@@ -405,13 +418,18 @@ export class Workforce implements OnInit {
     if (confirm(`Unregister device "${row.device_name}"?`)) {
       this.commonService.deleteApi(`biometric/device/${row.id}`).subscribe({
         next:  () => { this.alert.success('Device unregistered'); this.loadDevices(); },
-        error: (e: any) => this.alert.error('Failed: ' + (e.error?.message || 'Error'))
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Failed to unregister device'))
       });
     }
   }
 
   submitDevice() {
-    if (this.deviceForm.invalid) { this.deviceForm.markAllAsTouched(); return; }
+    if (this.deviceForm.invalid) {
+      this.deviceForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.loadingDevices = true;
     const payload = { ...this.deviceForm.value, company_id: this.selectedCompanyId, branch_id: 1 };
     const api$ = this.editingDeviceId
@@ -419,7 +437,7 @@ export class Workforce implements OnInit {
       : this.commonService.postApi('biometric/device', payload);
     api$.subscribe({
       next:  () => { this.alert.success(this.editingDeviceId ? 'Device updated' : 'Device registered'); this.toggleDeviceForm(); this.loadDevices(); },
-      error: (e: any) => { this.alert.error('Failed: ' + (e.error?.message || 'Error')); this.loadingDevices = false; }
+      error: (e: any) => { this.alert.error(getErrorMessage(e, 'Failed to register device')); this.loadingDevices = false; }
     });
   }
 
@@ -439,13 +457,18 @@ export class Workforce implements OnInit {
     if (confirm(`Remove geofence "${row.name}"?`)) {
       this.commonService.deleteApi(`branches/${row.id}`).subscribe({
         next:  () => { this.alert.success('Geofence removed'); this.loadBranches(); },
-        error: (e: any) => this.alert.error('Failed: ' + (e.error?.message || 'Error'))
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Failed to remove geofence'))
       });
     }
   }
 
   submitBranch() {
-    if (this.branchForm.invalid) { this.branchForm.markAllAsTouched(); return; }
+    if (this.branchForm.invalid) {
+      this.branchForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.loadingBranches = true;
     const payload = { ...this.branchForm.value, company_id: this.selectedCompanyId };
     const api$ = this.editingBranchId
@@ -453,7 +476,7 @@ export class Workforce implements OnInit {
       : this.commonService.postApi('branches', payload);
     api$.subscribe({
       next:  () => { this.alert.success(this.editingBranchId ? 'Geofence updated' : 'Geofence registered'); this.toggleBranchForm(); this.loadBranches(); },
-      error: (e: any) => { this.alert.error('Failed: ' + (e.error?.message || 'Error')); this.loadingBranches = false; }
+      error: (e: any) => { this.alert.error(getErrorMessage(e, 'Failed to save geofence')); this.loadingBranches = false; }
     });
   }
 }

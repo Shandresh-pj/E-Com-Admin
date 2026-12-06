@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,6 +12,8 @@ import { PermissionService } from 'src/app/Securities/Services/permissions.servi
 import { CommonService } from 'src/app/Securities/Services/common.service';
 import { PHONE_PATTERN, GST_PATTERN } from 'src/utils/app-validators';
 import { MatTable } from 'src/utils/mat-table/mat-table';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-app-admin',
@@ -33,6 +35,8 @@ export class AppAdmin {
 
   CompanyForm : FormGroup
   user : any;
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdrRef = inject(ChangeDetectorRef);
   roles:any;
   Users: any;
 
@@ -199,7 +203,7 @@ deleteUser(user: any) {
           },
           error: (err: any) => {
             console.log(err);
-            this.alert.error("Failed to delete admin");
+            this.alert.error(getErrorMessage(err, 'Failed to delete admin'));
           }
         });
     }
@@ -213,49 +217,41 @@ deleteUser(user: any) {
 submit(form: FormGroup) {
   if (form.invalid) {
     form.markAllAsTouched();
+    this.cdrRef.detectChanges();
+    this.formFocus.focusFirstInvalid();
     return;
   }
 
   const payload = form.getRawValue();
 
-  console.log(payload);
-
-  if (this.Update_Button) {this.commonService.putApi(`companies/${this.SelectedComapanyId}`,payload).subscribe({
-next: (res: any) => {this.alert.success("Company Updated Successfully");
-          this.getUser();
-          this.getRoles();
-
-          this.Update_Button = false;
-
-          this.CompanyForm.reset();
-
-          this.Companies_Form = false;
-
-        },
-
-        error: (err: any) => {console.log(err);}
-
-      });
-
+  if (this.Update_Button) {
+    this.commonService.putApi(`companies/${this.SelectedComapanyId}`, payload).subscribe({
+      next: (res: any) => {
+        this.alert.success("Company Updated Successfully");
+        this.getUser();
+        this.getRoles();
+        this.Update_Button = false;
+        this.CompanyForm.reset();
+        this.Companies_Form = false;
+      },
+      error: (err: any) => {
+        this.alert.error(getErrorMessage(err, 'Failed to update company'));
+      }
+    });
   } else {
-
-    this.commonService.postApi('companies',payload).subscribe({
-        next: (res: any) => {
-
-          this.alert.success("Company Created Successfully");
-
-          this.CompanyForm.reset();
-          this.getRoles();
-          this.getUser();
-
-          this.Companies_Form = false;
-
-        }
-
-      });
-
+    this.commonService.postApi('companies', payload).subscribe({
+      next: (res: any) => {
+        this.alert.success("Company Created Successfully");
+        this.CompanyForm.reset();
+        this.getRoles();
+        this.getUser();
+        this.Companies_Form = false;
+      },
+      error: (err: any) => {
+        this.alert.error(getErrorMessage(err, 'Failed to create company'));
+      }
+    });
   }
-
 }
 
 }

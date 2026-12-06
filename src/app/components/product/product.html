@@ -15,23 +15,37 @@
         <span class="psh-eyebrow__dot"></span>
         <span>PRODUCT MANAGEMENT</span>
         <span class="psh-eyebrow__sep">·</span>
-        <span>{{ Products.length }} PRODUCTS</span>
+        <span>{{ totalProductsCount || Products.length }} PRODUCTS</span>
       </div>
       <h1 class="psh-title">Product <span class="psh-title__accent">Catalogue</span></h1>
       <p class="psh-sub">Manage your full product library — drafts, approvals, publishing and inventory in one place.</p>
     </div>
-    @if (!Product_Forms && perm.hasRoleAction('canCreate')) {
+    @if (!Product_Forms) {
       <div class="psh-actions">
-        <button class="psh-btn psh-btn--ghost" (click)="triggerImport()">
-          <mat-icon>upload</mat-icon> Import
-        </button>
-        <button class="psh-btn psh-btn--ghost" (click)="exportProducts('csv')">
-          <mat-icon>download</mat-icon> Export CSV
-        </button>
-        <button class="psh-btn psh-btn--primary" (click)="AddNewUser()">
-          <span class="psh-btn__shine"></span>
-          <mat-icon>add_circle</mat-icon> Add Product
-        </button>
+        @if (perm.hasRoleAction('canRead')) {
+          <button type="button" class="psh-btn psh-btn--ghost" (click)="openBarcodeLookupModal()" matTooltip="Scan or enter barcode to lookup product">
+            <mat-icon>qr_code_scanner</mat-icon> Scan Barcode
+          </button>
+        }
+        @if (perm.hasRoleAction('canCreate')) {
+          <button type="button" class="psh-btn psh-btn--ghost" (click)="downloadImportTemplate()" matTooltip="Download CSV import template">
+            <mat-icon>description</mat-icon> Template
+          </button>
+          <button type="button" class="psh-btn psh-btn--ghost" (click)="triggerImport()">
+            <mat-icon>upload</mat-icon> Import
+          </button>
+        }
+        @if (perm.hasRoleAction('canRead') || perm.canExport('/product')) {
+          <button type="button" class="psh-btn psh-btn--ghost" (click)="exportProducts('csv')">
+            <mat-icon>download</mat-icon> Export CSV
+          </button>
+        }
+        @if (perm.hasRoleAction('canCreate')) {
+          <button type="button" class="psh-btn psh-btn--primary" (click)="AddNewUser()">
+            <span class="psh-btn__shine"></span>
+            <mat-icon>add_circle</mat-icon> Add Product
+          </button>
+        }
       </div>
     }
   </header>
@@ -76,55 +90,212 @@
           <div class="psh-card-header__icon"><mat-icon>view_list</mat-icon></div>
           <div>
             <p class="psh-card-header__title">Products</p>
-            <p class="psh-card-header__sub">{{ Products.length }} total products</p>
+            <p class="psh-card-header__sub">{{ totalProductsCount || Products.length }} total products</p>
           </div>
+        </div>
+        <div class="psh-card-header__right">
+          <button type="button" class="psh-btn psh-btn--ghost" (click)="getProducts(undefined, true)" matTooltip="Refresh products from server" style="font-size:13px;height:36px;padding:0 12px">
+            <mat-icon>refresh</mat-icon> Refresh
+          </button>
         </div>
       </div>
       <div class="psh-filter">
         <div class="psh-filter__chips">
-          <button class="psh-filter__chip" [class.active]="selectedStatusFilter === 'all'" (click)="filterByStatus('all')">All</button>
-          <button class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Draft'" (click)="filterByStatus('Draft')">Draft</button>
-          <button class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Pending Approval'" (click)="filterByStatus('Pending Approval')">Pending</button>
-          <button class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Approved'" (click)="filterByStatus('Approved')">Approved</button>
-          <button class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Published'" (click)="filterByStatus('Published')">Published</button>
-          <button class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Rejected'" (click)="filterByStatus('Rejected')">Rejected</button>
-          <button class="psh-filter__chip" [class.active]="selectedStatusFilter === 'deleted'" (click)="filterByStatus('deleted')">Trash</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'all'" (click)="filterByStatus('all')">All</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'active'" (click)="filterByStatus('active')">Active</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'inactive'" (click)="filterByStatus('inactive')">Inactive</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Draft'" (click)="filterByStatus('Draft')">Draft</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Pending Approval'" (click)="filterByStatus('Pending Approval')">Pending</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Approved'" (click)="filterByStatus('Approved')">Approved</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Published'" (click)="filterByStatus('Published')">Published</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'Rejected'" (click)="filterByStatus('Rejected')">Rejected</button>
+          <button type="button" class="psh-filter__chip" [class.active]="selectedStatusFilter === 'deleted'" (click)="filterByStatus('deleted')">Trash</button>
         </div>
 
-        <!-- Sale Channel Filter Row -->
+        <!-- Sale Channel & Server Filters Row -->
         <div class="channel-filter-row">
           <span class="channel-label">
             <mat-icon>store</mat-icon> Channel:
           </span>
-          <button class="psh-filter__chip"
+          <button type="button" class="psh-filter__chip"
               [class.active]="selectedChannelFilter === 'all'"
               (click)="filterByChannel('all')">All Channels</button>
-          <button class="psh-filter__chip"
+          <button type="button" class="psh-filter__chip"
               [class.active]="selectedChannelFilter === 'online'"
               (click)="filterByChannel('online')"
               style="--chip-accent:#6366f1">
             <mat-icon>language</mat-icon> Online
           </button>
-          <button class="psh-filter__chip"
+          <button type="button" class="psh-filter__chip"
               [class.active]="selectedChannelFilter === 'offline'"
               (click)="filterByChannel('offline')"
               style="--chip-accent:#f59e0b">
             <mat-icon>store_mall_directory</mat-icon> Offline
           </button>
-          <button class="psh-filter__chip"
+          <button type="button" class="psh-filter__chip"
               [class.active]="selectedChannelFilter === 'both'"
               (click)="filterByChannel('both')"
               style="--chip-accent:#10b981">
             <mat-icon>swap_horiz</mat-icon> Both
           </button>
         </div>
+
+        <div class="server-filter-row">
+          <div class="type-filter-group">
+            <span class="channel-label">
+              <mat-icon>category</mat-icon> Type:
+            </span>
+            <button type="button" class="psh-filter__chip" [class.active]="selectedProductTypeFilter === 'all'" (click)="filterByProductType('all')">All Types</button>
+            <button type="button" class="psh-filter__chip" [class.active]="selectedProductTypeFilter === 'single'" (click)="filterByProductType('single')">Single</button>
+            <button type="button" class="psh-filter__chip" [class.active]="selectedProductTypeFilter === 'variant'" (click)="filterByProductType('variant')">Variant</button>
+          </div>
+
+          <div class="server-filter-controls">
+            <mat-form-field appearance="outline" class="compact-category-select">
+              <mat-select [value]="selectedCategoryFilter" (selectionChange)="filterByCategory($event.value)" placeholder="All Categories">
+                <mat-option value="all">All Categories</mat-option>
+                @for(cat of Categories; track cat.id) {
+                  <mat-option [value]="cat.name">{{cat.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <div class="server-search-box">
+              <mat-icon class="search-icon">search</mat-icon>
+              <input type="text" [ngModel]="serverSearchQuery" (ngModelChange)="onServerSearchChange($event)"
+                placeholder="Search catalogue (name, barcode, category)..." autocomplete="off">
+              @if (serverSearchQuery) {
+                <button type="button" mat-icon-button class="clear-search-btn" (click)="onServerSearchChange('')" matTooltip="Clear search">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </div>
+
+            @if (selectedStatusFilter !== 'all' || selectedChannelFilter !== 'all' || selectedCategoryFilter !== 'all' || selectedProductTypeFilter !== 'all' || serverSearchQuery) {
+              <button type="button" class="psh-filter__chip" (click)="resetAllFilters()" matTooltip="Reset all server filters">
+                <mat-icon>filter_alt_off</mat-icon> Reset
+              </button>
+            }
+          </div>
+        </div>
       </div>
-      <app-mat-table [columns]="tableColumns" [tableData]="Products" [showAction]="true" [showView]="perm.hasRoleAction('canRead')"
-          [showSearch]="true" [enableExport]="true"
-          [Extra_Column]="false" [showEdit]="perm.hasRoleAction('canUpdate')" [showDelete]="perm.hasRoleAction('canDelete')"
-          (editClick)="editUser($event)" (deleteClick)="deleteUser($event)"
+
+      <app-mat-table
+          [columns]="tableColumns"
+          [tableData]="Products"
+          [isLoading]="isLoading"
+          [showAction]="true"
+          [showView]="perm.hasRoleAction('canRead')"
+          [showSearch]="true"
+          [enableExport]="true"
+          [Extra_Column]="false"
+          [showEdit]="perm.hasRoleAction('canUpdate') && selectedStatusFilter !== 'deleted'"
+          [showDelete]="perm.hasRoleAction('canDelete')"
+          [customTemplates]="{
+            name: nameCell,
+            stock_in_hand: stockCell,
+            manufacture_date: mfgDateCell,
+            expiry_date: expiryCell,
+            approval_status: approvalCell,
+            status: statusCell
+          }"
+          [customActionTemplate]="productRowActions"
+          (editClick)="editUser($event)"
+          (deleteClick)="deleteUser($event)"
           (ViewClick)="viewItem($event)">
       </app-mat-table>
+
+      <ng-template #nameCell let-row>
+        <div class="product-name-cell">
+          @if (row.image) {
+            <img [src]="toFileUrl(row.image)" [alt]="row.name" class="product-thumb">
+          } @else {
+            <div class="product-thumb product-thumb--placeholder">
+              <mat-icon>inventory_2</mat-icon>
+            </div>
+          }
+          <div class="product-name-meta">
+            <span class="product-name-title">{{ row.name }}</span>
+            <span class="product-name-sub">
+              @if (row.category) { <span>{{ row.category }}</span> }
+              @if (row.category && row.barcode) { <span> · </span> }
+              @if (row.barcode) { <span>#{{ row.barcode }}</span> }
+            </span>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #stockCell let-row>
+        <div class="stock-cell">
+          <span class="f-w-600">{{ row.stock_in_hand ?? row.stock ?? 0 }}</span>
+          <span class="stock-unit">{{ row.base_unit || 'pc' }}</span>
+          @if (getStockState(row) === 'critical') {
+            <span class="stock-pill stock-pill--critical">Critical</span>
+          } @else if (getStockState(row) === 'low') {
+            <span class="stock-pill stock-pill--low">Low</span>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #mfgDateCell let-row>
+        <span>{{ formatDisplayDate(row.manufacture_date) }}</span>
+      </ng-template>
+
+      <ng-template #expiryCell let-row>
+        <div class="expiry-cell">
+          <span>{{ formatDisplayDate(row.expiry_date) }}</span>
+          @if (getExpiryStatus(row) === 'expired') {
+            <span class="expiry-badge-expired">Expired</span>
+          } @else if (getExpiryStatus(row) === 'warning') {
+            <span class="expiry-badge-warning">Expiring</span>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #approvalCell let-row>
+        <span class="status-badge" [ngClass]="getApprovalBadgeClass(row.approval_status)">
+          {{ row.approval_status || 'Draft' }}
+        </span>
+      </ng-template>
+
+      <ng-template #statusCell let-row>
+        @if (canToggleStatus() && !isTrashMode(row)) {
+          <button type="button" class="status-toggle-pill" [ngClass]="getStatusBadgeClass(row.status)"
+            (click)="toggleProductStatus(row)" matTooltip="Click to toggle Active / Inactive">
+            {{ row.status || 'Draft' }}
+          </button>
+        } @else {
+          <span class="status-badge" [ngClass]="getStatusBadgeClass(row.status)">
+            {{ row.status || 'Draft' }}
+          </span>
+        }
+      </ng-template>
+
+      <ng-template #productRowActions let-row>
+        @if (isTrashMode(row)) {
+          @if (canRestoreProduct()) {
+            <button type="button" mat-icon-button class="btn-action restore" (click)="restoreUser(row)" matTooltip="Restore from Trash">
+              <mat-icon>restore_from_trash</mat-icon>
+            </button>
+          }
+        } @else {
+          @if (canToggleStatus()) {
+            <button type="button" mat-icon-button class="btn-action status" (click)="toggleProductStatus(row)"
+              [matTooltip]="(row.status || '').toLowerCase() === 'active' ? 'Mark Inactive' : 'Mark Active'">
+              <mat-icon>{{ (row.status || '').toLowerCase() === 'active' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+            </button>
+          }
+          @if (perm.canApproveProducts() && row.approval_status === 'Pending Approval') {
+            <button type="button" mat-icon-button class="btn-action approve" (click)="showApprovalActions(row)" matTooltip="Approve or Reject">
+              <mat-icon>fact_check</mat-icon>
+            </button>
+          } @else if (perm.canApproveProducts() && (row.approval_status === 'Approved' || row.approval_status === 'Draft')) {
+            <button type="button" mat-icon-button class="btn-action publish" (click)="publishProduct(row)" matTooltip="Publish Product">
+              <mat-icon>publish</mat-icon>
+            </button>
+          }
+        }
+      </ng-template>
     </div>
   }
 @else {
@@ -138,13 +309,13 @@
             </div>
           </div>
           <div class="psh-card-header__right">
-            <button class="psh-btn psh-btn--ghost" (click)="Product_Forms = false; Update_button = false" style="font-size:13px;height:36px;padding:0 14px">
+            <button type="button" class="psh-btn psh-btn--ghost" (click)="cancelProduct()" style="font-size:13px;height:36px;padding:0 14px">
               <mat-icon>arrow_back</mat-icon> Back
             </button>
           </div>
         </div>
         <mat-card-content class="b-t-1">
-        <form [formGroup]="ProductForm" class="premium-form-grid p-t-24">
+        <form #productFormRef [formGroup]="ProductForm" (ngSubmit)="submit(ProductForm)" class="premium-form-grid p-t-24" novalidate>
 
             
             <div class="divider">
@@ -158,8 +329,9 @@
                         <input matInput formControlName="name" placeholder="Enter Product Name">
                         @if (ProductForm.get('name')?.hasError('required')) {
                             <mat-error>Product name is required</mat-error>
-                        }
-                        @if (ProductForm.get('name')?.hasError('maxlength')) {
+                        } @else if (ProductForm.get('name')?.hasError('whitespace')) {
+                            <mat-error>Product name cannot be empty spaces</mat-error>
+                        } @else if (ProductForm.get('name')?.hasError('maxlength')) {
                             <mat-error>Product name cannot exceed 200 characters</mat-error>
                         }
                     </mat-form-field>
@@ -184,6 +356,9 @@
                             <mat-option [value]="u.name">{{u.name}} ({{u.symbol}})</mat-option>
                             }
                         </mat-select>
+                        @if (ProductForm.get('base_unit')?.hasError('required')) {
+                            <mat-error>Base unit is required</mat-error>
+                        }
                     </mat-form-field>
                 </div>
             </div>
@@ -248,28 +423,40 @@
 
                 <div formArrayName="unitConversions">
                     @for (row of unitConversions.controls; track $index) {
-                    <div [formGroupName]="$index" class="d-flex align-items-center gap-12 m-b-8 flex-wrap" style="background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.1)">
+                    <div [formGroupName]="$index" class="unit-conversion-row">
                         <div style="flex:1;min-width:140px">
-                            <mat-form-field appearance="outline" class="w-100" style="margin-bottom:0">
-                                <mat-label>Unit Name</mat-label>
+                            <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Unit Name *</mat-label>
                                 <mat-select formControlName="unit_name" placeholder="Select Unit" (selectionChange)="onUnitConversionSelect($index, $event.value)">
                                     @for(u of unitOptions; track u.name) {
                                     <mat-option [value]="u.name">{{u.name}} ({{u.symbol}})</mat-option>
                                     }
                                 </mat-select>
+                                @if (row.get('unit_name')?.hasError('required')) {
+                                    <mat-error>Unit name is required</mat-error>
+                                }
                             </mat-form-field>
                         </div>
                         <div style="flex:1;min-width:100px">
-                            <mat-form-field appearance="outline" class="w-100" style="margin-bottom:0">
+                            <mat-form-field appearance="outline" class="w-100">
                                 <mat-label>Symbol</mat-label>
                                 <input matInput formControlName="unit_symbol" placeholder="e.g. box, t, g">
                             </mat-form-field>
                         </div>
                         <div style="flex:1;min-width:140px">
-                            <mat-form-field appearance="outline" class="w-100" style="margin-bottom:0">
-                                <mat-label>Conversion to Base Unit</mat-label>
-                                <input matInput type="number" formControlName="conversion_to_base" placeholder="1000 or 12">
+                            <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Conversion to Base Unit *</mat-label>
+                                <input matInput type="number" formControlName="conversion_to_base" placeholder="1000 or 12" min="0.000001" step="any">
+                                @if (row.get('conversion_to_base')?.hasError('required')) {
+                                    <mat-error>Conversion rate is required</mat-error>
+                                } @else if (row.get('conversion_to_base')?.hasError('min')) {
+                                    <mat-error>Conversion rate must be greater than 0</mat-error>
+                                }
                             </mat-form-field>
+                        </div>
+                        <div class="unit-flags-group">
+                            <mat-checkbox formControlName="is_sale_unit">Sale</mat-checkbox>
+                            <mat-checkbox formControlName="is_purchase_unit">Purchase</mat-checkbox>
                         </div>
                         <button type="button" mat-icon-button color="warn" (click)="removeUnitConversionRow($index)">
                             <mat-icon>delete</mat-icon>
@@ -294,6 +481,9 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix style="color:#f59e0b;margin-right:6px">currency_rupee</mat-icon>
                         <input matInput type="number" formControlName="purchase_cost" placeholder="Enter Purchase / Cost Price" min="0">
+                        @if (ProductForm.get('purchase_cost')?.hasError('min')) {
+                            <mat-error>Purchase cost must be 0 or greater</mat-error>
+                        }
                     </mat-form-field>
                 </div>
 
@@ -302,6 +492,9 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix style="color:var(--brand-primary);margin-right:6px">currency_rupee</mat-icon>
                         <input matInput type="number" formControlName="retail_price" placeholder="Retail Price" min="0">
+                        @if (ProductForm.get('retail_price')?.hasError('min')) {
+                            <mat-error>Retail price must be 0 or greater</mat-error>
+                        }
                     </mat-form-field>
                 </div>
             </div>
@@ -312,6 +505,9 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix style="color:var(--brand-primary);margin-right:6px">currency_rupee</mat-icon>
                         <input matInput type="number" formControlName="wholesale_price" placeholder="Wholesale Price" min="0">
+                        @if (ProductForm.get('wholesale_price')?.hasError('min')) {
+                            <mat-error>Wholesale price must be 0 or greater</mat-error>
+                        }
                     </mat-form-field>
                 </div>
 
@@ -320,6 +516,9 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix style="color:var(--brand-primary);margin-right:6px">currency_rupee</mat-icon>
                         <input matInput type="number" formControlName="dealer_price" placeholder="Dealer Price" min="0">
+                        @if (ProductForm.get('dealer_price')?.hasError('min')) {
+                            <mat-error>Dealer price must be 0 or greater</mat-error>
+                        }
                     </mat-form-field>
                 </div>
             </div>
@@ -340,7 +539,7 @@
                 </div>
 
                 <div class="field-container">
-                    <mat-label class="f-w-600 m-b-8 d-block">Barcode</mat-label>
+                    <mat-label class="f-w-600 m-b-8 d-block">Barcode <span class="text-danger">*</span></mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix style="color:var(--brand-primary);margin-right:6px">qr_code_scanner</mat-icon>
                         <input matInput formControlName="barcode" placeholder="Enter or Scan Barcode (8–14 digits)">
@@ -348,7 +547,9 @@
                         <button type="button" mat-icon-button matSuffix color="accent" (click)="openBarcodeScannerModal('main')" matTooltip="Open Camera & Scanner">
                             <mat-icon>center_focus_strong</mat-icon>
                         </button>
-                        @if (ProductForm.get('barcode')?.hasError('pattern')) {
+                        @if (ProductForm.get('barcode')?.hasError('required')) {
+                            <mat-error>Barcode is required</mat-error>
+                        } @else if (ProductForm.get('barcode')?.hasError('pattern')) {
                             <mat-error>Barcode must be 8–14 digits</mat-error>
                         }
                     </mat-form-field>
@@ -366,7 +567,9 @@
                             placeholder="DD-MM-YYYY">
                         <mat-datepicker-toggle matIconSuffix [for]="mfgPicker"></mat-datepicker-toggle>
                         <mat-datepicker #mfgPicker></mat-datepicker>
-                        @if (ProductForm.get('manufacture_date')?.invalid && ProductForm.get('manufacture_date')?.touched) {
+                        @if (ProductForm.get('manufacture_date')?.hasError('matDatepickerParse')) {
+                            <mat-error>Please enter a valid date (DD-MM-YYYY)</mat-error>
+                        } @else if (ProductForm.get('manufacture_date')?.hasError('required')) {
                             <mat-error>Manufacture date is required</mat-error>
                         }
                     </mat-form-field>
@@ -389,7 +592,11 @@
                             placeholder="DD-MM-YYYY">
                         <mat-datepicker-toggle matIconSuffix [for]="expiryPicker"></mat-datepicker-toggle>
                         <mat-datepicker #expiryPicker></mat-datepicker>
-                        @if (ProductForm.get('expiry_date')?.invalid && ProductForm.get('expiry_date')?.touched) {
+                        @if (ProductForm.get('expiry_date')?.hasError('matDatepickerParse')) {
+                            <mat-error>Please enter a valid date (DD-MM-YYYY)</mat-error>
+                        } @else if (ProductForm.get('expiry_date')?.hasError('expiryBeforeMfg')) {
+                            <mat-error>Expiry date cannot be earlier than manufacture date</mat-error>
+                        } @else if (ProductForm.get('expiry_date')?.hasError('required')) {
                             <mat-error>Expiry date is required</mat-error>
                         }
                     </mat-form-field>
@@ -507,7 +714,7 @@
                                 <span class="card-subtitle">Main showcase photo</span>
                             </div>
                         </div>
-                        <span class="badge-pill badge-required">Required</span>
+                        <span class="badge-pill badge-optional">Recommended</span>
                     </div>
 
                     <input #mainImageInput type="file" accept="image/*" (change)="detectImage($event)" class="hidden-file-input">
@@ -537,7 +744,7 @@
                         </div>
                         <span class="drop-title">Upload Primary Photo</span>
                         <span class="drop-desc">Click to browse or drag &amp; drop</span>
-                        <span class="drop-formats">Supports PNG, JPG, WEBP (Max 5MB)</span>
+                        <span class="drop-formats">Supports PNG, JPG, WEBP (Max 10MB)</span>
                     </div>
                     }
                 </div>
@@ -637,7 +844,7 @@
                         </div>
                         <span class="drop-title">Upload Demo Video</span>
                         <span class="drop-desc">Showcase features in motion</span>
-                        <span class="drop-formats">MP4, WEBM up to 100MB</span>
+                        <span class="drop-formats">MP4, WEBM up to 50MB</span>
                     </div>
                     }
                 </div>
@@ -736,10 +943,10 @@
                 <!-- Generic Attribute + Value multi-selects -->
                 <div class="form-row">
                     <div class="field-container">
-                        <mat-label class="f-w-600 m-b-8 d-block">Attribute</mat-label>
+                        <mat-label class="f-w-600 m-b-8 d-block">Attribute <span class="text-danger">*</span></mat-label>
                         <mat-form-field appearance="outline" class="w-100">
-                            <mat-select multiple [value]="SelectedVariantAttributeIds"
-                                (selectionChange)="onVariantAttributeChange($event.value)">
+                            <mat-select id="variant-attr-select" multiple [value]="SelectedVariantAttributeIds"
+                                (selectionChange)="onVariantAttributeChange($event.value)" placeholder="Select Variant Attribute(s)">
                                 @for(attr of ProductAttributes; track attr.Id) {
                                 <mat-option [value]="attr.Id">{{attr.Name}}</mat-option>
                                 }
@@ -747,11 +954,11 @@
                         </mat-form-field>
                     </div>
                     <div class="field-container">
-                        <mat-label class="f-w-600 m-b-8 d-block">Value</mat-label>
+                        <mat-label class="f-w-600 m-b-8 d-block">Value <span class="text-danger">*</span></mat-label>
                         <mat-form-field appearance="outline" class="w-100">
                             <mat-select multiple [value]="getVariantValueSelectionKeys()"
                                 (selectionChange)="onVariantValueChange($event.value)"
-                                [disabled]="SelectedVariantAttributeIds.length === 0">
+                                [disabled]="SelectedVariantAttributeIds.length === 0" placeholder="Select Variant Value(s)">
                                 @for(attrId of SelectedVariantAttributeIds; track attrId) {
                                 <mat-optgroup [label]="getAttrName(attrId)">
                                     @for(option of (AttributeValuesByAttr[attrId] || []); track option.Id) {
@@ -763,6 +970,11 @@
                         </mat-form-field>
                     </div>
                 </div>
+                @if (variantSelectionError) {
+                    <div class="m-t-4 m-b-12">
+                        <mat-error>{{ variantSelectionError }}</mat-error>
+                    </div>
+                }
 
                 <!-- Generated variant rows with Combination / Price / Stock / Barcode -->
                 @if (variants.length > 0) {
@@ -806,6 +1018,12 @@
                             <mat-label class="f-w-600 m-b-8 d-block">Barcode</mat-label>
                             <mat-form-field appearance="outline" class="w-100">
                                 <input matInput formControlName="Barcode" placeholder="8-14 digits (opt)">
+                                <button type="button" mat-icon-button matSuffix color="accent" (click)="openBarcodeScannerModal($index)" matTooltip="Scan Variant Barcode">
+                                    <mat-icon>center_focus_strong</mat-icon>
+                                </button>
+                                @if (variant.get('Barcode')?.hasError('pattern')) {
+                                    <mat-error>Barcode must be 8–14 digits</mat-error>
+                                }
                             </mat-form-field>
                         </div>
                     </div>
@@ -819,7 +1037,7 @@
                 <button mat-stroked-button class="btn-rounded Cancel_Button" type="button" (click)="cancelProduct()">
                     <mat-icon>close</mat-icon> Cancel
                 </button>
-                <button mat-flat-button class="btn-rounded btn-gradient" type="submit" [disabled]="isSubmitting" (click)="submit(ProductForm)">
+                <button mat-flat-button class="btn-rounded btn-gradient" type="submit" [disabled]="isSubmitting">
                     <mat-icon>{{Update_button ? 'save' : 'add'}}</mat-icon>
                     {{Update_button ? 'Update Product' : 'Save Product'}}
                 </button>
@@ -840,7 +1058,7 @@
     <div class="d-flex align-items-center justify-content-between m-b-16">
       <h3 class="m-0 f-w-700 d-flex align-items-center gap-8" style="font-size:18px">
         <mat-icon style="color:var(--brand-primary)">qr_code_scanner</mat-icon>
-        Barcode & Device Scanner
+        {{ scannerMode === 'lookup' ? 'Scan Barcode to Lookup Product' : 'Barcode & Device Scanner' }}
       </h3>
       <button type="button" mat-icon-button (click)="closeBarcodeScannerModal()">
         <mat-icon>close</mat-icon>
@@ -880,7 +1098,8 @@
         Cancel
       </button>
       <button type="button" mat-raised-button color="primary" (click)="applyScannedBarcode()">
-        <mat-icon>check</mat-icon> Use Scanned Barcode
+        <mat-icon>{{ scannerMode === 'lookup' ? 'search' : 'check' }}</mat-icon>
+        {{ scannerMode === 'lookup' ? 'Find Product' : 'Use Scanned Barcode' }}
       </button>
     </div>
   </div>

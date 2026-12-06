@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed
+  Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed, inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -20,6 +20,8 @@ import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { PermissionService } from 'src/app/Securities/Services/permissions.service';
 import { Consultation } from 'src/app/models/healthcare.models';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-consultations',
@@ -35,6 +37,7 @@ import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-ut
   styleUrl: './consultations.scss',
 })
 export class ConsultationsComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
   consultations        = signal<Consultation[]>([]);
   loading              = signal(false);
   saving               = signal(false);
@@ -196,7 +199,7 @@ export class ConsultationsComponent implements OnInit {
       if (!r.isConfirmed) return;
       this.common.patchApi(`consultations/${c.id}/complete`, {}).subscribe({
         next:  () => { this.alert.success('Consultation completed'); this.load(); },
-        error: (e: any) => this.alert.error(e?.error?.message || 'Failed'),
+        error: (e: any) => this.alert.error(getErrorMessage(e, 'Failed to complete consultation')),
       });
     });
   }
@@ -218,7 +221,12 @@ export class ConsultationsComponent implements OnInit {
   closeForm(): void { this.showForm.set(false); }
 
   save(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.saving.set(true);
     const payload = {
       ...this.form.value,
@@ -230,7 +238,7 @@ export class ConsultationsComponent implements OnInit {
       : this.common.postApi('consultations', payload);
     req$.subscribe({
       next: () => { this.alert.success('Consultation saved'); this.saving.set(false); this.closeForm(); this.load(); },
-      error: (e: any) => { this.alert.error(e?.error?.message || 'Failed'); this.saving.set(false); this.cdr.markForCheck(); },
+      error: (e: any) => { this.alert.error(getErrorMessage(e, 'Failed to save consultation')); this.saving.set(false); this.cdr.markForCheck(); },
     });
   }
 }

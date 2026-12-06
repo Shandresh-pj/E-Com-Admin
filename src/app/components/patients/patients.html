@@ -490,6 +490,8 @@
                     <input matInput formControlName="phone" type="tel" placeholder="10-digit mobile phone number">
                     @if (form.get('phone')?.hasError('required')) {
                       <mat-error>Mobile number is required</mat-error>
+                    } @else if (form.get('phone')?.hasError('pattern')) {
+                      <mat-error>Enter a valid phone number (7-15 digits)</mat-error>
                     }
                   </mat-form-field>
                 </div>
@@ -498,6 +500,9 @@
                   <label class="hc-field-label">Email Address</label>
                   <mat-form-field appearance="outline" class="w-100">
                     <input matInput formControlName="email" type="email" placeholder="patient@example.com">
+                    @if (form.get('email')?.hasError('email')) {
+                      <mat-error>Enter a valid email address</mat-error>
+                    }
                   </mat-form-field>
                 </div>
 

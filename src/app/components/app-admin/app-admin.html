@@ -98,7 +98,7 @@
 
     <mat-card-content class="b-t-1">
 
-        <form [formGroup]="CompanyForm">
+        <form [formGroup]="CompanyForm" (ngSubmit)="submit(CompanyForm)">
 
             <div class="row">
 
@@ -111,6 +111,9 @@
                                 <mat-option [value]="type.value">{{ type.label }}</mat-option>
                             }
                         </mat-select>
+                        @if (CompanyForm.get('adminType')?.hasError('required')) {
+                          <mat-error>Admin type is required</mat-error>
+                        }
                     </mat-form-field>
                     @if (isHospitalAdmin) {
                       <div class="badge bg-light-info text-info d-block m-t-4" style="font-size:11px;padding:6px 10px;border-radius:6px;">
@@ -201,12 +204,12 @@
 
             </div>
             <div class="m-t-12">
-                <button mat-stroked-button class="me-3 Cancel_Button" (click)="cancelComapny()">
+                <button mat-stroked-button type="button" class="me-3 Cancel_Button" (click)="cancelComapny()">
                     Cancel
                 </button>
 
 
-                <button mat-flat-button color="primary" (click)="submit(CompanyForm)">
+                <button mat-flat-button type="submit" color="primary">
                     {{ Update_Button ? 'Update' : 'Submit' }}
                 </button>
             </div>

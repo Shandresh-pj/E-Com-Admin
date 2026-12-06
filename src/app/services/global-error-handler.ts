@@ -68,11 +68,18 @@ export class GlobalErrorHandler implements ErrorHandler {
       const zone = this.injector.get(NgZone);
       const alertService = this.injector.get(AlertService);
 
+      const hasReadableMsg =
+        typeof message === 'string' &&
+        message.trim().length > 0 &&
+        message.length <= 220 &&
+        !/undefined|null|reading '|cannot read|is not a function|chunkloaderror|loading chunk/i.test(message);
+
+      const userFacingMsg = hasReadableMsg
+        ? message
+        : 'An unexpected application error occurred. Please refresh the page or try again.';
+
       zone.run(() => {
-        alertService.error(
-          'An unexpected error occurred. Please reload the page if the issue persists.',
-          'Application Error'
-        );
+        alertService.error(userFacingMsg, 'Application Error');
       });
     } finally {
       setTimeout(() => {

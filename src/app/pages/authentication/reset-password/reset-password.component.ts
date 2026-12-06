@@ -1,17 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 
 import { MaterialModule } from 'src/app/material.module';
 import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { CommonService } from 'src/app/Securities/Services/common.service';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const password = control.get('password')?.value;
-  const confirmPassword = control.get('confirmPassword')?.value;
+  const confirmCtrl = control.get('confirmPassword');
+  const confirmPassword = confirmCtrl?.value;
   if (password && confirmPassword && password !== confirmPassword) {
-    control.get('confirmPassword')?.setErrors({ passwordMismatch: true });
+    confirmCtrl?.setErrors({ ...(confirmCtrl.errors || {}), passwordMismatch: true });
     return { passwordMismatch: true };
+  }
+  if (confirmCtrl?.errors?.['passwordMismatch']) {
+    const { passwordMismatch, ...rest } = confirmCtrl.errors;
+    confirmCtrl.setErrors(Object.keys(rest).length ? rest : null);
   }
   return null;
 }
@@ -29,6 +36,8 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   styleUrl: './reset-password.component.scss'
 })
 export class ResetPasswordComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   resetForm: FormGroup;
   token = '';
@@ -64,8 +73,13 @@ export class ResetPasswordComponent implements OnInit {
   }
 
   submitReset(): void {
-    if (this.resetForm.invalid || !this.token) {
+    if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
+    if (!this.token) {
       return;
     }
 
@@ -87,7 +101,7 @@ export class ResetPasswordComponent implements OnInit {
       },
       error: (err: any) => {
         this.isResetting = false;
-        this.alert.error(err?.error?.message || 'Failed to reset password. Link may be expired.');
+        this.alert.error(getErrorMessage(err, 'Failed to reset password. Link may be expired.'));
       }
     });
   }

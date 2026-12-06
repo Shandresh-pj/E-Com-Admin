@@ -1,9 +1,11 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MaterialModule } from '../../material.module';
 import { CommonService } from '../../Securities/Services/common.service';
 import { AlertService } from '../../Securities/Services/alert.service';
+import { FormFocusService } from '../../services/form-focus.service';
+import { getErrorMessage } from '../../utils/error-message.util';
 
 @Component({
   selector: 'app-subscription-coupons',
@@ -13,6 +15,8 @@ import { AlertService } from '../../Securities/Services/alert.service';
   styleUrls: ['./subscription-coupons.scss']
 })
 export class SubscriptionCouponsComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
+  private readonly cdr = inject(ChangeDetectorRef);
   coupons = signal<any[]>([]);
   isLoading = signal(false);
   showForm = signal(false);
@@ -67,7 +71,7 @@ export class SubscriptionCouponsComponent implements OnInit {
       },
       error: (err: any) => {
         this.isLoading.set(false);
-        this.alert.error(err?.error?.message || 'Failed to load subscription coupons.');
+        this.alert.error(getErrorMessage(err, 'Failed to load subscription coupons'));
       }
     });
   }
@@ -114,7 +118,8 @@ export class SubscriptionCouponsComponent implements OnInit {
   onSubmit(): void {
     if (this.couponForm.invalid) {
       this.couponForm.markAllAsTouched();
-      this.alert.warning('Please complete all required coupon fields correctly.');
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -138,7 +143,7 @@ export class SubscriptionCouponsComponent implements OnInit {
       },
       error: (err: any) => {
         this.isLoading.set(false);
-        this.alert.error(err?.error?.message || 'Error creating coupon.');
+        this.alert.error(getErrorMessage(err, 'Failed to create subscription coupon'));
       }
     });
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,6 +16,8 @@ import { MatDividerModule } from '@angular/material/divider';
 import { SubscriptionService, SubscriptionPlan } from '../../services/subscription.service';
 import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { MatTable } from 'src/utils/mat-table/mat-table';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-subscription-plans',
@@ -43,6 +45,7 @@ import { MatTable } from 'src/utils/mat-table/mat-table';
   encapsulation: ViewEncapsulation.None
 })
 export class SubscriptionPlansComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
 
   // ── Table State ──────────────────────────────────────────────────────────
   plans: any[] = [];
@@ -171,7 +174,19 @@ export class SubscriptionPlansComponent implements OnInit {
   savePlan(): void {
     if (this.planForm.invalid) {
       this.planForm.markAllAsTouched();
-      this.alert.error('Please fill in all required fields before saving.');
+      const pricingFields = ['monthlyPrice', 'yearlyPrice', 'freeTrialDays'];
+      const hasPricingInvalid = pricingFields.some(f => this.planForm.get(f)?.invalid);
+      const basicFields = ['id', 'name', 'badge', 'description'];
+      const hasBasicInvalid = basicFields.some(f => this.planForm.get(f)?.invalid);
+      if (!hasBasicInvalid && hasPricingInvalid) {
+        this.activeFormTab = 'pricing';
+      } else if (!hasBasicInvalid && !hasPricingInvalid && this.featuresArray.invalid) {
+        this.activeFormTab = 'features';
+      } else {
+        this.activeFormTab = 'basic';
+      }
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -191,7 +206,7 @@ export class SubscriptionPlansComponent implements OnInit {
         },
         error: (err) => {
           console.error('[SubscriptionPlans] updatePlan failed', err);
-          this.alert.error('Failed to update subscription plan. Please try again.');
+          this.alert.error(getErrorMessage(err, 'Failed to update subscription plan'));
           this.isLoading = false;
           this.cdr.markForCheck();
         }
@@ -205,7 +220,7 @@ export class SubscriptionPlansComponent implements OnInit {
         },
         error: (err) => {
           console.error('[SubscriptionPlans] createPlan failed', err);
-          this.alert.error('Failed to create subscription plan. Please try again.');
+          this.alert.error(getErrorMessage(err, 'Failed to create subscription plan'));
           this.isLoading = false;
           this.cdr.markForCheck();
         }

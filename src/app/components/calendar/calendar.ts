@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, ChangeDetectorRef, signal, computed
+  Component, OnInit, ChangeDetectorRef, signal, computed, inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -8,6 +8,8 @@ import { CommonService } from 'src/app/Securities/Services/common.service';
 import { AlertService } from 'src/app/Securities/Services/alert.service';
 import { PermissionService } from 'src/app/Securities/Services/permissions.service';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 export type CalView = 'calendar' | 'list' | 'timeline';
 
@@ -28,6 +30,7 @@ interface HolidayDay {
   styleUrl: './calendar.scss'
 })
 export class CompanyCalendarComponent implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
 
   // ─── Data ──────────────────────────────────────────────────────────────
   holidaysList: any[] = [];
@@ -246,7 +249,12 @@ export class CompanyCalendarComponent implements OnInit {
   }
 
   saveHoliday(): void {
-    if (this.holidayForm.invalid) { this.holidayForm.markAllAsTouched(); return; }
+    if (this.holidayForm.invalid) {
+      this.holidayForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
+      return;
+    }
     this.saving.set(true);
     const body = this.holidayForm.value;
     const req$ = this.editingId

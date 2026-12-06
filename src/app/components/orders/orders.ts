@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -17,6 +17,8 @@ import { MatTable, TableColumn } from 'src/utils/mat-table/mat-table';
 import { SocketService } from 'src/app/Securities/Services/socket.service';
 import { Subscription } from 'rxjs';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-orders',
@@ -39,6 +41,7 @@ import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
   styleUrl: './orders.scss',
 })
 export class Orders implements OnInit {
+  private readonly formFocus = inject(FormFocusService);
   ordersList: any[] = [];
   // Stat Chip Computed Properties
   get completedOrdersCount(): number { return this.ordersList.filter((o: any) => (o.status || "").toLowerCase() === "completed").length; }
@@ -114,7 +117,7 @@ export class Orders implements OnInit {
     return this.orderForm.get('items') as FormArray;
   }
 
-  // â”€â”€â”€ Data Loading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Data Loading ───────────────────────────────────────────────────────────
 
   loadOrders() {
     this.loading = true;
@@ -149,7 +152,7 @@ export class Orders implements OnInit {
     });
   }
 
-  // â”€â”€â”€ Order Form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Order Form ─────────────────────────────────────────────────────────────
 
   createItemFormGroup(): FormGroup {
     return this.fb.group({
@@ -214,6 +217,8 @@ export class Orders implements OnInit {
   submitOrder() {
     if (this.orderForm.invalid || this.items.length === 0) {
       this.orderForm.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -245,13 +250,13 @@ export class Orders implements OnInit {
       },
       error: (err) => {
         console.error('Order creation failed:', err);
-        this.alert.error('Order creation failed: ' + (err.error?.message || 'Internal error'));
+        this.alert.error(getErrorMessage(err, 'Failed to create order'));
         this.loading = false;
       }
     });
   }
 
-  // â”€â”€â”€ Order Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Order Actions ──────────────────────────────────────────────────────────
 
   viewOrderDetails(row: any) {
     // Reload full order details for QR code and items
@@ -282,7 +287,7 @@ export class Orders implements OnInit {
     window.open(`${this.apiUrl}/orders/invoice/${id}`, '_blank');
   }
 
-  /** Update delivery status â€” PATCH /orders/:id/delivery-status */
+  /** Update delivery status — PATCH /orders/:id/delivery-status */
   updateDeliveryStatus(order: any, newStatus: string) {
     this.alert.confirm(`Mark order as "${newStatus}"?`).then(result => {
       if (!result.isConfirmed) return;
@@ -296,13 +301,13 @@ export class Orders implements OnInit {
           this.loadOrders();
         },
         error: (err: any) => {
-          this.alert.error(err?.error?.message || 'Failed to update delivery status');
+          this.alert.error(getErrorMessage(err, 'Failed to update delivery status'));
         }
       });
     });
   }
 
-  /** Cancel an order â€” PATCH /orders/:id/cancel */
+  /** Cancel an order — PATCH /orders/:id/cancel */
   cancelOrder(order: any) {
     this.alert.confirm('Are you sure you want to cancel this order? This action cannot be undone.').then(result => {
       if (!result.isConfirmed) return;
@@ -315,7 +320,7 @@ export class Orders implements OnInit {
           this.loadOrders();
         },
         error: (err: any) => {
-          this.alert.error(err?.error?.message || 'Failed to cancel order');
+          this.alert.error(getErrorMessage(err, 'Failed to cancel order'));
         }
       });
     });
@@ -337,7 +342,7 @@ export class Orders implements OnInit {
         this.loadOrders();
       },
       error: (err: any) => {
-        this.alert.error(err?.error?.message || 'Failed to update payment status');
+        this.alert.error(getErrorMessage(err, 'Failed to update payment status'));
       }
     });
   }
@@ -354,7 +359,7 @@ export class Orders implements OnInit {
           },
           error: (err) => {
             console.error('Failed to delete order:', err);
-            this.alert.error('Delete failed: ' + (err.error?.message || 'Internal error'));
+            this.alert.error(getErrorMessage(err, 'Failed to delete order'));
             this.loading = false;
           }
         });
@@ -362,7 +367,7 @@ export class Orders implements OnInit {
     });
   }
 
-  // â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Helpers ─────────────────────────────────────────────────────────────
 
   getProductName(productId: number): string {
     const prod = this.products.find(p => p.id === productId);

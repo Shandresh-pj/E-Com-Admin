@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -21,6 +21,8 @@ import { MatTable } from 'src/utils/mat-table/mat-table';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
 import { NotificationSoundService } from 'src/app/Securities/Services/notification-sound.service';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-attendance',
@@ -48,6 +50,7 @@ import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-ut
   styleUrl: './attendance.scss',
 })
 export class Attendance implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   tableColumns = [
     { columnDef: 'id', header: 'No' },
     { columnDef: 'employee_name', header: 'Employee' },
@@ -694,15 +697,14 @@ export class Attendance implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         console.error('Check-in failed:', err);
-        const errMsg = err?.error?.message || err?.message || 'Internal Error';
-        // Show a user-friendly message for common permission errors
-        if (errMsg.toLowerCase().includes('permission') || errMsg.toLowerCase().includes('authorized') || err?.status === 403) {
+        const friendly = getErrorMessage(err, 'Failed to check in');
+        if (err?.status === 403 || friendly.toLowerCase().includes('permission') || friendly.toLowerCase().includes('authorized')) {
           this.alert.error(
             'Check-in failed: You are not authorized to perform this action. Ask your admin to grant you CREATE permission on Attendance.',
             'Permission Denied'
           );
         } else {
-          this.alert.error('Check-in failed: ' + errMsg);
+          this.alert.error(friendly);
         }
         this.loading = false;
       }
@@ -737,7 +739,7 @@ export class Attendance implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         console.error('Check-out failed:', err);
-        this.alert.error("Check-out failed: " + (err.error?.message || "Internal Error"));
+        this.alert.error(getErrorMessage(err, 'Check-out failed'));
         this.loading = false;
       }
     });
@@ -871,7 +873,7 @@ export class Attendance implements OnInit, OnDestroy {
             this.loadInitialData();
           },
           error: (err: any) => {
-            this.alert.error("Failed to delete log: " + (err.error?.message || "Internal Error"));
+            this.alert.error(getErrorMessage(err, 'Failed to delete attendance log'));
           }
         });
       }
@@ -891,6 +893,8 @@ export class Attendance implements OnInit, OnDestroy {
   submit(form: FormGroup) {
     if (form.invalid) {
       form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
 
@@ -906,7 +910,7 @@ export class Attendance implements OnInit, OnDestroy {
         },
         error: (err: any) => {
           console.error(err);
-          this.alert.error("Failed to create log: " + (err.error?.message || "Internal Error"));
+          this.alert.error(getErrorMessage(err, 'Failed to create attendance log'));
           this.loading = false;
         }
       });
@@ -919,7 +923,7 @@ export class Attendance implements OnInit, OnDestroy {
         },
         error: (err: any) => {
           console.error(err);
-          this.alert.error("Failed to update log: " + (err.error?.message || "Internal Error"));
+          this.alert.error(getErrorMessage(err, 'Failed to update attendance log'));
           this.loading = false;
         }
       });

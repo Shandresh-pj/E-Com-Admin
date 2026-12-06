@@ -77,6 +77,7 @@ export class MatTable implements OnInit, AfterViewInit {
   @Input() enableExport = true;
   
   @Input() customTemplates: Record<string, TemplateRef<any>> = {};
+  @Input() customActionTemplate?: TemplateRef<any>;
 
   @Input() set tableData(value: any[]) {
     this.dataSource.data = value || [];

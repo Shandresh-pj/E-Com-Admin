@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed
+  Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, signal, computed, inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -24,6 +24,8 @@ import { PermissionService } from 'src/app/Securities/Services/permissions.servi
 import { SocketService } from 'src/app/Securities/Services/socket.service';
 import { Patient } from 'src/app/models/healthcare.models';
 import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-utils';
+import { FormFocusService } from 'src/app/services/form-focus.service';
+import { getErrorMessage } from 'src/app/utils/error-message.util';
 
 @Component({
   selector: 'app-patients',
@@ -39,6 +41,7 @@ import { formatDateDDMMYYYY, parseDateFromDDMMYYYY } from 'src/app/utils/date-ut
   styleUrl: './patients.scss',
 })
 export class PatientsComponent implements OnInit, OnDestroy {
+  private readonly formFocus = inject(FormFocusService);
   patients             = signal<Patient[]>([]);
   loading              = signal(false);
   saving               = signal(false);
@@ -231,6 +234,8 @@ export class PatientsComponent implements OnInit, OnDestroy {
   savePatient(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.formFocus.focusFirstInvalid();
       return;
     }
     this.saving.set(true);
@@ -251,7 +256,7 @@ export class PatientsComponent implements OnInit, OnDestroy {
         this.loadPatients();
       },
       error: (err: any) => {
-        this.alert.error(err?.error?.message || 'Failed to save patient');
+        this.alert.error(getErrorMessage(err, 'Failed to save patient'));
         this.saving.set(false);
         this.cdr.markForCheck();
       },

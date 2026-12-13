@@ -19,7 +19,8 @@ import { AuthService } from 'src/app/Securities/Services/auth.service';
 import { CommonService } from 'src/app/Securities/Services/common.service';
 import { PermissionService } from 'src/app/Securities/Services/permissions.service';
 import { MatTable } from 'src/utils/mat-table/mat-table';
-import { toFileUrl } from 'src/utils/file-url';
+import { extractFilePath, getProductPrimaryImage, parseImageList, toFileUrl, unwrapSingleRecord } from 'src/utils/file-url';
+import { clearSafeImageCache, SafeImageDirective } from 'src/utils/safe-image.directive';
 import { ViewDetailsDialog } from 'src/utils/view-details-dialog/view-details-dialog';
 import { SocketService } from 'src/app/Securities/Services/socket.service';
 import { Subscription } from 'rxjs';
@@ -50,6 +51,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatDatepickerModule,
     MatNativeDateModule,
     MatTable,
+    SafeImageDirective,
     AppTranslatePipe
 ],
   templateUrl: './product.html',
@@ -103,10 +105,13 @@ export class Product {
   existingImageUrl: string | null = null;
   existingImageRawPath: string | null = null;
   imageRemoved: boolean = false;
+  primaryImageLoadFailed: boolean = false;
 
   GalleryFiles: File[] = [];
   GalleryPreviews: string[] = [];
   ExistingGalleryImages: string[] = [];
+  private failedTableThumbKeys = new Set<string>();
+  private failedGalleryIndices = new Set<number>();
 
   VideoFile: File | null = null;
   videoPreviewUrl: string | null = null;
@@ -509,6 +514,46 @@ export class Product {
     return toFileUrl(path);
   }
 
+  getProductThumbUrl(row: any): string | null {
+    return toFileUrl(getProductPrimaryImage(row));
+  }
+
+  private getTableThumbKey(row: any): string {
+    return `${row?.id ?? row?.barcode ?? row?.name ?? ''}|${getProductPrimaryImage(row) ?? ''}`;
+  }
+
+  onTableThumbState(row: any, failed: boolean): void {
+    const key = this.getTableThumbKey(row);
+    if (failed) {
+      this.failedTableThumbKeys.add(key);
+    } else {
+      this.failedTableThumbKeys.delete(key);
+    }
+    this.cdr.markForCheck();
+  }
+
+  isTableThumbFailed(row: any): boolean {
+    return this.failedTableThumbKeys.has(this.getTableThumbKey(row));
+  }
+
+  onPrimaryImageState(failed: boolean): void {
+    this.primaryImageLoadFailed = failed;
+    this.cdr.markForCheck();
+  }
+
+  onExistingGalleryImageState(index: number, failed: boolean): void {
+    if (failed) {
+      this.failedGalleryIndices.add(index);
+    } else {
+      this.failedGalleryIndices.delete(index);
+    }
+    this.cdr.markForCheck();
+  }
+
+  isExistingGalleryImageFailed(index: number): boolean {
+    return this.failedGalleryIndices.has(index);
+  }
+
   getRegistrationId() {
     const user = this.authService.getUser();
     return user?.id ?? user?.userId ?? '';
@@ -705,6 +750,7 @@ export class Product {
       next: (res: any) => {
         const rawList = res?.data?.data ?? res?.data ?? res;
         this.Products = Array.isArray(rawList) ? rawList : [];
+        this.failedTableThumbKeys.clear();
         this.totalProductsCount = Number(res?.pagination?.totalRecords ?? res?.total ?? this.Products.length);
         this.isLoading = false;
         onLoaded?.();
@@ -1063,6 +1109,7 @@ export class Product {
 
     this.ImageFile = file;
     this.imageRemoved = false;
+    this.primaryImageLoadFailed = false;
     const reader = new FileReader();
     reader.onload = () => {
       this.imagePreviewUrl = reader.result as string;
@@ -1079,6 +1126,7 @@ export class Product {
         this.imagePreviewUrl = null;
         this.existingImageUrl = null;
         this.existingImageRawPath = null;
+        this.primaryImageLoadFailed = false;
         this.imageRemoved = this.Update_button;
         if (this.mainImageInput?.nativeElement) {
           this.mainImageInput.nativeElement.value = '';
@@ -1112,9 +1160,11 @@ export class Product {
       }
 
       this.GalleryFiles.push(file);
+      const previewIndex = this.GalleryPreviews.length;
+      this.GalleryPreviews.push('');
       const reader = new FileReader();
       reader.onload = () => {
-        this.GalleryPreviews.push(reader.result as string);
+        this.GalleryPreviews[previewIndex] = reader.result as string;
         this.cdr.detectChanges();
       };
       reader.readAsDataURL(file);
@@ -1136,6 +1186,12 @@ export class Product {
     this.alert.confirm("Are you sure you want to remove this gallery image?").then((result) => {
       if (result.isConfirmed) {
         this.ExistingGalleryImages.splice(index, 1);
+        const updatedFailed = new Set<number>();
+        this.failedGalleryIndices.forEach((failedIdx) => {
+          if (failedIdx < index) updatedFailed.add(failedIdx);
+          else if (failedIdx > index) updatedFailed.add(failedIdx - 1);
+        });
+        this.failedGalleryIndices = updatedFailed;
         this.cdr.detectChanges();
       }
     });
@@ -1211,9 +1267,11 @@ export class Product {
     this.ImageFile = null;
     this.imagePreviewUrl = null;
     this.existingImageUrl = null;
+    this.primaryImageLoadFailed = false;
     this.GalleryFiles = [];
     this.GalleryPreviews = [];
     this.ExistingGalleryImages = [];
+    this.failedGalleryIndices.clear();
     this.VideoFile = null;
     this.videoPreviewUrl = null;
     this.existingVideoUrl = null;
@@ -1250,7 +1308,7 @@ export class Product {
       this.commonService.invalidateCacheForEndpoint(`products/${product.id}`);
       this.commonService.getApi(`products/${product.id}`).subscribe({
         next: (res: any) => {
-          const fresh = res?.data;
+          const fresh = unwrapSingleRecord<any>(res, null);
           if (fresh && this.Product_Forms && this.SelectedProductId === product.id && !this.ProductForm.dirty) {
             this.populateFormForEdit(fresh);
           }
@@ -1263,17 +1321,37 @@ export class Product {
   }
 
   private populateFormForEdit(product: any) {
+    const prevPrimaryUrl = this.existingImageUrl;
+    const prevPrimaryFailed = this.primaryImageLoadFailed;
+    const prevFailedGalleryUrls = new Set<string>();
+    this.ExistingGalleryImages.forEach((img, idx) => {
+      if (this.failedGalleryIndices.has(idx)) {
+        const resolved = toFileUrl(img);
+        if (resolved) prevFailedGalleryUrls.add(resolved);
+      }
+    });
+
     this.variants.clear();
     this.attributeValues.clear();
     this.SelectedAttrValues = {};
     this.SavedVariantDataMap = {};
     this.SingleAttrValuesByRow = {};
 
-    this.existingImageRawPath = product?.image || null;
+    this.existingImageRawPath = extractFilePath(product?.image);
     this.existingImageUrl = toFileUrl(product?.image);
     this.imageRemoved = false;
-    this.ExistingGalleryImages = Array.isArray(product?.images) ? [...product.images] : [];
-    this.existingVideoRawPath = product?.video || null;
+    this.primaryImageLoadFailed = Boolean(
+      prevPrimaryFailed && this.existingImageUrl && this.existingImageUrl === prevPrimaryUrl
+    );
+    this.ExistingGalleryImages = parseImageList(product?.images);
+    this.failedGalleryIndices.clear();
+    this.ExistingGalleryImages.forEach((img, idx) => {
+      const resolved = toFileUrl(img);
+      if (resolved && prevFailedGalleryUrls.has(resolved)) {
+        this.failedGalleryIndices.add(idx);
+      }
+    });
+    this.existingVideoRawPath = extractFilePath(product?.video);
     this.existingVideoUrl = toFileUrl(product?.video);
     this.videoRemoved = false;
     this.ImageFile = null;
@@ -1377,8 +1455,11 @@ export class Product {
     this.commonService.invalidateCacheForEndpoint(`products/${product?.id}`);
     this.commonService.getApi(`products/${product?.id}`).subscribe({
       next: (res: any) => {
-        const data = res?.data || product;
-        const galleryUrls = (data?.images || []).map((img: string) => toFileUrl(img));
+        const data = unwrapSingleRecord<any>(res, product);
+        const galleryUrls = parseImageList(data?.images)
+          .map((img) => toFileUrl(img))
+          .filter((url): url is string => Boolean(url));
+        const primaryImageUrl = toFileUrl(getProductPrimaryImage(data));
         const variantsSummary = (data?.variants || [])
           .map((v: any) => `${v?.ProductAttribute?.Name ?? ''}: ${v?.ProductAttributeValue?.Name ?? ''} (Stock ${v?.Stock ?? 0}, Price ${v?.Price ?? 0}${v?.Barcode ? ', Barcode ' + v.Barcode : ''})`)
           .join(' | ');
@@ -1438,13 +1519,16 @@ export class Product {
 
         fields.push(
           { label: 'Attributes', value: attributesSummary || undefined },
-          { label: 'Image', value: toFileUrl(data?.image), isImage: true },
+          { label: 'Image', value: primaryImageUrl, isImage: true },
           { label: 'Gallery Images', value: galleryUrls, isImageList: true },
           { label: 'Video', value: toFileUrl(data?.video), isVideo: true }
         );
 
         const dialogRef = this.dialog.open(ViewDetailsDialog, {
-          width: '720px',
+          width: '760px',
+          maxWidth: '95vw',
+          maxHeight: '90vh',
+          panelClass: 'premium-dialog-extended',
           data: {
             title: dialogTitle,
             fields: fields,
@@ -1772,9 +1856,11 @@ export class Product {
     this.existingImageUrl = null;
     this.existingImageRawPath = null;
     this.imageRemoved = false;
+    this.primaryImageLoadFailed = false;
     this.GalleryFiles = [];
     this.GalleryPreviews = [];
     this.ExistingGalleryImages = [];
+    this.failedGalleryIndices.clear();
     if (this.videoPreviewUrl && this.videoPreviewUrl.startsWith('blob:')) {
       URL.revokeObjectURL(this.videoPreviewUrl);
     }
@@ -1958,6 +2044,7 @@ export class Product {
       this.commonService.postFormData(`products/add`, formData).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
+          clearSafeImageCache();
           const isApprovalQueued = this.perm.isBranchOrBelow() || res?.data?.action_type === 'CREATE';
           if (isApprovalQueued) {
             this.alert.fire({
@@ -1980,6 +2067,7 @@ export class Product {
       this.commonService.putFormData(`products/${this.SelectedProductId}`, formData).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
+          clearSafeImageCache();
           const isApprovalQueued = this.perm.isBranchOrBelow() || res?.data?.action_type === 'UPDATE';
           if (isApprovalQueued) {
             this.alert.fire({

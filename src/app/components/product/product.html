@@ -207,8 +207,9 @@
 
       <ng-template #nameCell let-row>
         <div class="product-name-cell">
-          @if (row.image) {
-            <img [src]="toFileUrl(row.image)" [alt]="row.name" class="product-thumb">
+          @let thumbUrl = getProductThumbUrl(row);
+          @if (thumbUrl && !isTableThumbFailed(row)) {
+            <img [appSafeImage]="thumbUrl" [alt]="row.name" class="product-thumb" (imageFailed)="onTableThumbState(row, $event)">
           } @else {
             <div class="product-thumb product-thumb--placeholder">
               <mat-icon>inventory_2</mat-icon>
@@ -722,7 +723,14 @@
                     @if (imagePreviewUrl || existingImageUrl) {
                     <div class="media-preview-container">
                         <div class="media-image-frame">
-                            <img [src]="imagePreviewUrl || existingImageUrl" alt="Main Product Image">
+                            @if (!primaryImageLoadFailed) {
+                            <img [appSafeImage]="imagePreviewUrl || existingImageUrl" alt="Main Product Image" (imageFailed)="onPrimaryImageState($event)">
+                            } @else {
+                            <div class="media-image-fallback">
+                                <mat-icon>broken_image</mat-icon>
+                                <span>Saved image unavailable</span>
+                            </div>
+                            }
                             <div class="frame-overlay">
                                 <button mat-stroked-button class="btn-replace" type="button" (click)="mainImageInput.click()">
                                     <mat-icon>cached</mat-icon> Replace
@@ -732,9 +740,11 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="media-meta">
-                            <mat-icon class="status-icon success">check_circle</mat-icon>
-                            <span>Primary image ready for publishing</span>
+                        <div class="media-meta" [class.media-meta--warn]="primaryImageLoadFailed">
+                            <mat-icon class="status-icon" [class.success]="!primaryImageLoadFailed" [class.warn]="primaryImageLoadFailed">
+                                {{ primaryImageLoadFailed ? 'warning' : 'check_circle' }}
+                            </mat-icon>
+                            <span>{{ primaryImageLoadFailed ? 'Image file missing on server (404) — saved path kept; click Replace to upload a new image' : 'Primary image ready for publishing' }}</span>
                         </div>
                     </div>
                     } @else {
@@ -773,8 +783,15 @@
 
                         <!-- Existing Gallery Images -->
                         @for(img of ExistingGalleryImages; track $index) {
+                        @let galleryUrl = toFileUrl(img);
                         <div class="gallery-thumb-card">
-                            <img [src]="toFileUrl(img)" alt="Gallery Angle">
+                            @if (galleryUrl && !isExistingGalleryImageFailed($index)) {
+                            <img [appSafeImage]="galleryUrl" alt="Gallery Angle" (imageFailed)="onExistingGalleryImageState($index, $event)">
+                            } @else {
+                            <div class="gallery-thumb-fallback" [title]="img">
+                                <mat-icon>broken_image</mat-icon>
+                            </div>
+                            }
                             <div class="thumb-overlay">
                                 <button mat-mini-fab color="warn" class="btn-thumb-remove" type="button" (click)="removeExistingGalleryImage($index)" matTooltip="Delete image">
                                     <mat-icon>close</mat-icon>
@@ -787,7 +804,9 @@
                         <!-- New Previews -->
                         @for(img of GalleryPreviews; track $index) {
                         <div class="gallery-thumb-card new-upload">
+                            @if (img) {
                             <img [src]="img" alt="New Gallery Angle">
+                            }
                             <div class="thumb-overlay">
                                 <button mat-mini-fab color="warn" class="btn-thumb-remove" type="button" (click)="removeNewGalleryImage($index)" matTooltip="Discard new upload">
                                     <mat-icon>close</mat-icon>

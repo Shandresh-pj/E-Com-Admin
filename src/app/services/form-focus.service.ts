@@ -110,22 +110,47 @@ export class FormFocusService {
     }
   };
 
+  private overlayAdvanceTimer: any = null;
+
   private scheduleOverlayAdvance(): void {
     const formEl = this.lastFocusedForm;
     const ctrlEl = this.lastFocusedControl;
     if (!formEl || !ctrlEl || !this.guidedForms.has(formEl)) return;
 
-    setTimeout(() => {
+    if (this.overlayAdvanceTimer) {
+      clearTimeout(this.overlayAdvanceTimer);
+      this.overlayAdvanceTimer = null;
+    }
+
+    const startedAt = Date.now();
+    const attemptAdvance = () => {
       if (!document.body.contains(formEl) || !document.body.contains(ctrlEl)) return;
-      if (!this.isControlInvalid(ctrlEl)) {
-        const next = this.findNextInvalidControl(formEl, ctrlEl);
-        if (next) {
-          this.focusControl(next);
-        } else {
-          this.clearGuidedFocus(formEl);
-        }
+      if (document.querySelector('.swal2-container')) return;
+
+      const overlayOpen = Boolean(
+        document.querySelector('.mat-mdc-select-panel, mat-datepicker-content, mat-calendar')
+      );
+      if (overlayOpen && Date.now() - startedAt < 700) {
+        this.overlayAdvanceTimer = setTimeout(attemptAdvance, 50);
+        return;
       }
-    }, 180);
+
+      // Wait one short tick after overlay detaches so Material's focus restoration
+      // completes BEFORE we advance focus to the next empty required control.
+      this.overlayAdvanceTimer = setTimeout(() => {
+        if (!document.body.contains(formEl) || !document.body.contains(ctrlEl)) return;
+        if (!this.isControlInvalid(ctrlEl)) {
+          const next = this.findNextInvalidControl(formEl, ctrlEl);
+          if (next) {
+            this.focusControl(next);
+          } else {
+            this.clearGuidedFocus(formEl);
+          }
+        }
+      }, 60);
+    };
+
+    this.overlayAdvanceTimer = setTimeout(attemptAdvance, 140);
   }
 
   private onFocusIn = (event: FocusEvent): void => {

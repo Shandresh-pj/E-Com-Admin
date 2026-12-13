@@ -4,6 +4,7 @@ import { throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AlertService } from '../Services/alert.service';
 import { AuthService } from '../Services/auth.service';
+import { TokenService } from '../Services/token.service';
 import { getFriendlyHttpError } from 'src/app/utils/error-message.util';
 
 /**
@@ -14,14 +15,25 @@ import { getFriendlyHttpError } from 'src/app/utils/error-message.util';
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const alert = inject(AlertService);
   const auth = inject(AuthService);
+  const tokenService = inject(TokenService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse | any) => {
-      // Suppress genuinely background / polling endpoints whose errors shouldn't disrupt UI.
+      // Suppress genuinely background / polling / localization endpoints whose
+      // background GET failures shouldn't disrupt public pages or UI flow.
+      const isMutation = !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase());
       const isSilentEndpoint =
         req.url.includes('/auth/me/permissions') ||
         req.url.includes('/notifications') ||
-        req.url.includes('/devices');
+        req.url.includes('/devices') ||
+        (!isMutation && (
+          req.url.includes('/languages') ||
+          req.url.includes('/translations') ||
+          req.url.includes('/assets/i18n') ||
+          req.url.includes('/health') ||
+          req.url.includes('/subscription-plans') ||
+          (!tokenService.isLoggedIn() && error?.status === 0)
+        ));
 
       if (isSilentEndpoint) {
         return throwError(() => error);
@@ -39,7 +51,6 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       if (error instanceof HttpErrorResponse) {
         // 401 is handled exclusively by authInterceptor (token refresh / logout).
-        const isMutation = !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase());
         const shouldAutoNotify =
           error.status === 0 ||
           error.status === 400 ||

@@ -575,6 +575,36 @@ html.dark .media-dropzone-card {
       font-size: 16px; width: 16px; height: 16px;
       color: #059669;
     }
+
+    .status-icon.warn {
+      font-size: 16px; width: 16px; height: 16px;
+      color: #d97706;
+    }
+
+    &.media-meta--warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+  }
+
+  .media-image-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 20px;
+    color: var(--psh-tx-muted, #64748b);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+      color: #d97706;
+    }
   }
 }
 
@@ -643,6 +673,22 @@ html.dark .media-preview-container {
     img {
       width: 100%; height: 100%;
       object-fit: cover;
+    }
+
+    .gallery-thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #d97706;
+      background: rgba(245, 158, 11, 0.08);
+
+      mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
     }
 
     &.new-upload {

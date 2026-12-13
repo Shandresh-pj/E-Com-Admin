@@ -8,7 +8,6 @@ import { SessionService } from './session.service';
 import { RefreshService } from './refresh.service';
 import { UserType } from '../Models/role-access';
 import { SocketService } from './socket.service';
-import { FestivalAnimationService } from '../../services/festival-animation.service';
 
 @Injectable({
   providedIn: 'root'
@@ -21,8 +20,7 @@ export class AuthService {
     private sessionService: SessionService,
     private refreshService: RefreshService,
     private router: Router,
-    private socketService: SocketService,
-    private animService: FestivalAnimationService
+    private socketService: SocketService
   ) {
     // Listen for socket events to update session
     this.socketService.session$.subscribe((data) => {
@@ -105,7 +103,6 @@ export class AuthService {
     this.tokenService.removeRefreshToken();
     this.sessionService.clearSession();
     this.socketService.disconnect();
-    this.animService.stopAnimation();
 
     this.router.navigate(['/authentication/login']);
   }

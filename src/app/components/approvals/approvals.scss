@@ -107,6 +107,20 @@
   object-fit: cover;
 }
 
+.preview-img-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+
+.preview-img-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 158, 11, 0.08);
+  color: #d97706;
+}
+
 /* Timeline Layout */
 .timeline-container {
   position: relative;

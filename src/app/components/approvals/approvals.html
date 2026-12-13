@@ -238,16 +238,40 @@
               }
 
               <!-- Preview Media if available -->
-              @if (selectedRequest.new_values?.image) {
+              @let approvalPrimaryUrl = getApprovalPrimaryImageUrl(selectedRequest.new_values);
+              @let approvalGalleryUrls = getApprovalGalleryUrls(selectedRequest.new_values);
+              @if (approvalPrimaryUrl || approvalGalleryUrls.length) {
                 <div class="media-preview m-t-24 p-16 bg-light rounded-8">
                   <h4 class="f-w-600 m-b-12">Media Preview</h4>
-                  <div class="d-flex gap-16 align-items-center">
-                    <img [src]="selectedRequest.new_values.image" class="preview-img rounded-8 border shadow-sm" alt="Product Image">
-                    <div>
-                      <p class="f-w-700 m-b-4 text-dark">{{ selectedRequest.new_values.name }}</p>
-                      <p class="text-muted f-s-12 m-b-0">Cover photo for approval</p>
+                  @if (approvalPrimaryUrl) {
+                    <div class="d-flex gap-16 align-items-center">
+                      @if (!isApprovalPreviewFailed('primary')) {
+                        <img [appSafeImage]="approvalPrimaryUrl" class="preview-img rounded-8 border shadow-sm" alt="Product Image" (imageFailed)="onApprovalPreviewState('primary', $event)">
+                      } @else {
+                        <div class="preview-img preview-img-fallback rounded-8 border">
+                          <mat-icon>broken_image</mat-icon>
+                        </div>
+                      }
+                      <div>
+                        <p class="f-w-700 m-b-4 text-dark">{{ selectedRequest.new_values?.name }}</p>
+                        <p class="text-muted f-s-12 m-b-0">Cover photo for approval</p>
+                      </div>
                     </div>
-                  </div>
+                  }
+                  @if (approvalGalleryUrls.length) {
+                    <div class="d-flex gap-8 flex-wrap m-t-12">
+                      @for (imgUrl of approvalGalleryUrls; track $index) {
+                        @let galKey = 'gal-' + $index;
+                        @if (!isApprovalPreviewFailed(galKey)) {
+                          <img [appSafeImage]="imgUrl" class="preview-img-thumb rounded-8 border shadow-sm" alt="Product Gallery Image" (imageFailed)="onApprovalPreviewState(galKey, $event)">
+                        } @else {
+                          <div class="preview-img-thumb preview-img-fallback rounded-8 border">
+                            <mat-icon>broken_image</mat-icon>
+                          </div>
+                        }
+                      }
+                    </div>
+                  }
                 </div>
               }
             </mat-card-content>

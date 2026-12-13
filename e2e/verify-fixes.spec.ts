@@ -202,48 +202,16 @@ test.describe('Error Handling, Product Add Validation & Guided Required Focus', 
       expect(r).toBeGreaterThan(180);
       expect(r).toBeGreaterThan(g + 50);
     }
-    const outlineDiag = await form.locator('mat-form-field.mat-form-field-invalid').first().evaluate(async ff => {
-      await new Promise(r => setTimeout(r, 450));
-      const el = ff.querySelector('.mdc-notched-outline__leading') as HTMLElement;
+    await expect.poll(async () => {
+      return await form.locator('mat-form-field.mat-form-field-invalid .mdc-notched-outline__leading').first().evaluate(el => {
+        const cs = getComputedStyle(el);
+        return cs.borderTopColor || cs.borderLeftColor || cs.borderColor;
+      });
+    }, { timeout: 3000 }).toMatch(/rgba?\(\s*2\d\d|f87171/i);
+    const darkOutlineRgb = await form.locator('mat-form-field.mat-form-field-invalid .mdc-notched-outline__leading').first().evaluate(el => {
       const cs = getComputedStyle(el);
-      const tf = ff.querySelector('.mdc-text-field') as HTMLElement | null;
-      const matched: string[] = [];
-      const scanRules = (rules: CSSRuleList | undefined, prefix = '') => {
-        if (!rules) return;
-        for (const rule of Array.from(rules)) {
-          try {
-            const anyRule = rule as any;
-            if (anyRule.styleSheet?.cssRules) {
-              scanRules(anyRule.styleSheet.cssRules, `${prefix}import > `);
-            }
-            if (anyRule.cssRules) {
-              scanRules(anyRule.cssRules, `${prefix}${anyRule.name || anyRule.conditionText || 'group'} > `);
-            }
-            const sr = rule as CSSStyleRule;
-            if (sr.selectorText && sr.style && (sr.style.borderColor || sr.style.borderTopColor || sr.style.border || sr.style.cssText.includes('0.12'))) {
-              if (el.matches(sr.selectorText)) {
-                matched.push(`${prefix}${sr.selectorText} => ${sr.style.borderColor || sr.style.borderTopColor || sr.style.border} (${sr.style.getPropertyPriority('border-color')})`);
-              }
-            }
-          } catch {}
-        }
-      };
-      for (const sheet of [...Array.from(document.styleSheets), ...Array.from(document.adoptedStyleSheets || [])]) {
-        try { scanRules(sheet.cssRules); } catch {}
-      }
-      return {
-        ffClass: ff.className,
-        tfClass: tf?.className || '',
-        anims: el.getAnimations().map(a => a.playState),
-        csBottom: cs.borderBottomColor,
-        csLeft: cs.borderLeftColor,
-        borderTopColor: cs.borderTopColor,
-        matched,
-      };
+      return cs.borderTopColor || cs.borderLeftColor || cs.borderColor;
     });
-    console.log('DIAG_OUTLINE:', JSON.stringify(outlineDiag));
-    const darkOutlineRgb = outlineDiag.borderTopColor || outlineDiag.csLeft || outlineDiag.csBottom;
-    expect(darkOutlineRgb).toMatch(/rgba?\(\s*2\d\d|f87171/i);
     const outMatch = darkOutlineRgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
     expect(outMatch).not.toBeNull();
     if (outMatch) {
@@ -272,13 +240,13 @@ test.describe('Error Handling, Product Add Validation & Guided Required Focus', 
     // Manufacture Date should now be focused -> pick day 1 via calendar -> Expiry Date auto-focuses
     const mfgInput = form.locator('input[formControlName="manufacture_date"]');
     await expect(mfgInput).toBeFocused({ timeout: 3000 });
-    await form.locator('input[formControlName="manufacture_date"] ~ mat-datepicker-toggle button, mat-form-field:has(input[formControlName="manufacture_date"]) button[aria-label="Open calendar"]').first().click();
-    await page.locator('.mat-calendar-body-cell:not(.mat-calendar-body-disabled)').filter({ hasText: /^1$/ }).first().click();
+    await form.locator('mat-form-field:has(input[formControlName="manufacture_date"]) mat-datepicker-toggle button').first().click();
+    await page.locator('button.mat-calendar-body-cell:not(.mat-calendar-body-disabled)').filter({ has: page.locator('.mat-calendar-body-cell-content', { hasText: /^\s*1\s*$/ }) }).first().click();
 
     const expInput = form.locator('input[formControlName="expiry_date"]');
     await expect(expInput).toBeFocused({ timeout: 3000 });
-    await form.locator('mat-form-field:has(input[formControlName="expiry_date"]) button[aria-label="Open calendar"]').first().click();
-    await page.locator('.mat-calendar-body-cell:not(.mat-calendar-body-disabled)').filter({ hasText: /^28$/ }).first().click();
+    await form.locator('mat-form-field:has(input[formControlName="expiry_date"]) mat-datepicker-toggle button').first().click();
+    await page.locator('button.mat-calendar-body-cell:not(.mat-calendar-body-disabled)').filter({ has: page.locator('.mat-calendar-body-cell-content', { hasText: /^\s*28\s*$/ }) }).first().click();
 
     await form.locator('button[type="submit"]').click();
 

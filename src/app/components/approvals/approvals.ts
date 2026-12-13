@@ -19,6 +19,8 @@ import { SocketService } from 'src/app/Securities/Services/socket.service';
 import { Subscription } from 'rxjs';
 import { MatTable, TableColumn } from 'src/utils/mat-table/mat-table';
 import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
+import { getProductPrimaryImage, parseImageList, toFileUrl } from 'src/utils/file-url';
+import { SafeImageDirective } from 'src/utils/safe-image.directive';
 
 @Component({
   selector: 'app-approvals',
@@ -37,6 +39,7 @@ import { AppTranslatePipe } from 'src/app/pipes/app-translate.pipe';
     MatTooltipModule,
     MatPaginatorModule,
     MatTable,
+    SafeImageDirective,
     AppTranslatePipe
   ],
   templateUrl: './approvals.html',
@@ -190,7 +193,33 @@ export class Approvals implements OnInit, OnDestroy {
     this.adminComment = '';
     this.aiAuditReport = '';
     this.aiLoadingReport = false;
+    this.failedPreviewKeys.clear();
     this.cdr.detectChanges();
+  }
+
+  private failedPreviewKeys = new Set<string>();
+
+  getApprovalPrimaryImageUrl(values: any): string | null {
+    return toFileUrl(getProductPrimaryImage(values));
+  }
+
+  getApprovalGalleryUrls(values: any): string[] {
+    return parseImageList(values?.images)
+      .map((img) => toFileUrl(img))
+      .filter((url): url is string => Boolean(url));
+  }
+
+  onApprovalPreviewState(key: string, failed: boolean): void {
+    if (failed) {
+      this.failedPreviewKeys.add(key);
+    } else {
+      this.failedPreviewKeys.delete(key);
+    }
+    this.cdr.markForCheck();
+  }
+
+  isApprovalPreviewFailed(key: string): boolean {
+    return this.failedPreviewKeys.has(key);
   }
 
   submitAction(action: 'APPROVE' | 'REJECT' | 'CHANGES_REQUESTED' | 'CANCEL') {

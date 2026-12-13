@@ -7,13 +7,11 @@ import { SocketService } from './Securities/Services/socket.service';
 import { SessionService } from './Securities/Services/session.service';
 import { AuthService } from './Securities/Services/auth.service';
 import { LoaderComponent } from './shared/loader/loader.component';
-import { FestivalAnimationComponent } from './components/festival-animation/festival-animation.component';
-import { FestivalAnimationService } from './services/festival-animation.service';
 import { FormFocusService } from './services/form-focus.service';
 
 @Component({
     selector: 'app-root',
-    imports: [RouterOutlet, LoaderComponent, FestivalAnimationComponent],
+    imports: [RouterOutlet, LoaderComponent],
     templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit {
@@ -24,7 +22,6 @@ export class AppComponent implements OnInit {
     private socketService: SocketService,
     private sessionService: SessionService,
     private authService: AuthService,
-    public animService: FestivalAnimationService,
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private titleService: Title,

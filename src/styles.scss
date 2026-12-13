@@ -318,70 +318,6 @@ mat-card.theme-card,
   }
 }
 
-/* ── Enterprise Liquid Glass Menus (Light & Dark Mode) ── */
-.enterprise-glass-menu {
-  background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(24px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border: 1.5px solid rgba(245, 158, 11, 0.35) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(245, 158, 11, 0.1) !important;
-  padding: 6px !important;
-
-  .mat-mdc-menu-item {
-    color: #0f172a !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    border-radius: 8px !important;
-    margin-bottom: 2px !important;
-    transition: all 0.2s ease !important;
-
-    mat-icon {
-      color: #d97706 !important;
-      margin-right: 8px !important;
-    }
-
-    &:hover {
-      background: rgba(245, 158, 11, 0.12) !important;
-      color: #92400e !important;
-      transform: translateX(3px);
-    }
-  }
-}
-
-html.dark .enterprise-glass-menu,
-body.dark .enterprise-glass-menu,
-.dark-theme .enterprise-glass-menu,
-[data-theme='dark'] .enterprise-glass-menu {
-  background: rgba(15, 23, 42, 0.96) !important;
-  border: 1.5px solid rgba(245, 158, 11, 0.38) !important;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 20px rgba(245, 158, 11, 0.15) !important;
-
-  .mat-mdc-menu-item {
-    color: #f1f5f9 !important;
-
-    mat-icon {
-      color: #fde047 !important;
-    }
-
-    &:hover {
-      background: rgba(245, 158, 11, 0.2) !important;
-      color: #fde047 !important;
-    }
-  }
-}
-
-/* Dialog Container no-padding class for seamless custom glass dialogs */
-.enterprise-dialog-no-padding {
-  .mat-mdc-dialog-container .mdc-dialog__surface {
-    padding: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    border-radius: 20px !important;
-    overflow: visible !important;
-  }
-}
-
 /* ── Global Neumorphic Liquid Glass Unique Color Variants ─────────────────── */
 .glass-kpi-card, .glass-kpi-variant {
   position: relative;
@@ -2029,7 +1965,8 @@ html {
     border-radius: 20px !important;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14), 0 8px 24px rgba(99, 102, 241, 0.10) !important;
     color: var(--text-primary) !important;
-    overflow: visible !important;
+    overflow: visible !important;
+
     min-width: 310px !important;
     max-width: 95vw !important;
     height: auto !important;
@@ -3300,8 +3237,9 @@ html.dark {
   }
 
   .mat-mdc-dialog-content {
-    padding: 0 32px 16px 32px !important;
-    max-height: calc(100vh - 200px);
+    padding: 20px 32px 24px 32px !important;
+    max-height: calc(100vh - 200px) !important;
+    overflow-y: auto !important;
   }
 
   .bg-gradient {
@@ -3331,6 +3269,7 @@ html.dark {
     align-items: start;
     
     &.single-col { grid-template-columns: 1fr; }
+    .field-container.single-col { grid-column: 1 / -1; }
     @media (max-width: 600px) { grid-template-columns: 1fr; }
   }
 

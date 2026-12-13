@@ -10,96 +10,6 @@
     <div class="dash-orb dash-orb-cyan"></div>
   </div>
 
-  <!-- ══════════════════════════════════════════════════════════════════ -->
-  <!-- FULL-DAY CELEBRATORY FESTIVAL BANNER (TAMIL NADU ONLY)            -->
-  <!-- ══════════════════════════════════════════════════════════════════ -->
-  @if (calendarService.todayFestivalData()?.has_festival && calendarService.todayFestivalData()?.festival; as todayFest) {
-    <div class="row m-b-24">
-      <div class="col-12">
-        <app-festival-banner
-          [festival]="todayFest"
-          [nextFestival]="calendarService.todayFestivalData()!.next_festival"
-          [istDate]="calendarService.todayFestivalData()!.ist_date"
-          [isSuperAdmin]="isSuperAdmin"
-          (replayRequested)="onReplayFestival($event)"
-          (openCalendarRequested)="openFestivalCalendar()">
-        </app-festival-banner>
-      </div>
-    </div>
-  } @else {
-    <!-- Non-Festival Day: Tamil Nadu Dynamic Showcase & Live Preview Strip -->
-    <div class="row m-b-24 animate-fade-in-up">
-      <div class="col-12">
-        <div class="tn-kl-showcase-strip">
-          <div class="showcase-left">
-            <div class="showcase-badges">
-              <span class="showcase-pill">
-                <span class="pill-spark">🪔</span>
-                <span>{{ 'festival.cultural_calendar' | translate }}</span>
-              </span>
-              <span class="showcase-date-chip">
-                <mat-icon class="mini-ic">calendar_today</mat-icon>
-                <span>{{ dateService.formatBannerDate(calendarService.todayFestivalData()?.ist_date || dateService.currentISTDate()) }}</span>
-              </span>
-            </div>
-
-            @if (calendarService.todayFestivalData()?.next_festival; as nextFest) {
-              <div class="showcase-next-info">
-                <span class="next-lbl">{{ 'festival.next_festival' | translate }}</span>
-                <button
-                  type="button"
-                  class="next-preview-link"
-                  (click)="previewUpcomingFestival(nextFest)"
-                  [matTooltip]="(isSuperAdmin ? 'festival.preview_next_anim' : 'festival.preview_next_wish') | translate">
-                  <mat-icon class="play-mini">{{ isSuperAdmin ? 'play_circle' : 'celebration' }}</mat-icon>
-                  <span class="next-name">{{ calendarService.getLocalizedName(nextFest) }}</span>
-                  <span class="next-rel">({{ calendarService.getLocalizedRelativeText(nextFest) }} • {{ dateService.formatBannerDate(nextFest.gregorian_date) }})</span>
-                </button>
-              </div>
-            }
-          </div>
-
-          <div class="showcase-actions">
-            <!-- State Badge: Tamil Nadu Only (Kerala hidden) -->
-            <span class="strip-read-badge" [matTooltip]="'festival.cultural_region_tooltip' | translate">
-              <mat-icon>location_on</mat-icon>
-              <span>{{ getSelectedStateLabel() }}</span>
-            </span>
-
-            <!-- Dynamic DB Animation Preview Menu (SuperAdmin ONLY) -->
-            @if (isSuperAdmin) {
-              <button type="button" class="strip-btn strip-btn--gold" [matMenuTriggerFor]="stripPreviewMenu" [matTooltip]="'festival.preview_tooltip' | translate">
-                <mat-icon>auto_fix_high</mat-icon>
-                <span>{{ 'festival.preview_all' | translate }}</span>
-                <mat-icon class="drop-ic">arrow_drop_down</mat-icon>
-              </button>
-              <mat-menu #stripPreviewMenu="matMenu" class="enterprise-glass-menu">
-                @for (item of calendarService.calendarFestivals(); track item.occurrence_id) {
-                  <button mat-menu-item (click)="previewCalendarFestival(item)">
-                    <mat-icon>celebration</mat-icon>
-                    <span>{{ calendarService.getLocalizedName(item) }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
-                  </button>
-                }
-              </mat-menu>
-
-              @if (calendarService.activeDateOverride()) {
-                <button type="button" class="strip-btn strip-btn--live" (click)="resetFestivalPreview()" [matTooltip]="'festival.return_live' | translate">
-                  <mat-icon>restart_alt</mat-icon>
-                  <span>{{ 'festival.today_live' | translate }}</span>
-                </button>
-              }
-            }
-
-            <button type="button" class="strip-btn strip-btn--sky" (click)="openFestivalCalendar()">
-              <mat-icon>date_range</mat-icon>
-              <span>{{ 'festival.full_calendar' | translate }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
-
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- WELCOME HERO BANNER — Role-Adaptive Gradient Identity                  -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
@@ -251,64 +161,6 @@
   <!-- 1. ADMIN / SUPER ADMIN DASHBOARD PANEL                                  -->
   <!-- ════════════════════════════════════════════════════════════════════════ -->
   @if (isAdminDashboard) {
-
-    <!-- ── UPCOMING FESTIVALS & TAMIL NADU CULTURAL PRIDE ROW ── -->
-    @if (calendarService.todayFestivalData()?.upcoming_festivals?.length) {
-      <div class="row m-b-24 align-items-stretch">
-        <div class="col-12 col-lg-6 animate-fade-in-up m-b-16-mobile">
-          <app-upcoming-festivals
-            [upcomingList]="calendarService.todayFestivalData()!.upcoming_festivals"
-            (viewAllClicked)="openFestivalCalendar()"
-            (previewFestivalRequested)="previewUpcomingFestival($event)">
-          </app-upcoming-festivals>
-        </div>
-        <div class="col-12 col-lg-6 animate-fade-in-up delay-1">
-          <div class="enterprise-pride-card">
-            <div class="pride-aura"></div>
-            <div class="pride-content">
-              <div class="pride-header">
-                <span class="pride-pill">{{ 'festival.pride_pill' | translate }}</span>
-                <span class="pride-flag">🪔</span>
-              </div>
-              <h3 class="pride-title">{{ 'festival.pride_title' | translate }}</h3>
-              <p class="pride-desc">{{ 'festival.pride_desc' | translate }}</p>
-              <div class="pride-stats-row">
-                <div class="pride-stat">
-                  <span class="stat-num">{{ calendarService.calendarFestivals().length || 38 }}</span>
-                  <span class="stat-lbl">{{ 'festival.stat_festivals' | translate }}</span>
-                </div>
-                <div class="pride-stat">
-                  <span class="stat-num">100%</span>
-                  <span class="stat-lbl">{{ 'festival.stat_ist' | translate }}</span>
-                </div>
-                <div class="pride-stat">
-                  <span class="stat-num">2025-2028</span>
-                  <span class="stat-lbl">{{ 'festival.stat_years_label' | translate }}</span>
-                </div>
-              </div>
-              <div class="pride-actions-row">
-                <button type="button" class="btn-pride-action" (click)="openFestivalCalendar()">
-                  <mat-icon class="pride-cal-icon">date_range</mat-icon>
-                  <span>{{ 'festival.full_festival_calendar' | translate }}</span>
-                </button>
-                <button type="button" class="btn-pride-action btn-pride-action--gold" [matMenuTriggerFor]="pridePreviewMenu">
-                  <mat-icon class="pride-cal-icon">play_circle</mat-icon>
-                  <span>{{ 'festival.animation_preview' | translate }}</span>
-                </button>
-                <mat-menu #pridePreviewMenu="matMenu" class="enterprise-glass-menu">
-                  @for (item of calendarService.calendarFestivals(); track item.occurrence_id) {
-                    <button mat-menu-item (click)="previewCalendarFestival(item)">
-                      <mat-icon>celebration</mat-icon>
-                      <span>{{ calendarService.getLocalizedName(item) }} ({{ dateService.formatBannerDate(item.gregorian_date) }})</span>
-                    </button>
-                  }
-                </mat-menu>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    }
 
     <!-- ── Row: Subscription Widget + 6 KPI Cards ── -->
     <div class="row m-b-24 align-items-stretch">
@@ -1352,8 +1204,5 @@
       </div>
     </div>
   }
-
-  <!-- Bottom Enterprise Status Bar with Live IST Clock -->
-  <app-festival-status-bar></app-festival-status-bar>
 
 </div>

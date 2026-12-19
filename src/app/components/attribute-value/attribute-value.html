@@ -1,4 +1,5 @@
-<div class="psh-root">
+<div class="psh-root av-root">
+  <!-- Ambient Background -->
   <div class="psh-bg" aria-hidden="true">
     <div class="psh-orb psh-orb--a"></div>
     <div class="psh-orb psh-orb--b"></div>
@@ -6,6 +7,7 @@
     <div class="psh-grid"></div>
   </div>
 
+  <!-- Hero Header -->
   <header class="psh-hero">
     <div>
       <div class="psh-eyebrow">
@@ -15,18 +17,26 @@
         <span>{{ AttributeValues?.length || 0 }} VALUES</span>
       </div>
       <h1 class="psh-title">Attribute <span class="psh-title__accent">Values</span></h1>
-      <p class="psh-sub">Define exact option values for product attributes (e.g. Red, Blue, XL, XXL, 100g, 1kg).</p>
+      <p class="psh-sub">Create clear option values for product attributes — like Red, Blue, XL, XXL, 100g, or 1kg.</p>
     </div>
+
     @if (!AttributeValue_Forms && perm.hasRoleAction('canCreate')) {
-    <div class="psh-actions">
-      <button class="psh-btn psh-btn--primary" (click)="AddNewUser()">
-        <span class="psh-btn__shine"></span>
-        <mat-icon>add_circle</mat-icon> Add New Value
-      </button>
-    </div>
+      <div class="psh-actions">
+        <button type="button" class="psh-btn psh-btn--primary" (click)="AddNewUser()">
+          <span class="psh-btn__shine"></span>
+          <mat-icon>add_circle</mat-icon> Add New Value
+        </button>
+      </div>
+    } @else if (AttributeValue_Forms) {
+      <div class="psh-actions">
+        <button type="button" class="psh-btn psh-btn--ghost" (click)="cancelAttributeValue()">
+          <mat-icon>arrow_back</mat-icon> Back to List
+        </button>
+      </div>
     }
   </header>
 
+  <!-- Stat Chips -->
   <div class="psh-chips">
     <div class="psh-chip psh-chip--violet">
       <div class="psh-chip__orb"><mat-icon>category</mat-icon></div>
@@ -58,94 +68,151 @@
     </div>
   </div>
 
-  <mat-card class="cardWithShadow theme-card">
-    <mat-card-header>
-      <div class="header-container">
-        <mat-card-title class="m-b-0">
-          Attribute Value Registry
-        </mat-card-title>
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       LIST VIEW
+  ════════════════════════════════════════════════════════════════════════ -->
+  @if (!AttributeValue_Forms) {
+    <section class="av-surface-card">
+      <div class="av-surface-head">
+        <div class="av-sh-left">
+          <div class="av-sh-icon"><mat-icon>style</mat-icon></div>
+          <div>
+            <h2 class="av-sh-title">Attribute Value Registry</h2>
+            <p class="av-sh-sub">{{ AttributeValues?.length || 0 }} option values across {{ parentAttributesCount }} attributes</p>
+          </div>
+        </div>
       </div>
-    </mat-card-header>
 
-    @if (!AttributeValue_Forms) {
-    <mat-card-content class="b-t-1">
-      <app-mat-table 
-        [columns]="tableColumns" 
-        [tableData]="AttributeValues" 
-        [showAction]="true" 
-        [showView]="perm.hasRoleAction('canRead')" 
-        [Extra_Column]="false"
-        [showSearch]="true" 
-        [enableExport]="true" 
-        [showEdit]="perm.hasRoleAction('canUpdate')" 
-        [showDelete]="perm.hasRoleAction('canDelete')"
-        (editClick)="editUser($event)" 
-        (deleteClick)="deleteUser($event)" 
-        (ViewClick)="viewItem($event)">
-      </app-mat-table>
-    </mat-card-content>
-    }
-    @else {
-    <mat-card-content class="b-t-1">
-      <form [formGroup]="AttributeValueForm" class="premium-form-grid p-t-24">
-        <div class="divider">
-          <span>Value Specification</span>
+      <div class="av-table-wrap">
+        <app-mat-table
+          [columns]="tableColumns"
+          [tableData]="AttributeValues"
+          [showAction]="true"
+          [showView]="perm.hasRoleAction('canRead')"
+          [Extra_Column]="false"
+          [showSearch]="true"
+          [enableExport]="true"
+          [showEdit]="perm.hasRoleAction('canUpdate')"
+          [showDelete]="perm.hasRoleAction('canDelete')"
+          (editClick)="editUser($event)"
+          (deleteClick)="deleteUser($event)"
+          (ViewClick)="viewItem($event)"
+        >
+        </app-mat-table>
+      </div>
+    </section>
+  }
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       EASY ADD / EDIT STUDIO
+  ════════════════════════════════════════════════════════════════════════ -->
+  @else {
+    <div class="av-editor-layout">
+      <form [formGroup]="AttributeValueForm" class="av-form-col" (ngSubmit)="submit(AttributeValueForm)" novalidate>
+        <div class="av-tip-banner">
+          <mat-icon>lightbulb</mat-icon>
+          <div>
+            <strong>How it works:</strong>
+            Pick a parent attribute (e.g. <b>Color</b>), enter a short code (<b>RED</b>), and give it a friendly label (<b>Crimson Red</b>).
+          </div>
         </div>
 
-        <div class="form-row">
-          <div class="field-container">
-            <mat-label class="f-w-600 m-b-8 d-block">Parent Attribute <span class="text-danger">*</span></mat-label>
-            <mat-form-field appearance="outline" class="w-100">
-              <mat-select formControlName="ProductAttributeId" placeholder="Select Attribute">
-                @for(option of ProductAttributes; track (option.Id ?? option.id)) {
-                <mat-option [value]="option.Id ?? option.id">{{option.Name ?? option.name}}</mat-option>
+        <div class="av-step-card">
+          <div class="av-step-head">
+            <span class="av-step-badge">01</span>
+            <div>
+              <h3>Value Specification</h3>
+              <p>Connect this option value to an existing product attribute.</p>
+            </div>
+          </div>
+
+          <div class="av-form-grid">
+            <div class="av-field">
+              <label class="av-label">Parent Attribute <span class="text-danger">*</span></label>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                <mat-select formControlName="ProductAttributeId" placeholder="Select Attribute">
+                  @for (option of ProductAttributes; track (option.Id ?? option.id)) {
+                    <mat-option [value]="option.Id ?? option.id">{{ option.Name ?? option.name }}</mat-option>
+                  }
+                </mat-select>
+                @if (AttributeValueForm.get('ProductAttributeId')?.hasError('required')) {
+                  <mat-error>Attribute is required</mat-error>
                 }
-              </mat-select>
-              @if (AttributeValueForm.get('ProductAttributeId')?.hasError('required')) {
-                <mat-error>Attribute is required</mat-error>
-              }
-            </mat-form-field>
-          </div>
+              </mat-form-field>
+              <span class="av-help">Example: Color, Size, Weight, or Storage.</span>
+            </div>
 
-          <div class="field-container">
-            <mat-label class="f-w-600 m-b-8 d-block">Value Code <span class="text-danger">*</span></mat-label>
-            <mat-form-field appearance="outline" class="w-100">
-              <input matInput formControlName="AttributeValueCode" placeholder="e.g. RED, XL, 100G">
-              @if (AttributeValueForm.get('AttributeValueCode')?.hasError('required')) {
-                <mat-error>Value code is required</mat-error>
-              } @else if (AttributeValueForm.get('AttributeValueCode')?.hasError('maxlength')) {
-                <mat-error>Value code cannot exceed 50 characters</mat-error>
-              }
-            </mat-form-field>
-          </div>
-        </div>
+            <div class="av-field">
+              <label class="av-label">Value Code <span class="text-danger">*</span></label>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                <input matInput formControlName="AttributeValueCode" placeholder="e.g. RED, XL, 100G">
+                @if (AttributeValueForm.get('AttributeValueCode')?.hasError('required')) {
+                  <mat-error>Value code is required</mat-error>
+                } @else if (AttributeValueForm.get('AttributeValueCode')?.hasError('maxlength')) {
+                  <mat-error>Value code cannot exceed 50 characters</mat-error>
+                }
+              </mat-form-field>
+              <span class="av-help">Short uppercase code used internally.</span>
+            </div>
 
-        <div class="form-row single-col">
-          <div class="field-container">
-            <mat-label class="f-w-600 m-b-8 d-block">Display Name <span class="text-danger">*</span></mat-label>
-            <mat-form-field appearance="outline" class="w-100">
-              <input matInput formControlName="Name" placeholder="e.g. Crimson Red, Extra Large (XL)">
-              @if (AttributeValueForm.get('Name')?.hasError('required')) {
-                <mat-error>Name is required</mat-error>
-              } @else if (AttributeValueForm.get('Name')?.hasError('maxlength')) {
-                <mat-error>Name cannot exceed 100 characters</mat-error>
-              }
-            </mat-form-field>
+            <div class="av-field av-span-2">
+              <label class="av-label">Display Name <span class="text-danger">*</span></label>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                <input matInput formControlName="Name" placeholder="e.g. Crimson Red, Extra Large (XL)">
+                @if (AttributeValueForm.get('Name')?.hasError('required')) {
+                  <mat-error>Name is required</mat-error>
+                } @else if (AttributeValueForm.get('Name')?.hasError('maxlength')) {
+                  <mat-error>Name cannot exceed 100 characters</mat-error>
+                }
+              </mat-form-field>
+              <span class="av-help">Exact name shown to shoppers on the product page.</span>
+            </div>
           </div>
         </div>
 
-        <div class="flex m-t-12" style="justify-content: flex-end; gap: 16px;">
-          <button mat-stroked-button class="btn-rounded Cancel_Button" type="button" (click)="cancelAttributeValue()">
+        <div class="av-form-actions">
+          <button mat-stroked-button class="av-btn-cancel" type="button" (click)="cancelAttributeValue()">
             <mat-icon>close</mat-icon> Cancel
           </button>
-          <button mat-flat-button class="btn-rounded btn-gradient" type="submit" (click)="submit(AttributeValueForm)">
-            <mat-icon>{{Update_button ? 'save' : 'add'}}</mat-icon>
-            {{Update_button ? 'Update Value' : 'Save Value'}}
+          <button mat-flat-button class="av-btn-save" type="submit" (click)="submit(AttributeValueForm)">
+            <mat-icon>{{ Update_button ? 'save' : 'add_circle' }}</mat-icon>
+            {{ Update_button ? 'Update Value' : 'Save Value' }}
           </button>
         </div>
       </form>
-    </mat-card-content>
-    }
-  </mat-card>
-</div>
 
+      <!-- Live Option Preview Rail -->
+      <aside class="av-preview-col">
+        <div class="av-preview-card">
+          <div class="av-pc-head">
+            <span class="av-pc-dot"></span>
+            <span>LIVE OPTION PREVIEW</span>
+          </div>
+
+          <div class="av-mock-chip-box">
+            <span class="av-mock-code">{{ AttributeValueForm.get('AttributeValueCode')?.value || 'CODE' }}</span>
+            <div class="av-mock-pill">
+              <span class="av-mock-dot"></span>
+              <span>{{ AttributeValueForm.get('Name')?.value || 'Option Name' }}</span>
+            </div>
+          </div>
+
+          <div class="av-checklist">
+            <div class="av-cl-row" [class.done]="AttributeValueForm.get('ProductAttributeId')?.valid">
+              <mat-icon>{{ AttributeValueForm.get('ProductAttributeId')?.valid ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              <span>Parent attribute selected</span>
+            </div>
+            <div class="av-cl-row" [class.done]="AttributeValueForm.get('AttributeValueCode')?.valid">
+              <mat-icon>{{ AttributeValueForm.get('AttributeValueCode')?.valid ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              <span>Value code entered</span>
+            </div>
+            <div class="av-cl-row" [class.done]="AttributeValueForm.get('Name')?.valid">
+              <mat-icon>{{ AttributeValueForm.get('Name')?.valid ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              <span>Display name added</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

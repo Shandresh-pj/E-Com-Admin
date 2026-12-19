@@ -1,0 +1,95 @@
+<div
+  class="dynamic-banner-root"
+  [style.height]="height"
+  (mouseenter)="onMouseEnter()"
+  (mouseleave)="onMouseLeave()"
+  role="region"
+  aria-label="Promotional Banners"
+>
+  <!-- Loading Skeleton -->
+  <div *ngIf="loading" class="banner-skeleton">
+    <div class="skeleton-shimmer"></div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!loading && error" class="banner-state banner-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ error }}</span>
+    <button mat-stroked-button color="primary" (click)="loadBanners()">Retry</button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && banners.length === 0" class="banner-state banner-empty">
+    <mat-icon>view_carousel</mat-icon>
+    <span>No active banners available.</span>
+  </div>
+
+  <!-- Carousel -->
+  <div *ngIf="!loading && !error && banners.length > 0" class="banner-viewport">
+    <div
+      class="banner-track"
+      [style.transform]="'translateX(-' + activeIndex * 100 + '%)'"
+    >
+      <div
+        *ngFor="let banner of banners; let i = index"
+        class="banner-slide"
+        (click)="onBannerClicked(banner)"
+      >
+        <img
+          *ngIf="resolveImage(banner) as imgUrl; else fallbackSlide"
+          [src]="imgUrl"
+          [alt]="banner.title"
+          [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+          class="banner-img"
+        />
+        <ng-template #fallbackSlide>
+          <div class="banner-fallback-bg"></div>
+        </ng-template>
+
+        <div class="banner-overlay">
+          <span class="banner-badge" *ngIf="banner.campaign_name || banner.banner_type">
+            {{ banner.campaign_name || banner.banner_type }}
+          </span>
+          <h2 class="banner-title">{{ banner.title }}</h2>
+          <p class="banner-desc" *ngIf="banner.description">{{ banner.description }}</p>
+          <span class="banner-cta" *ngIf="banner.destination_label">
+            Explore {{ banner.destination_label }}
+            <mat-icon>arrow_forward</mat-icon>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Arrows -->
+    <button
+      *ngIf="banners.length > 1"
+      class="nav-arrow nav-prev"
+      type="button"
+      aria-label="Previous banner"
+      (click)="prev(); $event.stopPropagation()"
+    >
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <button
+      *ngIf="banners.length > 1"
+      class="nav-arrow nav-next"
+      type="button"
+      aria-label="Next banner"
+      (click)="next(); $event.stopPropagation()"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+    <!-- Pagination Dots -->
+    <div *ngIf="banners.length > 1" class="banner-dots">
+      <button
+        *ngFor="let b of banners; let i = index"
+        type="button"
+        class="dot"
+        [class.active]="i === activeIndex"
+        [attr.aria-label]="'Go to slide ' + (i + 1)"
+        (click)="goTo(i); $event.stopPropagation()"
+      ></button>
+    </div>
+  </div>
+</div>

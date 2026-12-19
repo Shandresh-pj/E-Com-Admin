@@ -316,12 +316,36 @@
           </div>
         </div>
         <mat-card-content class="b-t-1">
-        <form #productFormRef [formGroup]="ProductForm" (ngSubmit)="submit(ProductForm)" class="premium-form-grid p-t-24" novalidate>
+        <form #productFormRef [formGroup]="ProductForm" (ngSubmit)="submit(ProductForm)" class="premium-form-grid p-t-16" novalidate>
 
-            
-            <div class="divider">
-                <span>{{ 'product.general_info' | translate }}</span>
+            <!-- Guided Section Quick-Jump Bar -->
+            <div class="pf-guide-bar" role="navigation" aria-label="Product form sections">
+              <div class="pf-guide-pills">
+                <a class="pf-guide-pill pf-gp-blue" href="javascript:void(0)" onclick="document.getElementById('pf-sec-basic')?.scrollIntoView({behavior:'smooth',block:'start'})">
+                  <span class="pf-gp-num">1</span> Basic Info
+                </a>
+                <a class="pf-guide-pill pf-gp-indigo" href="javascript:void(0)" onclick="document.getElementById('pf-sec-pricing')?.scrollIntoView({behavior:'smooth',block:'start'})">
+                  <span class="pf-gp-num">2</span> Pricing &amp; Channel
+                </a>
+                <a class="pf-guide-pill pf-gp-emerald" href="javascript:void(0)" onclick="document.getElementById('pf-sec-stock')?.scrollIntoView({behavior:'smooth',block:'start'})">
+                  <span class="pf-gp-num">3</span> Stock &amp; Expiry
+                </a>
+                <a class="pf-guide-pill pf-gp-amber" href="javascript:void(0)" onclick="document.getElementById('pf-sec-status')?.scrollIntoView({behavior:'smooth',block:'start'})">
+                  <span class="pf-gp-num">4</span> Status &amp; Details
+                </a>
+              </div>
+              <span class="pf-guide-hint"><span class="text-danger">*</span> Required fields</span>
             </div>
+
+            <!-- STEP 1: Basic Info -->
+            <div id="pf-sec-basic" class="pf-step-card pf-accent-blue">
+              <div class="pf-step-head">
+                <span class="pf-step-badge">01</span>
+                <div>
+                  <h3 class="pf-step-title">{{ 'product.general_info' | translate }}</h3>
+                  <p class="pf-step-sub">Enter the product name, choose its category, and pick the base selling unit.</p>
+                </div>
+              </div>
 
             <div class="form-row">
                 <div class="field-container">
@@ -364,9 +388,17 @@
                 </div>
             </div>
 
-            <div class="divider">
-                <span>Pricing, Units & Inventory</span>
-            </div>
+            </div> <!-- /Step 1 -->
+
+            <!-- STEP 2: Pricing & Sale Channel -->
+            <div id="pf-sec-pricing" class="pf-step-card pf-accent-indigo">
+              <div class="pf-step-head">
+                <span class="pf-step-badge">02</span>
+                <div>
+                  <h3 class="pf-step-title">Pricing, Units &amp; Sale Channel</h3>
+                  <p class="pf-step-sub">Choose single or variant mode, where it sells, and set the selling price.</p>
+                </div>
+              </div>
 
             <div class="form-row">
                 <div class="field-container">
@@ -413,10 +445,13 @@
             </div>
 
             <div class="m-b-16">
-                <div class="d-flex align-items-center justify-content-between m-b-12">
-                    <span class="f-w-600" style="font-size:14px;color:var(--text-primary)">
-                        Unit Conversions (Multi-Unit Mapping)
-                    </span>
+                <div class="d-flex align-items-center justify-content-between m-b-12 pf-unit-head">
+                    <div>
+                      <span class="f-w-600" style="font-size:14px;color:var(--text-primary)">
+                          Unit Conversions (Multi-Unit Mapping)
+                      </span>
+                      <div class="pf-mini-help">Optional — example: if Base Unit is <b>Piece</b>, add <b>Box</b> with conversion <b>12</b>.</div>
+                    </div>
                     <button type="button" mat-stroked-button color="primary" (click)="addUnitConversionRow()">
                         <mat-icon style="font-size:16px;margin-right:4px">add</mat-icon> Add Unit Conversion
                     </button>
@@ -525,6 +560,18 @@
             </div>
             } <!-- end canViewPurchaseCost -->
 
+            </div> <!-- /Step 2 -->
+
+            <!-- STEP 3: Stock, Barcode & Dates -->
+            <div id="pf-sec-stock" class="pf-step-card pf-accent-emerald">
+              <div class="pf-step-head">
+                <span class="pf-step-badge">03</span>
+                <div>
+                  <h3 class="pf-step-title">Stock, Barcode &amp; Expiry Dates</h3>
+                  <p class="pf-step-sub">Track opening stock, barcode ID, manufacture/expiry dates, and low-stock alert limits.</p>
+                </div>
+              </div>
+
             <div class="form-row two-col">
                 <div class="field-container">
                     <mat-label class="f-w-600 m-b-8 d-block">Stock <span class="text-danger">*</span></mat-label>
@@ -632,9 +679,17 @@
                 </div>
             </div>
 
-            <div class="divider">
-                <span>Details & Settings</span>
-            </div>
+            </div> <!-- /Step 3 -->
+
+            <!-- STEP 4: Details & Settings -->
+            <div id="pf-sec-status" class="pf-step-card pf-accent-amber">
+              <div class="pf-step-head">
+                <span class="pf-step-badge">04</span>
+                <div>
+                  <h3 class="pf-step-title">Details &amp; Publishing Status</h3>
+                  <p class="pf-step-sub">Set product visibility status (Draft, Active, or Inactive) before saving.</p>
+                </div>
+              </div>
 
             <div class="form-row">
                 <div class="field-container">
@@ -699,6 +754,8 @@
                     </mat-form-field>
                 </div>
             </div>
+            </div> <!-- /Step 4 -->
+
             <div class="divider">
                 <span>Product Media Studio</span>
             </div>

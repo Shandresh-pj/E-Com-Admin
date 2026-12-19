@@ -96,6 +96,7 @@
           <mat-label class="f-w-600 m-b-8 d-block">Attribute Code <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput formControlName="AttributeNameCode" placeholder="e.g. COLOR, SHOE_SIZE, STORAGE">
+            <mat-hint>Short uppercase key used internally (no spaces).</mat-hint>
             @if (ProductAttributeForm.get('AttributeNameCode')?.hasError('required')) {
               <mat-error>Attribute code is required</mat-error>
             }
@@ -106,6 +107,7 @@
           <mat-label class="f-w-600 m-b-8 d-block">Display Name <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput formControlName="Name" placeholder="e.g. Color, Shoe Size, Storage Capacity">
+            <mat-hint>Friendly label shown to customers &amp; staff.</mat-hint>
             @if (ProductAttributeForm.get('Name')?.hasError('required')) {
               <mat-error>Display name is required</mat-error>
             }
@@ -163,6 +165,7 @@
           <mat-label class="f-w-600 m-b-6 d-block">Value Code <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput formControlName="AttributeValueCode" placeholder="e.g. RED, XL, 128GB">
+            <mat-hint>Unique short code (e.g. RED, XL, 256GB).</mat-hint>
             @if (AttributeValueForm.get('AttributeValueCode')?.hasError('required')) {
               <mat-error>Value code is required</mat-error>
             }
@@ -173,6 +176,7 @@
           <mat-label class="f-w-600 m-b-6 d-block">Display Name <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput formControlName="Name" placeholder="e.g. Red, Extra Large, 128 GB Storage">
+            <mat-hint>What shoppers see on the product page.</mat-hint>
             @if (AttributeValueForm.get('Name')?.hasError('required')) {
               <mat-error>Display name is required</mat-error>
             }
@@ -199,6 +203,25 @@
     <button class="seg-btn" [class.active]="activeMobileView === 'RIGHT'" (click)="activeMobileView = 'RIGHT'">
       <mat-icon>tune</mat-icon> Options ({{ selectedAttributeValues.length }})
     </button>
+  </div>
+
+  <!-- Beginner-Friendly 2-Step Visual Guide -->
+  <div class="attr-guide-strip" role="note">
+    <div class="ags-step" [class.ags-done]="totalAttributesCount > 0">
+      <span class="ags-num">1</span>
+      <div>
+        <strong>Choose or Create Attribute</strong>
+        <span>Example: <b>Color</b>, <b>Size</b>, or <b>Storage</b></span>
+      </div>
+    </div>
+    <mat-icon class="ags-arrow">arrow_forward</mat-icon>
+    <div class="ags-step" [class.ags-done]="!!selectedAttribute && selectedAttributeValues.length > 0">
+      <span class="ags-num">2</span>
+      <div>
+        <strong>Add Option Values</strong>
+        <span>Example: <b>Red, Blue</b> or <b>S, M, L, XL</b></span>
+      </div>
+    </div>
   </div>
 
   <!-- Master-Detail Split Workspace -->

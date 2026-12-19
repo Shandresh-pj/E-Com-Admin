@@ -1,0 +1,1104 @@
+<div class="banner-hub">
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       PREMIUM HERO HEADER
+  ════════════════════════════════════════════════════════════════════════ -->
+  <header class="hub-hero">
+    <div class="hub-hero-copy">
+      <span class="hub-eyebrow">
+        <mat-icon>auto_awesome</mat-icon>
+        Marketing Management
+      </span>
+      <h1 class="hub-title">Dynamic Banner Command Center</h1>
+      <p class="hub-subtitle">
+        Manage campaigns, upload responsive creatives, analyze CTR across Web &amp; Mobile, and tune delivery settings from one unified workspace.
+      </p>
+    </div>
+
+    <div class="hub-hero-actions">
+      <button type="button" class="hero-btn hero-btn-ghost" (click)="switchTab('analytics')">
+        <mat-icon>insights</mat-icon>
+        <span>View Analytics</span>
+      </button>
+      <button type="button" class="hero-btn hero-btn-primary" (click)="openCreateTab()">
+        <mat-icon>add_photo_alternate</mat-icon>
+        <span>Create Banner</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       GLOBAL KPI SNAPSHOT STRIP (ALWAYS VISIBLE)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <section class="kpi-grid" *ngIf="overview">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-icon"><mat-icon>view_carousel</mat-icon></div>
+      <div class="kpi-body">
+        <span class="kpi-label">Total Banners</span>
+        <span class="kpi-value">{{ overview.total_banners }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-emerald">
+      <div class="kpi-icon"><mat-icon>check_circle</mat-icon></div>
+      <div class="kpi-body">
+        <span class="kpi-label">Active Live</span>
+        <span class="kpi-value">{{ overview.active_banners }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-indigo">
+      <div class="kpi-icon"><mat-icon>schedule</mat-icon></div>
+      <div class="kpi-body">
+        <span class="kpi-label">Scheduled</span>
+        <span class="kpi-value">{{ overview.scheduled_banners }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-icon"><mat-icon>event_busy</mat-icon></div>
+      <div class="kpi-body">
+        <span class="kpi-label">Expired</span>
+        <span class="kpi-value">{{ overview.expired_banners }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-slate">
+      <div class="kpi-icon"><mat-icon>visibility</mat-icon></div>
+      <div class="kpi-body">
+        <span class="kpi-label">Impressions</span>
+        <span class="kpi-value">{{ overview.total_impressions | number }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-violet">
+      <div class="kpi-icon"><mat-icon>ads_click</mat-icon></div>
+      <div class="kpi-body">
+        <span class="kpi-label">Overall CTR</span>
+        <span class="kpi-value">{{ overview.overall_ctr }}%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       UNIFIED PILL TAB BAR
+  ════════════════════════════════════════════════════════════════════════ -->
+  <nav class="hub-tabs" role="tablist" aria-label="Banner Management Sections">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeTab === 'banners'"
+      class="hub-tab"
+      [class.active]="activeTab === 'banners'"
+      (click)="switchTab('banners')"
+    >
+      <mat-icon>collections</mat-icon>
+      <span>All Banners</span>
+      <span class="tab-count" *ngIf="totalBanners > 0">{{ totalBanners }}</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeTab === 'editor'"
+      class="hub-tab"
+      [class.active]="activeTab === 'editor'"
+      (click)="switchTab('editor')"
+    >
+      <mat-icon>{{ isEditMode ? 'edit_square' : 'add_photo_alternate' }}</mat-icon>
+      <span>{{ isEditMode ? 'Edit Banner' : 'Create Banner' }}</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeTab === 'analytics'"
+      class="hub-tab"
+      [class.active]="activeTab === 'analytics'"
+      (click)="switchTab('analytics')"
+    >
+      <mat-icon>query_stats</mat-icon>
+      <span>Analytics</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeTab === 'settings'"
+      class="hub-tab"
+      [class.active]="activeTab === 'settings'"
+      (click)="switchTab('settings')"
+    >
+      <mat-icon>tune</mat-icon>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TAB 1: ALL BANNERS (MANAGEMENT & SCHEDULING)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <section *ngIf="activeTab === 'banners'" class="tab-panel fade-in">
+    <div class="glass-card filter-card">
+      <div class="filter-grid">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-search">
+          <mat-label>Search title, campaign or ref</mat-label>
+          <input matInput [(ngModel)]="filters.search" (keyup.enter)="loadBanners(1)" />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Status</mat-label>
+          <mat-select [(ngModel)]="filters.status" (selectionChange)="loadBanners(1)">
+            <mat-option value="">All Statuses</mat-option>
+            <mat-option value="active">Active</mat-option>
+            <mat-option value="inactive">Inactive</mat-option>
+            <mat-option value="scheduled">Scheduled</mat-option>
+            <mat-option value="expired">Expired</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Platform</mat-label>
+          <mat-select [(ngModel)]="filters.platform" (selectionChange)="loadBanners(1)">
+            <mat-option value="">All Platforms</mat-option>
+            <mat-option value="both">Both Web &amp; Mobile</mat-option>
+            <mat-option value="web">Web Only</mat-option>
+            <mat-option value="mobile">Mobile Only</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Category</mat-label>
+          <mat-select [(ngModel)]="filters.category_id" (selectionChange)="loadBanners(1)">
+            <mat-option value="">All Categories</mat-option>
+            <mat-option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="filter-actions">
+          <button mat-flat-button color="primary" (click)="loadBanners(1)">
+            <mat-icon>filter_list</mat-icon> Apply
+          </button>
+          <button mat-stroked-button (click)="resetFilters()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card table-card">
+      <mat-progress-bar *ngIf="loadingBanners" mode="indeterminate"></mat-progress-bar>
+
+      <!-- Desktop Table View -->
+      <div class="desktop-table-wrap">
+        <table mat-table [dataSource]="banners" class="hub-table">
+          <ng-container matColumnDef="preview">
+            <th mat-header-cell *matHeaderCellDef>Banner</th>
+            <td mat-cell *matCellDef="let b">
+              <div class="banner-cell">
+                <img *ngIf="thumbUrl(b) as url; else noThumb" [src]="url" [alt]="b.title" class="banner-thumb" />
+                <ng-template #noThumb>
+                  <div class="banner-thumb banner-thumb-empty"><mat-icon>image</mat-icon></div>
+                </ng-template>
+                <div class="banner-meta">
+                  <div class="banner-name">{{ b.title }}</div>
+                  <div class="banner-sub">{{ b.campaign_name || b.banner_type }}</div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="platform">
+            <th mat-header-cell *matHeaderCellDef>Platform</th>
+            <td mat-cell *matCellDef="let b">
+              <span class="platform-pill">{{ b.display_platform | uppercase }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="destination">
+            <th mat-header-cell *matHeaderCellDef>Destination</th>
+            <td mat-cell *matCellDef="let b">
+              <div class="dest-type">{{ b.redirect_type }}</div>
+              <div class="dest-label">{{ b.destination_label || b.redirect_url || '—' }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="order">
+            <th mat-header-cell *matHeaderCellDef>Order</th>
+            <td mat-cell *matCellDef="let b">
+              <span class="order-badge">#{{ b.display_order }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="schedule">
+            <th mat-header-cell *matHeaderCellDef>Schedule (UTC)</th>
+            <td mat-cell *matCellDef="let b" class="schedule-cell">
+              <div><strong>Start:</strong> {{ b.start_date ? (b.start_date | date: 'short':'UTC') : 'Now' }}</div>
+              <div><strong>End:</strong> {{ b.end_date ? (b.end_date | date: 'short':'UTC') : 'No expiry' }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let b">
+              <span class="status-pill" [ngClass]="statusClass(b.status)">
+                <span class="status-dot"></span>
+                {{ b.status | uppercase }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
+            <td mat-cell *matCellDef="let b" class="actions-cell">
+              <button mat-icon-button matTooltip="Live Preview" (click)="openPreview(b)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                [matTooltip]="b.status === 'active' ? 'Deactivate' : 'Activate'"
+                (click)="toggleActive(b)"
+              >
+                <mat-icon [color]="b.status === 'active' ? 'warn' : 'primary'">
+                  {{ b.status === 'active' ? 'pause_circle' : 'play_circle' }}
+                </mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Edit" (click)="editBanner(b)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Delete" color="warn" (click)="deleteBanner(b)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="tableColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: tableColumns"></tr>
+        </table>
+      </div>
+
+      <!-- Mobile Card List View -->
+      <div class="mobile-card-list">
+        <div class="mobile-banner-card" *ngFor="let b of banners">
+          <div class="mbc-top">
+            <img *ngIf="thumbUrl(b) as url; else noThumbMob" [src]="url" [alt]="b.title" class="mbc-img" />
+            <ng-template #noThumbMob>
+              <div class="mbc-img banner-thumb-empty"><mat-icon>image</mat-icon></div>
+            </ng-template>
+            <div class="mbc-info">
+              <div class="mbc-title">{{ b.title }}</div>
+              <div class="mbc-sub">{{ b.campaign_name || b.banner_type }} • Order #{{ b.display_order }}</div>
+              <div class="mbc-badges">
+                <span class="status-pill" [ngClass]="statusClass(b.status)">
+                  <span class="status-dot"></span>{{ b.status | uppercase }}
+                </span>
+                <span class="platform-pill">{{ b.display_platform | uppercase }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="mbc-actions">
+            <button mat-stroked-button (click)="openPreview(b)"><mat-icon>visibility</mat-icon> Preview</button>
+            <button mat-stroked-button (click)="editBanner(b)"><mat-icon>edit</mat-icon> Edit</button>
+            <button mat-stroked-button (click)="toggleActive(b)">
+              <mat-icon>{{ b.status === 'active' ? 'pause_circle' : 'play_circle' }}</mat-icon>
+              {{ b.status === 'active' ? 'Pause' : 'Live' }}
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteBanner(b)"><mat-icon>delete</mat-icon></button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!loadingBanners && banners.length === 0" class="empty-state">
+        <div class="empty-icon"><mat-icon>photo_library</mat-icon></div>
+        <h3>No banners found</h3>
+        <p>Try clearing your filters or create your first dynamic promotional banner.</p>
+        <button mat-flat-button color="primary" (click)="openCreateTab()">
+          <mat-icon>add</mat-icon> Create Banner
+        </button>
+      </div>
+
+      <mat-paginator
+        [length]="totalBanners"
+        [pageSize]="filters.limit || 10"
+        [pageIndex]="(filters.page || 1) - 1"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="onPage($event)"
+      ></mat-paginator>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TAB 2: CREATE / EDIT BANNER (WITH LIVE PREVIEW)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <section *ngIf="activeTab === 'editor'" class="tab-panel fade-in">
+    <mat-progress-bar *ngIf="loadingEditBanner" mode="indeterminate"></mat-progress-bar>
+
+    <div class="editor-layout">
+      <form [formGroup]="bannerForm" (ngSubmit)="saveBanner()" class="editor-form-col">
+        <!-- Step 1 -->
+        <div class="glass-card section-card">
+          <div class="section-head">
+            <span class="step-num">01</span>
+            <div>
+              <h2>Banner Information</h2>
+              <p>Title, copy, campaign grouping, and display priority.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="span-2">
+              <mat-label>Banner Title</mat-label>
+              <input matInput formControlName="title" placeholder="e.g. Mega Festive Sale — Up to 50% Off" maxlength="200" />
+              <mat-error *ngIf="bannerForm.get('title')?.hasError('required')">Banner title is required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="span-2">
+              <mat-label>Description / Subtitle</mat-label>
+              <textarea matInput formControlName="description" rows="2" placeholder="Concise promotional message shown on the banner overlay"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Banner Type</mat-label>
+              <mat-select formControlName="banner_type">
+                <mat-option *ngFor="let t of bannerTypes" [value]="t.value">{{ t.label }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Campaign Name (Optional)</mat-label>
+              <input matInput formControlName="campaign_name" placeholder="e.g. Winter-2026" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Display Platform</mat-label>
+              <mat-select formControlName="display_platform">
+                <mat-option value="both">Both Web &amp; Mobile</mat-option>
+                <mat-option value="web">Web Only</mat-option>
+                <mat-option value="mobile">Mobile Only</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Display Order</mat-label>
+              <input matInput type="number" formControlName="display_order" min="0" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Internal Tracking Ref (Optional)</mat-label>
+              <input matInput formControlName="internal_ref" placeholder="e.g. MKT-HERO-01" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Status</mat-label>
+              <mat-select formControlName="status">
+                <mat-option value="active">Active</mat-option>
+                <mat-option value="inactive">Inactive</mat-option>
+                <mat-option value="scheduled">Scheduled</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="glass-card section-card">
+          <div class="section-head">
+            <span class="step-num">02</span>
+            <div>
+              <h2>Responsive Creatives (Auto-Optimized WebP)</h2>
+              <p>Drag &amp; drop or select JPEG, PNG, WebP, or AVIF images. Stored via CDN URLs — never as DB blobs.</p>
+            </div>
+          </div>
+
+          <div class="upload-grid">
+            <div
+              *ngFor="let slot of imageSlots"
+              class="upload-slot"
+              (dragover)="$event.preventDefault()"
+              (drop)="onFileDrop($event, slot.key)"
+            >
+              <div class="slot-title">{{ slot.label }}</div>
+              <div class="slot-hint">{{ slot.hint }}</div>
+
+              <div *ngIf="getPreviewUrl(slot.control) as url; else emptySlot" class="slot-preview-wrap">
+                <img [src]="url" [alt]="slot.label" class="slot-preview-img" />
+                <div class="slot-preview-actions">
+                  <label class="slot-action-link">
+                    Replace
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="hidden" (change)="onFileSelected($event, slot.key)" />
+                  </label>
+                  <button type="button" class="slot-action-danger" (click)="clearImage(slot.control)">Remove</button>
+                </div>
+              </div>
+
+              <ng-template #emptySlot>
+                <label class="slot-dropzone">
+                  <mat-spinner *ngIf="uploading[slot.key]" diameter="24"></mat-spinner>
+                  <ng-container *ngIf="!uploading[slot.key]">
+                    <mat-icon>cloud_upload</mat-icon>
+                    <span>Drop or browse image</span>
+                  </ng-container>
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="hidden" (change)="onFileSelected($event, slot.key)" />
+                </label>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="glass-card section-card">
+          <div class="section-head section-head-between">
+            <div class="section-head-left">
+              <span class="step-num">03</span>
+              <div>
+                <h2>Dynamic Category &amp; Redirect Destination</h2>
+                <p>Live-synced with your Categories &amp; Products APIs — updates automatically in real time.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="sync-chip-btn"
+              (click)="loadCategories(true)"
+              [disabled]="loadingCategories"
+            >
+              <mat-icon [class.spin]="loadingCategories">sync</mat-icon>
+              <span>{{ loadingCategories ? 'Syncing...' : categories.length + ' Categories' }}</span>
+            </button>
+          </div>
+
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Existing Category</mat-label>
+              <mat-select formControlName="primary_category_id" (selectionChange)="onCategoryChange($event.value)">
+                <mat-option [value]="null">— None —</mat-option>
+                <mat-option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</mat-option>
+              </mat-select>
+              <mat-hint *ngIf="categories.length === 0 && !loadingCategories">No active categories found</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Subcategory (Dynamic)</mat-label>
+              <mat-select formControlName="subcategory_id" [disabled]="subcategories.length === 0 || loadingSubcategories">
+                <mat-option [value]="null">— None —</mat-option>
+                <mat-option *ngFor="let s of subcategories" [value]="s.id">{{ s.name }}</mat-option>
+              </mat-select>
+              <mat-hint *ngIf="loadingSubcategories">Loading subcategories...</mat-hint>
+              <mat-hint *ngIf="!loadingSubcategories && bannerForm.get('primary_category_id')?.value && subcategories.length === 0">No subcategories under this category</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Redirect Type</mat-label>
+              <mat-select formControlName="redirect_type" (selectionChange)="onRedirectTypeChange($event.value)">
+                <mat-option *ngFor="let r of redirectTypes" [value]="r.value">{{ r.label }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <ng-container [ngSwitch]="bannerForm.get('redirect_type')?.value">
+              <mat-form-field *ngSwitchCase="'category'" appearance="outline">
+                <mat-label>Target Category</mat-label>
+                <mat-select formControlName="redirect_target_id">
+                  <mat-option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field *ngSwitchCase="'subcategory'" appearance="outline">
+                <mat-label>Target Subcategory</mat-label>
+                <mat-select formControlName="redirect_target_id">
+                  <mat-option *ngFor="let s of subcategories" [value]="s.id">{{ s.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field *ngSwitchCase="'product'" appearance="outline">
+                <mat-label>Target Product</mat-label>
+                <mat-select formControlName="redirect_target_id">
+                  <mat-option *ngFor="let p of products" [value]="p.id">{{ p.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field *ngSwitchCase="'external_url'" appearance="outline">
+                <mat-label>External URL (http/https only)</mat-label>
+                <input matInput formControlName="redirect_url" placeholder="https://example.com/offer" />
+              </mat-form-field>
+
+              <mat-form-field *ngSwitchDefault appearance="outline">
+                <mat-label>Internal App Path</mat-label>
+                <input matInput formControlName="redirect_url" placeholder="/offers or /category" />
+              </mat-form-field>
+            </ng-container>
+          </div>
+        </div>
+
+        <!-- Step 4: Premium UTC Campaign Scheduler (Project MatDatepicker + ClockTimepicker) -->
+        <div class="glass-card section-card scheduler-card">
+          <div class="section-head section-head-between">
+            <div class="section-head-left">
+              <span class="step-num step-num-accent">04</span>
+              <div>
+                <h2>Campaign Scheduling <span class="utc-tag">UTC</span></h2>
+                <p>Select exact launch and expiry windows using the project datepicker and clock timepicker.</p>
+              </div>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="preset-chip" (click)="applySchedulePreset('24h')">+24h</button>
+              <button type="button" class="preset-chip" (click)="applySchedulePreset('7d')">+7 Days</button>
+              <button type="button" class="preset-chip" (click)="applySchedulePreset('30d')">+30 Days</button>
+              <button type="button" class="preset-chip preset-clear" (click)="applySchedulePreset('clear')">Clear</button>
+            </div>
+          </div>
+
+          <div class="scheduler-timeline">
+            <!-- Start Window -->
+            <div class="schedule-window window-start">
+              <div class="window-head">
+                <span class="window-dot dot-start"></span>
+                <span class="window-title">Launch Window (Start UTC)</span>
+              </div>
+
+              <div class="window-controls">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                  <mat-label>Start Date</mat-label>
+                  <input matInput [matDatepicker]="startPicker" formControlName="start_date" placeholder="DD/MM/YYYY" />
+                  <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #startPicker></mat-datepicker>
+                </mat-form-field>
+
+                <button
+                  type="button"
+                  class="clock-trigger-btn"
+                  (click)="openStartTimePicker()"
+                  aria-label="Select start time UTC"
+                >
+                  <div class="clock-trigger-icon"><mat-icon>schedule</mat-icon></div>
+                  <div class="clock-trigger-text">
+                    <span class="ct-label">Start Time (UTC)</span>
+                    <span class="ct-value">{{ formatTime12(bannerForm.get('start_time')?.value) }}</span>
+                  </div>
+                  <mat-icon class="ct-chevron">edit</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <!-- Timeline Connector -->
+            <div class="timeline-connector" aria-hidden="true">
+              <div class="tc-line"></div>
+              <span class="tc-pill" *ngIf="scheduleDurationLabel; else alwaysLiveBadge">
+                <mat-icon>timelapse</mat-icon>
+                {{ scheduleDurationLabel }}
+              </span>
+              <ng-template #alwaysLiveBadge>
+                <span class="tc-pill tc-pill-muted">
+                  <mat-icon>all_inclusive</mat-icon>
+                  Open
+                </span>
+              </ng-template>
+              <div class="tc-line"></div>
+            </div>
+
+            <!-- End Window -->
+            <div class="schedule-window window-end">
+              <div class="window-head">
+                <span class="window-dot dot-end"></span>
+                <span class="window-title">Expiry Window (End UTC)</span>
+              </div>
+
+              <div class="window-controls">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                  <mat-label>End Date</mat-label>
+                  <input matInput [matDatepicker]="endPicker" formControlName="end_date" placeholder="DD/MM/YYYY" />
+                  <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #endPicker></mat-datepicker>
+                </mat-form-field>
+
+                <button
+                  type="button"
+                  class="clock-trigger-btn"
+                  (click)="openEndTimePicker()"
+                  aria-label="Select end time UTC"
+                >
+                  <div class="clock-trigger-icon icon-end"><mat-icon>alarm_off</mat-icon></div>
+                  <div class="clock-trigger-text">
+                    <span class="ct-label">End Time (UTC)</span>
+                    <span class="ct-value">{{ formatTime12(bannerForm.get('end_time')?.value) }}</span>
+                  </div>
+                  <mat-icon class="ct-chevron">edit</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Combined UTC Summary Bar -->
+          <div class="utc-summary-bar" [class.has-error]="scheduleError">
+            <ng-container *ngIf="scheduleError; else summaryOk">
+              <mat-icon>error_outline</mat-icon>
+              <span>{{ scheduleError }}</span>
+            </ng-container>
+            <ng-template #summaryOk>
+              <mat-icon>public</mat-icon>
+              <span *ngIf="combinedStartUtc || combinedEndUtc; else immediateMsg">
+                Active Window:
+                <strong>{{ combinedStartUtc ? (combinedStartUtc | date: 'medium':'UTC') : 'Immediate' }}</strong>
+                →
+                <strong>{{ combinedEndUtc ? (combinedEndUtc | date: 'medium':'UTC') : 'No Expiry' }}</strong>
+              </span>
+              <ng-template #immediateMsg>
+                <span>Publishes <strong>immediately</strong> with no expiry date (24/7 active until deactivated).</span>
+              </ng-template>
+            </ng-template>
+          </div>
+        </div>
+
+        <div class="editor-footer">
+          <button mat-stroked-button type="button" (click)="resetBannerForm(); switchTab('banners')">
+            Cancel
+          </button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="bannerForm.invalid || savingBanner">
+            <mat-icon>{{ savingBanner ? 'hourglass_top' : 'save' }}</mat-icon>
+            {{ savingBanner ? 'Saving...' : (isEditMode ? 'Update Banner' : 'Publish Banner') }}
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Sticky Preview Rail -->
+      <aside class="editor-preview-col">
+        <div class="glass-card preview-rail-card">
+          <div class="preview-rail-head preview-rail-head-between">
+            <div class="prh-left">
+              <mat-icon>preview</mat-icon>
+              <span>Live Card Preview</span>
+            </div>
+            <div class="preview-mode-switch" role="group" aria-label="Preview Device">
+              <button
+                type="button"
+                class="pms-btn"
+                [class.active]="editorPreviewMode === 'web'"
+                (click)="editorPreviewMode = 'web'"
+              >
+                <mat-icon>desktop_windows</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="pms-btn"
+                [class.active]="editorPreviewMode === 'mobile'"
+                (click)="editorPreviewMode = 'mobile'"
+              >
+                <mat-icon>smartphone</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="live-preview-box"
+            [class.mobile-frame]="editorPreviewMode === 'mobile'"
+          >
+            <img *ngIf="editorLivePreviewImage as pUrl; else previewFallback" [src]="pUrl" alt="Live preview" class="live-preview-img" />
+            <ng-template #previewFallback>
+              <div class="live-preview-placeholder">
+                <mat-icon>image</mat-icon>
+                <span>Upload a {{ editorPreviewMode }} creative to preview</span>
+              </div>
+            </ng-template>
+            <div class="live-preview-sheen" aria-hidden="true"></div>
+            <div class="live-preview-overlay">
+              <span class="lp-badge">{{ bannerForm.get('campaign_name')?.value || bannerForm.get('banner_type')?.value }}</span>
+              <h3>{{ bannerForm.get('title')?.value || 'Your Banner Title' }}</h3>
+              <p>{{ bannerForm.get('description')?.value || 'Subtitle and offer description will appear here.' }}</p>
+            </div>
+          </div>
+
+          <div class="preview-meta-list">
+            <div class="pm-row">
+              <span>Category</span>
+              <strong>{{ selectedCategoryName }}</strong>
+            </div>
+            <div class="pm-row">
+              <span>Platform</span>
+              <strong>{{ bannerForm.get('display_platform')?.value | uppercase }}</strong>
+            </div>
+            <div class="pm-row">
+              <span>Display Order</span>
+              <strong>#{{ bannerForm.get('display_order')?.value || 0 }}</strong>
+            </div>
+            <div class="pm-row">
+              <span>Status</span>
+              <strong>{{ bannerForm.get('status')?.value | uppercase }}</strong>
+            </div>
+            <div class="pm-row">
+              <span>Redirect</span>
+              <strong>{{ bannerForm.get('redirect_type')?.value }}</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TAB 3: BANNER ANALYTICS
+  ════════════════════════════════════════════════════════════════════════ -->
+  <section *ngIf="activeTab === 'analytics'" class="tab-panel fade-in">
+    <div class="glass-card analytics-toolbar">
+      <div class="toolbar-fields">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="aStartPicker" [(ngModel)]="analyticsStartDate" placeholder="DD/MM/YYYY" />
+          <mat-datepicker-toggle matIconSuffix [for]="aStartPicker"></mat-datepicker-toggle>
+          <mat-datepicker #aStartPicker></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="aEndPicker" [(ngModel)]="analyticsEndDate" placeholder="DD/MM/YYYY" />
+          <mat-datepicker-toggle matIconSuffix [for]="aEndPicker"></mat-datepicker-toggle>
+          <mat-datepicker #aEndPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <div class="toolbar-actions">
+        <button mat-flat-button color="primary" (click)="loadAnalytics()">
+          <mat-icon>refresh</mat-icon> Apply Range
+        </button>
+        <button mat-stroked-button (click)="exportAnalyticsCsv()" [disabled]="!analytics">
+          <mat-icon>download</mat-icon> Export CSV
+        </button>
+      </div>
+    </div>
+
+    <mat-progress-bar *ngIf="loadingAnalytics" mode="indeterminate"></mat-progress-bar>
+
+    <div *ngIf="analytics" class="analytics-content">
+      <!-- Platform Split -->
+      <div class="platform-grid">
+        <div class="glass-card platform-card">
+          <div class="pc-head">
+            <span class="pc-icon pc-web"><mat-icon>desktop_windows</mat-icon></span>
+            <div>
+              <h3>Web Storefront</h3>
+              <p>Angular website banner engagement</p>
+            </div>
+            <span class="pc-ctr">{{ analytics.platform_performance.web.ctr }}% CTR</span>
+          </div>
+          <div class="pc-metrics">
+            <div><span>Impressions</span><strong>{{ analytics.platform_performance.web.impressions | number }}</strong></div>
+            <div><span>Clicks</span><strong>{{ analytics.platform_performance.web.clicks | number }}</strong></div>
+          </div>
+          <div class="ctr-track"><div class="ctr-fill fill-web" [style.width.%]="analytics.platform_performance.web.ctr > 100 ? 100 : analytics.platform_performance.web.ctr"></div></div>
+        </div>
+
+        <div class="glass-card platform-card">
+          <div class="pc-head">
+            <span class="pc-icon pc-mobile"><mat-icon>smartphone</mat-icon></span>
+            <div>
+              <h3>Mobile App</h3>
+              <p>React Native banner engagement</p>
+            </div>
+            <span class="pc-ctr">{{ analytics.platform_performance.mobile.ctr }}% CTR</span>
+          </div>
+          <div class="pc-metrics">
+            <div><span>Impressions</span><strong>{{ analytics.platform_performance.mobile.impressions | number }}</strong></div>
+            <div><span>Clicks</span><strong>{{ analytics.platform_performance.mobile.clicks | number }}</strong></div>
+          </div>
+          <div class="ctr-track"><div class="ctr-fill fill-mobile" [style.width.%]="analytics.platform_performance.mobile.ctr > 100 ? 100 : analytics.platform_performance.mobile.ctr"></div></div>
+        </div>
+      </div>
+
+      <!-- Top Performing Spotlight + Campaign / Category Breakdown -->
+      <div class="insights-grid" *ngIf="analytics.top_performing.length > 0 || analytics.campaigns.length > 0 || analytics.categories.length > 0">
+        <div class="glass-card insight-card" *ngIf="analytics.top_performing.length > 0">
+          <div class="insight-head">
+            <mat-icon class="ih-gold">emoji_events</mat-icon>
+            <div>
+              <h3>Top Performing Banners</h3>
+              <p>Ranked by CTR &amp; click volume</p>
+            </div>
+          </div>
+          <div class="rank-list">
+            <div class="rank-row" *ngFor="let item of analytics.top_performing; let i = index">
+              <span class="rank-badge" [class.rank-top]="i === 0">#{{ i + 1 }}</span>
+              <div class="rank-meta">
+                <div class="rank-title">{{ item.title }}</div>
+                <div class="rank-sub">{{ item.clicks | number }} clicks • {{ item.impressions | number }} views</div>
+              </div>
+              <span class="rank-ctr">{{ item.ctr }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card insight-card" *ngIf="analytics.campaigns.length > 0">
+          <div class="insight-head">
+            <mat-icon class="ih-blue">campaign</mat-icon>
+            <div>
+              <h3>Campaign Performance</h3>
+              <p>Aggregated engagement by campaign</p>
+            </div>
+          </div>
+          <div class="mini-bars-list">
+            <div class="mini-bar-item" *ngFor="let camp of analytics.campaigns">
+              <div class="mbi-top">
+                <span class="mbi-name">{{ camp.campaign_name }}</span>
+                <strong class="mbi-val">{{ camp.ctr }}%</strong>
+              </div>
+              <div class="ctr-track"><div class="ctr-fill fill-web" [style.width.%]="camp.ctr > 100 ? 100 : camp.ctr"></div></div>
+              <div class="mbi-sub">{{ camp.clicks | number }} clicks / {{ camp.impressions | number }} impressions</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card insight-card" *ngIf="analytics.categories.length > 0">
+          <div class="insight-head">
+            <mat-icon class="ih-violet">category</mat-icon>
+            <div>
+              <h3>Category Performance</h3>
+              <p>Dynamic category-level engagement</p>
+            </div>
+          </div>
+          <div class="mini-bars-list">
+            <div class="mini-bar-item" *ngFor="let cat of analytics.categories">
+              <div class="mbi-top">
+                <span class="mbi-name">{{ cat.category_name }}</span>
+                <strong class="mbi-val">{{ cat.ctr }}%</strong>
+              </div>
+              <div class="ctr-track"><div class="ctr-fill fill-mobile" [style.width.%]="cat.ctr > 100 ? 100 : cat.ctr"></div></div>
+              <div class="mbi-sub">{{ cat.clicks | number }} clicks / {{ cat.impressions | number }} impressions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Performance Table -->
+      <div class="glass-card table-card">
+        <div class="card-title-row">
+          <h3>Per-Banner Performance Breakdown</h3>
+        </div>
+        <div class="desktop-table-wrap">
+          <table mat-table [dataSource]="analytics.banners" class="hub-table">
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef>Banner</th>
+              <td mat-cell *matCellDef="let row" class="font-semibold">{{ row.title }}</td>
+            </ng-container>
+            <ng-container matColumnDef="campaign">
+              <th mat-header-cell *matHeaderCellDef>Campaign</th>
+              <td mat-cell *matCellDef="let row">{{ row.campaign_name || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let row">
+                <span class="status-pill" [ngClass]="statusClass(row.status)">
+                  <span class="status-dot"></span>{{ row.status | uppercase }}
+                </span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="impressions">
+              <th mat-header-cell *matHeaderCellDef>Impressions</th>
+              <td mat-cell *matCellDef="let row">{{ row.impressions | number }}</td>
+            </ng-container>
+            <ng-container matColumnDef="clicks">
+              <th mat-header-cell *matHeaderCellDef>Clicks</th>
+              <td mat-cell *matCellDef="let row">{{ row.clicks | number }}</td>
+            </ng-container>
+            <ng-container matColumnDef="ctr">
+              <th mat-header-cell *matHeaderCellDef>CTR</th>
+              <td mat-cell *matCellDef="let row"><strong class="ctr-text">{{ row.ctr }}%</strong></td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="analyticsColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: analyticsColumns"></tr>
+          </table>
+        </div>
+        <div *ngIf="analytics.banners.length === 0" class="empty-state compact">
+          <mat-icon>insights</mat-icon>
+          <p>No analytics events recorded yet for this date range.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TAB 4: BANNER SETTINGS (PRO 2-COLUMN CONTROL PANEL)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <section *ngIf="activeTab === 'settings'" class="tab-panel fade-in">
+    <div class="settings-progress-wrap" *ngIf="loadingSettings">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
+
+    <div class="settings-layout">
+      <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" class="settings-form-col">
+        <!-- Group 1: Upload Security & Formats -->
+        <div class="settings-panel-card">
+          <div class="sp-head">
+            <div class="sp-icon sp-icon-blue"><mat-icon>verified_user</mat-icon></div>
+            <div>
+              <h2>Upload Security &amp; Formats</h2>
+              <p>Enforced on the backend with strict MIME verification and automatic WebP optimization.</p>
+            </div>
+          </div>
+
+          <div class="sp-field-block">
+            <div class="sp-label-row">
+              <label class="sp-label">Maximum Image Size</label>
+              <div class="sp-quick-pills">
+                <button type="button" class="sp-pill" [class.active]="settingsForm.get('max_upload_mb')?.value == 2" (click)="setSettingValue('max_upload_mb', 2)">2 MB</button>
+                <button type="button" class="sp-pill" [class.active]="settingsForm.get('max_upload_mb')?.value == 5" (click)="setSettingValue('max_upload_mb', 5)">5 MB</button>
+                <button type="button" class="sp-pill" [class.active]="settingsForm.get('max_upload_mb')?.value == 10" (click)="setSettingValue('max_upload_mb', 10)">10 MB</button>
+              </div>
+            </div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+              <mat-label>Max Upload Size (MB)</mat-label>
+              <input matInput type="number" formControlName="max_upload_mb" min="1" max="20" />
+              <span matTextSuffix class="sp-suffix">MB</span>
+            </mat-form-field>
+            <span class="sp-help">Recommended: 3–5 MB for fast web &amp; mobile delivery.</span>
+          </div>
+
+          <div class="sp-field-block">
+            <div class="sp-label-row">
+              <label class="sp-label">Accepted Image Formats</label>
+              <span class="sp-count-badge">{{ allowedFormatsList.length }} Enabled</span>
+            </div>
+            <div class="format-toggle-grid">
+              <button
+                type="button"
+                *ngFor="let fmt of allSupportedFormats"
+                class="format-toggle-chip"
+                [class.selected]="isFormatEnabled(fmt)"
+                (click)="toggleFormat(fmt)"
+              >
+                <mat-icon>{{ isFormatEnabled(fmt) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                <span>{{ fmt | uppercase }}</span>
+              </button>
+            </div>
+            <span class="sp-help">Click to toggle formats. SVG is blocked by default to prevent stored XSS.</span>
+          </div>
+        </div>
+
+        <!-- Group 2: Carousel, Analytics & Cache Policy -->
+        <div class="settings-panel-card">
+          <div class="sp-head">
+            <div class="sp-icon sp-icon-indigo"><mat-icon>speed</mat-icon></div>
+            <div>
+              <h2>Carousel, Analytics &amp; Cache Policy</h2>
+              <p>Synchronized runtime defaults for Angular Web and React Native Mobile delivery.</p>
+            </div>
+          </div>
+
+          <div class="sp-two-col">
+            <div class="sp-field-block">
+              <div class="sp-label-row">
+                <label class="sp-label">Autoplay Speed</label>
+                <div class="sp-quick-pills">
+                  <button type="button" class="sp-pill" [class.active]="settingsForm.get('autoplay_interval_ms')?.value == 3000" (click)="setSettingValue('autoplay_interval_ms', 3000)">3s</button>
+                  <button type="button" class="sp-pill" [class.active]="settingsForm.get('autoplay_interval_ms')?.value == 4500" (click)="setSettingValue('autoplay_interval_ms', 4500)">4.5s</button>
+                  <button type="button" class="sp-pill" [class.active]="settingsForm.get('autoplay_interval_ms')?.value == 6000" (click)="setSettingValue('autoplay_interval_ms', 6000)">6s</button>
+                </div>
+              </div>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                <mat-label>Autoplay Interval (ms)</mat-label>
+                <input matInput type="number" formControlName="autoplay_interval_ms" min="2000" max="15000" />
+                <span matTextSuffix class="sp-suffix">ms</span>
+              </mat-form-field>
+              <span class="sp-help">Currently rotates every {{ autoplaySecondsLabel }}.</span>
+            </div>
+
+            <div class="sp-field-block">
+              <div class="sp-label-row">
+                <label class="sp-label">Impression Rule</label>
+                <div class="sp-quick-pills">
+                  <button type="button" class="sp-pill" [class.active]="settingsForm.get('impression_threshold_pct')?.value == 25" (click)="setSettingValue('impression_threshold_pct', 25)">25%</button>
+                  <button type="button" class="sp-pill" [class.active]="settingsForm.get('impression_threshold_pct')?.value == 50" (click)="setSettingValue('impression_threshold_pct', 50)">50%</button>
+                  <button type="button" class="sp-pill" [class.active]="settingsForm.get('impression_threshold_pct')?.value == 75" (click)="setSettingValue('impression_threshold_pct', 75)">75%</button>
+                </div>
+              </div>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+                <mat-label>Visibility Threshold (%)</mat-label>
+                <input matInput type="number" formControlName="impression_threshold_pct" min="10" max="100" />
+                <span matTextSuffix class="sp-suffix">%</span>
+              </mat-form-field>
+              <span class="sp-help">Minimum viewport share before counting a view.</span>
+            </div>
+          </div>
+
+          <div class="sp-field-block">
+            <div class="sp-label-row">
+              <label class="sp-label">Public API Cache TTL</label>
+              <div class="sp-quick-pills">
+                <button type="button" class="sp-pill" [class.active]="settingsForm.get('cache_ttl_seconds')?.value == 30" (click)="setSettingValue('cache_ttl_seconds', 30)">30s</button>
+                <button type="button" class="sp-pill" [class.active]="settingsForm.get('cache_ttl_seconds')?.value == 60" (click)="setSettingValue('cache_ttl_seconds', 60)">1m</button>
+                <button type="button" class="sp-pill" [class.active]="settingsForm.get('cache_ttl_seconds')?.value == 300" (click)="setSettingValue('cache_ttl_seconds', 300)">5m</button>
+                <button type="button" class="sp-pill" [class.active]="settingsForm.get('cache_ttl_seconds')?.value == 900" (click)="setSettingValue('cache_ttl_seconds', 900)">15m</button>
+              </div>
+            </div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+              <mat-label>Cache TTL (seconds)</mat-label>
+              <input matInput type="number" formControlName="cache_ttl_seconds" min="10" max="3600" />
+              <span matTextSuffix class="sp-suffix">sec</span>
+            </mat-form-field>
+            <span class="sp-help">Auto-invalidated in real time via Redis &amp; Socket.IO whenever any banner changes.</span>
+          </div>
+        </div>
+
+        <div class="settings-footer-bar">
+          <button mat-stroked-button type="button" class="sp-btn-reset" (click)="loadSettings()">
+            <mat-icon>refresh</mat-icon> Reset Changes
+          </button>
+          <button mat-flat-button color="primary" type="submit" class="sp-btn-save" [disabled]="settingsForm.invalid || savingSettings">
+            <mat-icon>{{ savingSettings ? 'hourglass_top' : 'save' }}</mat-icon>
+            {{ savingSettings ? 'Saving Policy...' : 'Save Configuration' }}
+          </button>
+        </div>
+      </form>
+
+      <!-- High-Contrast Dark Executive Policy Summary Card (Standalone — no .glass-card conflict) -->
+      <aside class="settings-summary-col">
+        <div class="policy-exec-card">
+          <div class="pe-glow" aria-hidden="true"></div>
+
+          <div class="pe-head">
+            <div class="pe-live-badge">
+              <span class="policy-pulse"></span>
+              <span>LIVE POLICY SUMMARY</span>
+            </div>
+            <span class="pe-shield-chip">
+              <mat-icon>verified</mat-icon> Enforced
+            </span>
+          </div>
+
+          <p class="pe-desc">Real-time snapshot of the rules applied to every upload and storefront request.</p>
+
+          <div class="pe-metrics">
+            <div class="pe-metric-row">
+              <div class="pe-m-left">
+                <mat-icon>cloud_upload</mat-icon>
+                <span>Max Image Payload</span>
+              </div>
+              <strong class="pe-m-val">{{ settingsForm.get('max_upload_mb')?.value || 5 }} MB</strong>
+            </div>
+
+            <div class="pe-metric-row">
+              <div class="pe-m-left">
+                <mat-icon>slideshow</mat-icon>
+                <span>Slide Rotation Speed</span>
+              </div>
+              <strong class="pe-m-val">{{ autoplaySecondsLabel }} / slide</strong>
+            </div>
+
+            <div class="pe-metric-row">
+              <div class="pe-m-left">
+                <mat-icon>visibility</mat-icon>
+                <span>Impression Threshold</span>
+              </div>
+              <strong class="pe-m-val">≥ {{ settingsForm.get('impression_threshold_pct')?.value || 50 }}% visible</strong>
+            </div>
+
+            <div class="pe-metric-row">
+              <div class="pe-m-left">
+                <mat-icon>bolt</mat-icon>
+                <span>Cache TTL Window</span>
+              </div>
+              <strong class="pe-m-val">{{ cacheTtlLabel }}</strong>
+            </div>
+          </div>
+
+          <div class="pe-formats">
+            <span class="pe-f-label">Accepted MIME Formats</span>
+            <div class="pe-f-chips">
+              <span class="pe-f-chip" *ngFor="let fmt of allowedFormatsList">{{ fmt }}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>

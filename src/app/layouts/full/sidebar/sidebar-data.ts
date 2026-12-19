@@ -177,6 +177,21 @@ export const navItems: NavItem[] = [
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // MARKETING MANAGEMENT
+  // ═══════════════════════════════════════════════════════════════════════════
+  {
+    navCap: 'Marketing Management',
+    roles:  [SA, A, BM],
+  },
+  {
+    displayName: 'Banner Management',
+    iconName:    'photo-star',
+    route:       '/marketing/banners',
+    bgcolor:     'primary',
+    roles:       [SA, A, BM],
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // ADMINISTRATION
   // ═══════════════════════════════════════════════════════════════════════════
   {

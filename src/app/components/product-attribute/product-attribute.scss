@@ -743,3 +743,84 @@
   .mobile-segmented-switcher { display: flex; }
   .studio-panel.mobile-hidden { display: none !important; }
 }
+
+/* ── Beginner-Friendly 2-Step Guide Strip ─────────────────────────────── */
+.attr-guide-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 100%);
+  border: 1px solid #c7d2fe;
+}
+
+.ags-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
+
+  strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  span {
+    display: block;
+    font-size: 11.5px;
+    color: #475569;
+  }
+}
+
+.ags-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ags-done .ags-num {
+  background: #059669;
+  transform: scale(1.05);
+}
+
+.ags-arrow {
+  color: #6366f1;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+html.dark .attr-guide-strip {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(129, 140, 248, 0.35);
+
+  .ags-step strong { color: #f8fafc; }
+  .ags-step span { color: #94a3b8; }
+}
+
+@media (max-width: 640px) {
+  .ags-arrow {
+    display: none;
+  }
+  .attr-guide-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+}

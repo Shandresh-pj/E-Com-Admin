@@ -377,6 +377,8 @@ export class FullComponent implements OnInit {
       { id: 59, name: 'Pharmacy POS',     path: '/pharmacy-pos',    icon: 'bi-bag-plus-fill',          webIcon: 'bi-bag-plus-fill',          appIcon: 'point_of_sale',     isActive: true },
       { id: 60, name: 'Stock Approvals',  path: '/stock-approvals', icon: 'bi-patch-check-fill',       webIcon: 'bi-patch-check-fill',       appIcon: 'inventory',         isActive: true },
       { id: 61, name: 'Medicine Expiry',  path: '/medicine-expiry', icon: 'bi-hourglass-bottom',       webIcon: 'bi-hourglass-bottom',       appIcon: 'hourglass_bottom',  isActive: true },
+      // ── Marketing Management — Dynamic Banners (Unified Single Page Hub) ──
+      { id: 62, name: 'Banner Management', path: '/marketing/banners', icon: 'bi-images', webIcon: 'bi-images', appIcon: 'view_carousel', isActive: true },
     ];
 
     if (isSuperAdmin) {
@@ -417,6 +419,10 @@ export class FullComponent implements OnInit {
       {
         navCap: 'Catalog & Products',
         paths: ['/product-attribute',  '/category', '/product', '/units', '/coupons']
+      },
+      {
+        navCap: 'Marketing Management',
+        paths: ['/marketing/banners']
       },
       {
         navCap: 'POS Billing & Hardware',
@@ -634,6 +640,11 @@ export class FullComponent implements OnInit {
     'checkup-list':       'patch-check-fill',
     'clock-exclamation':  'hourglass-bottom',
     'building-warehouse': 'boxes',
+    // Marketing / Banner icons (Material → Bootstrap Icons mapping)
+    view_carousel:        'images',
+    add_photo_alternate:  'plus-square-fill',
+    analytics:            'graph-up-arrow',
+    tune:                 'sliders2',
   };
 
   private mapIcon(icon?: string): string {

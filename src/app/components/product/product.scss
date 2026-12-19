@@ -1370,3 +1370,229 @@ html.dark {
   .btn-action.publish mat-icon { color: #6366f1; }
   .btn-action.restore mat-icon { color: #10b981; }
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   GUIDED STEP-BY-STEP PRODUCT ADD FORM
+   ────────────────────────────────────────────────────────────────────────── */
+.pf-guide-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.pf-guide-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pf-guide-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  text-decoration: none;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: #6366f1;
+    box-shadow: 0 4px 12px -6px rgba(99, 102, 241, 0.4);
+  }
+}
+
+.pf-gp-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.pf-gp-blue .pf-gp-num { background: #2563eb; }
+.pf-gp-indigo .pf-gp-num { background: #4f46e5; }
+.pf-gp-emerald .pf-gp-num { background: #059669; }
+.pf-gp-amber .pf-gp-num { background: #d97706; }
+
+.pf-guide-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.pf-step-card {
+  border-radius: 18px;
+  padding: 20px 22px 12px;
+  margin-bottom: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 24px -18px rgba(15, 23, 42, 0.2);
+  border-top: 3px solid #2563eb;
+  scroll-margin-top: 20px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+  &:focus-within {
+    box-shadow: 0 12px 28px -18px rgba(37, 99, 235, 0.35);
+  }
+}
+
+.pf-accent-blue { border-top-color: #2563eb; }
+.pf-accent-indigo { border-top-color: #4f46e5; }
+.pf-accent-emerald { border-top-color: #059669; }
+.pf-accent-amber { border-top-color: #d97706; }
+
+.pf-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.pf-step-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.pf-accent-blue .pf-step-badge { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+.pf-accent-indigo .pf-step-badge { background: linear-gradient(135deg, #6366f1, #4338ca); }
+.pf-accent-emerald .pf-step-badge { background: linear-gradient(135deg, #10b981, #047857); }
+.pf-accent-amber .pf-step-badge { background: linear-gradient(135deg, #f59e0b, #b45309); }
+
+.pf-step-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.pf-step-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.pf-unit-head {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pf-mini-help {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+html.dark {
+  .pf-guide-bar {
+    background: rgba(30, 41, 59, 0.7);
+    border-color: rgba(148, 163, 184, 0.2);
+  }
+  .pf-guide-pill {
+    background: #1e293b;
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #e2e8f0;
+  }
+  .pf-step-card {
+    background: rgba(15, 23, 42, 0.75);
+    border-color: rgba(148, 163, 184, 0.2);
+  }
+  .pf-step-head {
+    border-bottom-color: rgba(148, 163, 184, 0.16);
+  }
+  .pf-step-title {
+    color: #f8fafc;
+  }
+  .pf-step-sub,
+  .pf-mini-help,
+  .pf-guide-hint {
+    color: #94a3b8;
+  }
+}
+
+@media (max-width: 600px) {
+  .pf-step-card {
+    padding: 16px 14px 8px;
+  }
+  .pf-guide-pills {
+    width: 100%;
+  }
+  .pf-guide-pill {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
+  }
+}
+
+/* Executive polish & subtle motion across Products list + form */
+@keyframes pfRiseIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.psh-chip {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.28);
+  }
+}
+
+.pf-step-card {
+  animation: pfRiseIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  &:nth-of-type(2) { animation-delay: 40ms; }
+  &:nth-of-type(3) { animation-delay: 80ms; }
+  &:nth-of-type(4) { animation-delay: 120ms; }
+}
+
+.psh-filter {
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.75);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+html.dark .psh-filter {
+  background: rgba(30, 41, 59, 0.5);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+@media (max-width: 768px) {
+  .psh-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .psh-filter {
+    padding: 10px 12px;
+  }
+}

@@ -626,4 +626,60 @@ export const ComponentsRoutes: Routes = [
       urls: [{ title: 'Pharmacy', url: '/medicine-expiry' }, { title: 'Expiry Management', url: '/medicine-expiry' }]
     }
   },
+  // ─── Marketing Management — Dynamic Banners (Unified Single Page Hub) ────
+  {
+    path: 'marketing/banners',
+    loadComponent: () =>
+      import('./banner-management/banner-hub.component').then(m => m.BannerHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'banners',
+      title: 'Banner Management',
+      urls: [{ title: 'Marketing', url: '/marketing/banners' }, { title: 'Banners', url: '/marketing/banners' }]
+    }
+  },
+  {
+    path: 'marketing/banners/create',
+    loadComponent: () =>
+      import('./banner-management/banner-hub.component').then(m => m.BannerHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'editor',
+      title: 'Banner Management',
+      urls: [{ title: 'Marketing', url: '/marketing/banners' }, { title: 'Create Banner', url: '/marketing/banners/create' }]
+    }
+  },
+  {
+    path: 'marketing/banners/edit/:id',
+    loadComponent: () =>
+      import('./banner-management/banner-hub.component').then(m => m.BannerHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'editor',
+      title: 'Banner Management',
+      urls: [{ title: 'Marketing', url: '/marketing/banners' }, { title: 'Edit Banner', url: '/marketing/banners' }]
+    }
+  },
+  {
+    path: 'marketing/banners/analytics',
+    loadComponent: () =>
+      import('./banner-management/banner-hub.component').then(m => m.BannerHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'analytics',
+      title: 'Banner Management',
+      urls: [{ title: 'Marketing', url: '/marketing/banners' }, { title: 'Analytics', url: '/marketing/banners/analytics' }]
+    }
+  },
+  {
+    path: 'marketing/banners/settings',
+    loadComponent: () =>
+      import('./banner-management/banner-hub.component').then(m => m.BannerHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'settings',
+      title: 'Banner Management',
+      urls: [{ title: 'Marketing', url: '/marketing/banners' }, { title: 'Settings', url: '/marketing/banners/settings' }]
+    }
+  },
 ];

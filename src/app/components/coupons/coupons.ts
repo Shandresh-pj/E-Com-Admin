@@ -133,8 +133,8 @@ export class Coupons implements OnInit {
           return {
             ...c,
             _discountStr,
-            _startDateStr:    c.start_date  ? new Date(c.start_date).toLocaleDateString()  : 'Immediate',
-            _expiryStr:       c.expiry_date ? new Date(c.expiry_date).toLocaleDateString() : 'No Expiry',
+            _startDateStr:    c.start_date  ? (formatDateDDMMYYYY(c.start_date) || 'Immediate')  : 'Immediate',
+            _expiryStr:       c.expiry_date ? (formatDateDDMMYYYY(c.expiry_date) || 'No Expiry') : 'No Expiry',
             _usageStr:        `${c.usage_count || 0} / ${c.usage_limit ?? '∞'}`,
             _perUserLimitStr: c.per_user_limit ? `${c.per_user_limit} / user` : 'No Limit',
           };

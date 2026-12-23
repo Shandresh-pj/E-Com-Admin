@@ -2,8 +2,8 @@ export const environment = {
   production: true,
   // ─── Backend API ───────────────────────────────────────────────────────────
   // Set this to your Render backend URL. Must NOT have a trailing slash.
-  apiUrl: 'https://new-e-commerce-backend-xt4w.onrender.com/api',
-  socketUrl: 'https://new-e-commerce-backend-xt4w.onrender.com',
+  apiUrl: 'https://prod.svkdthworld.shop/api/v1/pjsv',
+  socketUrl: 'https://prod.svkdthworld.shop',
   appName: 'SVK E-Commerce',
   // ─── AI ──────────────────────────────────────────────────────────────────
   geminiApiKey: '', // Set in deployment — never commit to Git

@@ -2,7 +2,7 @@ export const environment = {
   production: true,
   // ─── Backend API ───────────────────────────────────────────────────────────
   // Set this to your Render backend URL. Must NOT have a trailing slash.
-  apiUrl: 'https://prod.svkdthworld.shop/api/v1/pjsv',
+  apiUrl: 'https://prod.svkdthworld.shop/api',
   socketUrl: 'https://prod.svkdthworld.shop',
   appName: 'SVK E-Commerce',
   // ─── AI ──────────────────────────────────────────────────────────────────

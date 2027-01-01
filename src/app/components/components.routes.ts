@@ -682,4 +682,82 @@ export const ComponentsRoutes: Routes = [
       urls: [{ title: 'Marketing', url: '/marketing/banners' }, { title: 'Settings', url: '/marketing/banners/settings' }]
     }
   },
+  // ─── DTH Hub Management (Unified Admin Console) ──────────────────────────
+  {
+    path: 'dth-hub',
+    loadComponent: () =>
+      import('./dth-hub/dth-hub.component').then(m => m.DthHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'overview',
+      title: 'DTH Hub',
+      urls: [{ title: 'DTH Hub', url: '/dth-hub' }]
+    }
+  },
+  {
+    path: 'dth-hub/dealers',
+    loadComponent: () =>
+      import('./dth-hub/dth-hub.component').then(m => m.DthHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'dealers',
+      title: 'DTH Dealers',
+      urls: [{ title: 'DTH Hub', url: '/dth-hub' }, { title: 'Dealers', url: '/dth-hub/dealers' }]
+    }
+  },
+  {
+    path: 'dth-hub/connections',
+    loadComponent: () =>
+      import('./dth-hub/dth-hub.component').then(m => m.DthHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'connections',
+      title: 'DTH Connections',
+      urls: [{ title: 'DTH Hub', url: '/dth-hub' }, { title: 'Connections', url: '/dth-hub/connections' }]
+    }
+  },
+  {
+    path: 'dth-hub/transactions',
+    loadComponent: () =>
+      import('./dth-hub/dth-hub.component').then(m => m.DthHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'transactions',
+      title: 'DTH Transactions',
+      urls: [{ title: 'DTH Hub', url: '/dth-hub' }, { title: 'Transactions', url: '/dth-hub/transactions' }]
+    }
+  },
+  {
+    path: 'dth-hub/tickets',
+    loadComponent: () =>
+      import('./dth-hub/dth-hub.component').then(m => m.DthHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'tickets',
+      title: 'DTH Tickets',
+      urls: [{ title: 'DTH Hub', url: '/dth-hub' }, { title: 'Tickets', url: '/dth-hub/tickets' }]
+    }
+  },
+  {
+    path: 'dth-hub/catalog',
+    loadComponent: () =>
+      import('./dth-hub/dth-hub.component').then(m => m.DthHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'catalog',
+      title: 'DTH Packs & Channels',
+      urls: [{ title: 'DTH Hub', url: '/dth-hub' }, { title: 'Catalog', url: '/dth-hub/catalog' }]
+    }
+  },
+  {
+    path: 'dth-hub/lookup',
+    loadComponent: () =>
+      import('./dth-hub/dth-hub.component').then(m => m.DthHubComponent),
+    canActivate: [RoleGuard],
+    data: {
+      tab: 'lookup',
+      title: 'DTH Lookup & Status',
+      urls: [{ title: 'DTH Hub', url: '/dth-hub' }, { title: 'Lookup & Status', url: '/dth-hub/lookup' }]
+    }
+  },
 ];

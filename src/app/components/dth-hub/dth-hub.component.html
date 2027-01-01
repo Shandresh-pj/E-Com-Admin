@@ -1,0 +1,959 @@
+<div class="dth-hub-page">
+  <!-- Header -->
+  <div class="hub-header">
+    <div class="hub-header-main">
+      <div class="hub-icon-badge" aria-hidden="true">
+        <mat-icon>satellite_alt</mat-icon>
+      </div>
+      <div>
+        <h2 class="hub-title">DTH Hub Management</h2>
+        <p class="hub-subtitle">
+          Full CRUD management for dealers, subscribers, wallets, recharges, payments, tickets &amp; combo pack catalog.
+        </p>
+      </div>
+    </div>
+    <button mat-stroked-button color="primary" class="hub-refresh-btn" (click)="refreshAll()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      <span>Refresh</span>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="hub-tabs">
+    <button class="tab-btn" [class.active]="activeTab === 'overview'" (click)="switchTab('overview')">
+      <mat-icon>dashboard</mat-icon> Overview
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'dealers'" (click)="switchTab('dealers')">
+      <mat-icon>storefront</mat-icon> Dealers
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'connections'" (click)="switchTab('connections')">
+      <mat-icon>tv</mat-icon> Connections
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'transactions'" (click)="switchTab('transactions')">
+      <mat-icon>receipt_long</mat-icon> Transactions
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'tickets'" (click)="switchTab('tickets')">
+      <mat-icon>support_agent</mat-icon> Tickets
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'catalog'" (click)="switchTab('catalog')">
+      <mat-icon>layers</mat-icon> Packs &amp; Channels
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'lookup'" (click)="switchTab('lookup')">
+      <mat-icon>manage_search</mat-icon> Lookup &amp; Status
+    </button>
+  </div>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate" class="mb-3"></mat-progress-bar>
+
+  <!-- TAB 1: OVERVIEW -->
+  <div *ngIf="activeTab === 'overview'">
+    <div class="kpi-grid" *ngIf="overview">
+      <mat-card class="kpi-card clickable" (click)="switchTab('dealers')">
+        <div class="kpi-top">
+          <span class="kpi-label">DTH Dealers</span>
+          <span class="kpi-icon info"><mat-icon>storefront</mat-icon></span>
+        </div>
+        <span class="kpi-value">{{ overview.totalDealers }}</span>
+      </mat-card>
+      <mat-card class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">DTH Customers</span>
+          <span class="kpi-icon primary"><mat-icon>groups</mat-icon></span>
+        </div>
+        <span class="kpi-value">{{ overview.totalCustomers }}</span>
+      </mat-card>
+      <mat-card class="kpi-card clickable" (click)="switchTab('connections')">
+        <div class="kpi-top">
+          <span class="kpi-label">Linked Connections</span>
+          <span class="kpi-icon info"><mat-icon>tv</mat-icon></span>
+        </div>
+        <span class="kpi-value">{{ overview.totalConnections }}</span>
+      </mat-card>
+      <mat-card class="kpi-card clickable" (click)="switchTab('dealers')">
+        <div class="kpi-top">
+          <span class="kpi-label">Dealer Wallet Float</span>
+          <span class="kpi-icon primary"><mat-icon>account_balance_wallet</mat-icon></span>
+        </div>
+        <span class="kpi-value">₹{{ overview.totalWalletFloat | number:'1.2-2' }}</span>
+      </mat-card>
+      <mat-card class="kpi-card clickable" (click)="switchTab('transactions')">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Recharge Volume</span>
+          <span class="kpi-icon success"><mat-icon>currency_rupee</mat-icon></span>
+        </div>
+        <span class="kpi-value">₹{{ overview.totalVolume | number:'1.2-2' }}</span>
+      </mat-card>
+      <mat-card class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Commission Paid</span>
+          <span class="kpi-icon success"><mat-icon>trending_up</mat-icon></span>
+        </div>
+        <span class="kpi-value accent">₹{{ overview.totalCommissionPaid | number:'1.2-2' }}</span>
+      </mat-card>
+      <mat-card class="kpi-card clickable" (click)="switchTab('tickets')">
+        <div class="kpi-top">
+          <span class="kpi-label">Open / In-Progress Tickets</span>
+          <span class="kpi-icon warn"><mat-icon>support_agent</mat-icon></span>
+        </div>
+        <span class="kpi-value warn">{{ overview.tickets.open + overview.tickets.inProgress }}</span>
+      </mat-card>
+      <mat-card class="kpi-card clickable" (click)="switchTab('catalog')">
+        <div class="kpi-top">
+          <span class="kpi-label">Active Catalog</span>
+          <span class="kpi-icon primary"><mat-icon>layers</mat-icon></span>
+        </div>
+        <span class="kpi-value">{{ overview.catalog.activePacks }} / {{ overview.catalog.activeChannels }}</span>
+        <span class="kpi-hint">Packs / Channels</span>
+      </mat-card>
+    </div>
+
+    <div class="overview-grid" *ngIf="overview">
+      <mat-card class="panel-card">
+        <h3>Operator Breakdown</h3>
+        <div *ngIf="overview.operatorBreakdown.length === 0" class="empty-msg">No connections yet.</div>
+        <div class="op-row" *ngFor="let op of overview.operatorBreakdown">
+          <span class="op-name">{{ op.name }}</span>
+          <span class="op-count">{{ op.count }} connections</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="panel-card">
+        <h3>Recent Transactions</h3>
+        <div *ngIf="overview.recentTransactions.length === 0" class="empty-msg">No DTH transactions yet.</div>
+        <div class="tx-mini" *ngFor="let tx of overview.recentTransactions">
+          <div>
+            <div class="tx-mini-title">{{ tx.title }}</div>
+            <div class="tx-mini-sub">{{ tx.referenceId }} · {{ operatorLabel(tx.operatorId) }} · {{ tx.subscriberId }}</div>
+          </div>
+          <div class="tx-mini-right">
+            <strong>₹{{ tx.amount | number:'1.2-2' }}</strong>
+            <span class="sim-chip" *ngIf="tx.isSimulated">SIM</span>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- TAB 2: DEALERS -->
+  <div *ngIf="activeTab === 'dealers'">
+    <mat-card class="panel-card">
+      <div class="toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search shop, dealer ID, owner or email</mat-label>
+          <input matInput [(ngModel)]="dealerSearch" (keyup.enter)="loadDealers()" />
+        </mat-form-field>
+        <button mat-flat-button color="primary" (click)="loadDealers()">Search</button>
+        <button mat-flat-button color="accent" (click)="toggleCreateDealer()">
+          <mat-icon>add</mat-icon>
+          {{ showCreateDealerForm ? 'Close Form' : 'New Dealer' }}
+        </button>
+      </div>
+
+      <!-- Create Dealer Form -->
+      <div class="adjust-box" *ngIf="showCreateDealerForm">
+        <strong>Create DTH Dealer Account</strong>
+        <div class="form-grid mt-2">
+          <mat-form-field appearance="outline"><mat-label>Owner Name *</mat-label><input matInput [(ngModel)]="newDealerForm.name" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Email *</mat-label><input matInput type="email" [(ngModel)]="newDealerForm.email" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Password *</mat-label><input matInput type="password" [(ngModel)]="newDealerForm.password" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Mobile</mat-label><input matInput [(ngModel)]="newDealerForm.mobilenumber" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Shop / Agency Name *</mat-label><input matInput [(ngModel)]="newDealerForm.shopName" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Commission Rate (0-0.25)</mat-label><input matInput type="number" step="0.005" min="0" max="0.25" [(ngModel)]="newDealerForm.commissionRate" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Opening Wallet (₹)</mat-label><input matInput type="number" min="0" [(ngModel)]="newDealerForm.initialWalletBalance" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Address</mat-label><input matInput [(ngModel)]="newDealerForm.address" /></mat-form-field>
+        </div>
+        <div class="form-actions">
+          <button mat-flat-button color="primary" (click)="submitCreateDealer()">Create Dealer</button>
+          <button mat-stroked-button (click)="showCreateDealerForm = false">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Edit Dealer Form -->
+      <div class="adjust-box" *ngIf="editingDealerProfile">
+        <strong>Edit Dealer: {{ editingDealerProfile.shopName }} ({{ editingDealerProfile.dealerId }})</strong>
+        <div class="form-grid mt-2">
+          <mat-form-field appearance="outline"><mat-label>Shop / Agency Name</mat-label><input matInput [(ngModel)]="editDealerForm.shopName" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Owner Name</mat-label><input matInput [(ngModel)]="editDealerForm.ownerName" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Mobile</mat-label><input matInput [(ngModel)]="editDealerForm.mobilenumber" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Commission Rate (0-0.25)</mat-label><input matInput type="number" step="0.005" min="0" max="0.25" [(ngModel)]="editDealerForm.commissionRate" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Account Status</mat-label>
+            <mat-select [(ngModel)]="editDealerForm.isActive">
+              <mat-option [value]="true">Active</mat-option>
+              <mat-option [value]="false">Inactive</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="form-actions">
+          <button mat-flat-button color="primary" (click)="submitEditDealer()">Save Changes</button>
+          <button mat-stroked-button (click)="editingDealerProfile = null">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Inline wallet adjustment panel -->
+      <div class="adjust-box" *ngIf="adjustingDealer">
+        <strong>Adjust Wallet: {{ adjustingDealer.shopName }} ({{ adjustingDealer.dealerId }})</strong>
+        <div class="adjust-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Amount (+ credit / - debit)</mat-label>
+            <input matInput type="number" [(ngModel)]="walletAdjustAmount" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>Audit Reason</mat-label>
+            <input matInput [(ngModel)]="walletAdjustReason" placeholder="e.g. Manual NEFT deposit #12345" />
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="submitWalletAdjust()">Apply</button>
+          <button mat-stroked-button (click)="adjustingDealer = null">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Dealer Wallet Ledger -->
+      <div class="adjust-box" *ngIf="ledgerDealer">
+        <div class="panel-header-inline">
+          <strong>Wallet Ledger: {{ ledgerDealer.shopName }} ({{ ledgerDealer.dealerId }})</strong>
+          <button mat-stroked-button (click)="ledgerDealer = null">Close</button>
+        </div>
+        <div *ngIf="!loading && walletLedger.length === 0" class="empty-msg">No wallet transactions recorded yet.</div>
+        <div class="catalog-row" *ngFor="let wl of walletLedger">
+          <div>
+            <strong>{{ wl.type }} · {{ wl.referenceId }}</strong>
+            <div class="muted">{{ wl.description }} · {{ wl.createdAt | date:'medium' }}</div>
+          </div>
+          <div class="tx-mini-right">
+            <strong [class.text-success]="wl.amount >= 0" [class.text-danger]="wl.amount < 0">
+              {{ wl.amount >= 0 ? '+' : '' }}₹{{ wl.amount | number:'1.2-2' }}
+            </strong>
+            <span class="muted">Bal: ₹{{ wl.balanceAfter | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #dealerIdTpl let-d><code>{{ d.dealerId }}</code></ng-template>
+      <ng-template #dealerOwnerTpl let-d>{{ d.ownerName }}<div class="muted">{{ d.email }}</div></ng-template>
+      <ng-template #dealerCommissionTpl let-d>
+        <span *ngIf="editingDealerId !== d.id">{{ (d.commissionRate * 100) | number:'1.1-2' }}%</span>
+        <div *ngIf="editingDealerId === d.id" class="inline-edit">
+          <input type="number" step="0.1" min="0" max="25" [(ngModel)]="commissionDraftPct" class="mini-input" />
+          <button mat-icon-button color="primary" (click)="saveCommission(d)"><mat-icon>check</mat-icon></button>
+          <button mat-icon-button (click)="editingDealerId = null"><mat-icon>close</mat-icon></button>
+        </div>
+      </ng-template>
+      <ng-template #dealerTodayTpl let-d>{{ d.todayRecharges }} tx · ₹{{ d.todayVolume | number:'1.0-0' }}</ng-template>
+      <ng-template #dealerActionsTpl let-d>
+        <button mat-icon-button class="btn-action primary" matTooltip="Commission Rate" (click)="startEditCommission(d)"><mat-icon>percent</mat-icon></button>
+        <button mat-icon-button class="btn-action view" matTooltip="Adjust Wallet" (click)="openWalletAdjust(d)"><mat-icon>account_balance_wallet</mat-icon></button>
+        <button mat-icon-button class="btn-action primary" matTooltip="Wallet Ledger" (click)="openWalletLedger(d)"><mat-icon>receipt_long</mat-icon></button>
+      </ng-template>
+
+      <app-mat-table
+        [columns]="dealerTableColumns"
+        [tableData]="dealers"
+        [isLoading]="loading"
+        [showSearch]="true"
+        [enableExport]="true"
+        [showAction]="true"
+        [showEdit]="true"
+        [showDelete]="true"
+        [customTemplates]="{
+          dealerId: dealerIdTpl,
+          ownerName: dealerOwnerTpl,
+          commissionRate: dealerCommissionTpl,
+          todayVolume: dealerTodayTpl
+        }"
+        [customActionTemplate]="dealerActionsTpl"
+        (editClick)="openEditDealer($event)"
+        (deleteClick)="deleteDealer($event)">
+      </app-mat-table>
+    </mat-card>
+  </div>
+
+  <!-- TAB 3: CONNECTIONS -->
+  <div *ngIf="activeTab === 'connections'">
+    <mat-card class="panel-card">
+      <div class="toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search subscriber ID, nickname, owner</mat-label>
+          <input matInput [(ngModel)]="connectionSearch" (keyup.enter)="loadConnections()" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Operator</mat-label>
+          <mat-select [(ngModel)]="connectionOperator" (selectionChange)="loadConnections()">
+            <mat-option *ngFor="let op of operators" [value]="op.id">{{ op.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary" (click)="loadConnections()">Filter</button>
+        <button mat-flat-button color="accent" (click)="openCreateConnection()">
+          <mat-icon>add</mat-icon> New Connection
+        </button>
+      </div>
+
+      <!-- Create / Edit Connection Form -->
+      <div class="adjust-box" *ngIf="showConnectionForm">
+        <strong>{{ editingConnectionDbId ? 'Edit DTH Connection' : 'Create DTH Connection' }}</strong>
+        <div class="form-grid mt-2">
+          <mat-form-field appearance="outline" *ngIf="!editingConnectionDbId">
+            <mat-label>Owner User *</mat-label>
+            <mat-select [(ngModel)]="connectionForm.userId">
+              <mat-option *ngFor="let u of dthUsers" [value]="u.id">{{ u.name }} ({{ u.userType }})</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Nickname *</mat-label><input matInput [(ngModel)]="connectionForm.nickname" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Operator *</mat-label>
+            <mat-select [(ngModel)]="connectionForm.operatorId">
+              <mat-option *ngFor="let op of selectableOperators" [value]="op.id">{{ op.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Subscriber ID (9-11 digits) *</mat-label><input matInput [(ngModel)]="connectionForm.subscriberId" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Active Pack</mat-label>
+            <mat-select [(ngModel)]="connectionForm.activePackId">
+              <mat-option *ngFor="let p of packs" [value]="p.code">{{ p.name }} ({{ p.code }})</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Box Status</mat-label>
+            <mat-select [(ngModel)]="connectionForm.boxStatus">
+              <mat-option *ngFor="let s of boxStatuses" [value]="s">{{ s }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Balance (₹)</mat-label><input matInput type="number" min="0" [(ngModel)]="connectionForm.balance" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Monthly Burn (₹)</mat-label><input matInput type="number" min="0" [(ngModel)]="connectionForm.monthlyBurn" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Signal Quality %</mat-label><input matInput type="number" min="0" max="100" [(ngModel)]="connectionForm.signalQuality" /></mat-form-field>
+        </div>
+        <div class="form-actions">
+          <mat-checkbox [(ngModel)]="connectionForm.autoPay">Auto-Pay Enabled</mat-checkbox>
+          <button mat-flat-button color="primary" (click)="submitConnectionForm()">
+            {{ editingConnectionDbId ? 'Update Connection' : 'Create Connection' }}
+          </button>
+          <button mat-stroked-button (click)="closeConnectionForm()">Cancel</button>
+        </div>
+      </div>
+
+      <ng-template #connSubTpl let-c><strong>{{ c.nickname }}</strong><div class="muted">{{ c.subscriberId }}</div></ng-template>
+      <ng-template #connOwnerTpl let-c>{{ c.ownerName }}<div class="muted">{{ c.ownerType }} · {{ c.ownerEmail }}</div></ng-template>
+      <ng-template #connPackTpl let-c>{{ c.activePackId }}<div class="muted">₹{{ c.monthlyBurn }}/mo</div></ng-template>
+      <ng-template #connActionsTpl let-c>
+        <button mat-icon-button class="btn-action view" matTooltip="Refresh Signal" (click)="refreshSignal(c)">
+          <mat-icon>settings_input_antenna</mat-icon>
+        </button>
+      </ng-template>
+
+      <app-mat-table
+        [columns]="connectionTableColumns"
+        [tableData]="connections"
+        [isLoading]="loading"
+        [showSearch]="true"
+        [enableExport]="true"
+        [showAction]="true"
+        [showEdit]="true"
+        [showDelete]="true"
+        [customTemplates]="{
+          nickname: connSubTpl,
+          ownerName: connOwnerTpl,
+          activePackId: connPackTpl
+        }"
+        [customActionTemplate]="connActionsTpl"
+        (editClick)="openEditConnection($event)"
+        (deleteClick)="deleteConnection($event)">
+      </app-mat-table>
+    </mat-card>
+  </div>
+
+  <!-- TAB 4: TRANSACTIONS & PAYMENTS -->
+  <div *ngIf="activeTab === 'transactions'">
+    <div class="sub-switch">
+      <button mat-flat-button [color]="txView === 'transactions' ? 'primary' : undefined" (click)="switchTxView('transactions')">
+        Transactions ({{ transactions.length }})
+      </button>
+      <button mat-flat-button [color]="txView === 'payments' ? 'primary' : undefined" (click)="switchTxView('payments')">
+        Gateway Payments ({{ payments.length }})
+      </button>
+    </div>
+
+    <mat-card class="panel-card" *ngIf="txView === 'transactions'">
+      <div class="toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search reference, subscriber, email</mat-label>
+          <input matInput [(ngModel)]="txSearch" (keyup.enter)="loadTransactions()" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Type</mat-label>
+          <mat-select [(ngModel)]="txType" (selectionChange)="loadTransactions()">
+            <mat-option value="all">All</mat-option>
+            <mat-option value="recharge">Recharge</mat-option>
+            <mat-option value="pack_change">Pack Change</mat-option>
+            <mat-option value="addon">Add-on</mat-option>
+            <mat-option value="refund">Refund</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Operator</mat-label>
+          <mat-select [(ngModel)]="txOperator" (selectionChange)="loadTransactions()">
+            <mat-option *ngFor="let op of operators" [value]="op.id">{{ op.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary" (click)="loadTransactions()">Filter</button>
+      </div>
+
+      <ng-template #txRefTpl let-t>
+        <code>{{ t.referenceId }}</code>
+        <span class="sim-chip" *ngIf="t.isSimulated">SIM</span>
+      </ng-template>
+      <ng-template #txSubTpl let-t>{{ t.connectionName }}<div class="muted">{{ operatorLabel(t.operatorId) }} · {{ t.subscriberId }}</div></ng-template>
+      <ng-template #txActionsTpl let-t>
+        <button mat-icon-button class="btn-action primary" matTooltip="Mark Success" *ngIf="t.status !== 'Success'" (click)="updateTxStatus(t, 'Success')">
+          <mat-icon>check_circle</mat-icon>
+        </button>
+        <button mat-icon-button class="btn-action delete" matTooltip="Mark Failed" *ngIf="t.status !== 'Failed'" (click)="updateTxStatus(t, 'Failed')">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </ng-template>
+
+      <app-mat-table
+        [columns]="txTableColumns"
+        [tableData]="transactions"
+        [isLoading]="loading"
+        [showSearch]="true"
+        [enableExport]="true"
+        [showAction]="true"
+        [showEdit]="false"
+        [showDelete]="true"
+        [customTemplates]="{
+          referenceId: txRefTpl,
+          connectionName: txSubTpl
+        }"
+        [customActionTemplate]="txActionsTpl"
+        (deleteClick)="deleteTransaction($event)">
+      </app-mat-table>
+    </mat-card>
+
+    <mat-card class="panel-card" *ngIf="txView === 'payments'">
+      <div class="toolbar">
+        <mat-form-field appearance="outline">
+          <mat-label>Payment Status</mat-label>
+          <mat-select [(ngModel)]="paymentStatusFilter" (selectionChange)="loadPayments()">
+            <mat-option value="all">All</mat-option>
+            <mat-option value="created">Created</mat-option>
+            <mat-option value="verified">Verified</mat-option>
+            <mat-option value="failed">Failed</mat-option>
+            <mat-option value="refunded">Refunded</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary" (click)="loadPayments()">Filter</button>
+      </div>
+
+      <ng-template #payRefTpl let-p><code>{{ p.referenceId || ('#' + p.id) }}</code></ng-template>
+      <ng-template #payUserTpl let-p>{{ p.userName }}<div class="muted">{{ p.userEmail }}</div></ng-template>
+      <ng-template #payGatewayTpl let-p>
+        <div class="muted" *ngIf="p.razorpayOrderId">Ord: {{ p.razorpayOrderId }}</div>
+        <div class="muted" *ngIf="p.razorpayPaymentId">Pay: {{ p.razorpayPaymentId }}</div>
+        <span class="muted" *ngIf="!p.razorpayOrderId && !p.razorpayPaymentId">—</span>
+      </ng-template>
+
+      <app-mat-table
+        [columns]="paymentTableColumns"
+        [tableData]="payments"
+        [isLoading]="loading"
+        [showSearch]="true"
+        [enableExport]="true"
+        [showAction]="false"
+        [customTemplates]="{
+          referenceId: payRefTpl,
+          userName: payUserTpl,
+          razorpayOrderId: payGatewayTpl
+        }">
+      </app-mat-table>
+    </mat-card>
+  </div>
+
+  <!-- TAB 5: TICKETS -->
+  <div *ngIf="activeTab === 'tickets'">
+    <mat-card class="panel-card">
+      <div class="toolbar">
+        <mat-form-field appearance="outline">
+          <mat-label>Status Filter</mat-label>
+          <mat-select [(ngModel)]="ticketStatusFilter" (selectionChange)="loadTickets()">
+            <mat-option value="all">All</mat-option>
+            <mat-option value="Open">Open</mat-option>
+            <mat-option value="In Progress">In Progress</mat-option>
+            <mat-option value="Resolved">Resolved</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="accent" (click)="openCreateTicket()">
+          <mat-icon>add</mat-icon> New Ticket
+        </button>
+      </div>
+
+      <!-- Create / Edit Ticket Form -->
+      <div class="adjust-box" *ngIf="showTicketForm">
+        <strong>{{ editingTicketCode ? ('Edit Ticket ' + editingTicketCode) : 'Create Support Ticket' }}</strong>
+        <div class="form-grid mt-2">
+          <mat-form-field appearance="outline" *ngIf="!editingTicketCode">
+            <mat-label>User *</mat-label>
+            <mat-select [(ngModel)]="ticketForm.userId">
+              <mat-option *ngFor="let u of dthUsers" [value]="u.id">{{ u.name }} ({{ u.userType }})</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" *ngIf="!editingTicketCode">
+            <mat-label>Connection (Optional)</mat-label>
+            <mat-select [(ngModel)]="ticketForm.connectionId">
+              <mat-option [value]="undefined">General DTH Support</mat-option>
+              <mat-option *ngFor="let c of connections" [value]="c.dbId">{{ c.nickname }} ({{ c.subscriberId }})</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Category *</mat-label><input matInput [(ngModel)]="ticketForm.category" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select [(ngModel)]="ticketForm.status">
+              <mat-option *ngFor="let st of ticketStatuses" [value]="st">{{ st }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>ETA / Resolution Note</mat-label><input matInput [(ngModel)]="ticketForm.etaText" placeholder="e.g. Within 2 hours" /></mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Description *</mat-label>
+          <textarea matInput rows="2" [(ngModel)]="ticketForm.description"></textarea>
+        </mat-form-field>
+        <div class="form-actions">
+          <button mat-flat-button color="primary" (click)="submitTicketForm()">
+            {{ editingTicketCode ? 'Update Ticket' : 'Create Ticket' }}
+          </button>
+          <button mat-stroked-button (click)="closeTicketForm()">Cancel</button>
+        </div>
+      </div>
+
+      <ng-template #ticketCodeTpl let-tk><code>{{ tk.id }}</code></ng-template>
+      <ng-template #ticketUserTpl let-tk>{{ tk.userName }}<div class="muted">{{ tk.connectionName }} · {{ tk.userEmail }}</div></ng-template>
+      <ng-template #ticketDescTpl let-tk><span class="desc-cell">{{ tk.description }}</span></ng-template>
+      <ng-template #ticketActionsTpl let-tk>
+        <button mat-icon-button class="btn-action view" matTooltip="Reopen" *ngIf="tk.status !== 'Open'" (click)="setTicketStatus(tk, 'Open')">
+          <mat-icon>replay</mat-icon>
+        </button>
+        <button mat-icon-button class="btn-action primary" matTooltip="Mark In Progress" *ngIf="tk.status !== 'In Progress'" (click)="setTicketStatus(tk, 'In Progress')">
+          <mat-icon>hourglass_top</mat-icon>
+        </button>
+        <button mat-icon-button class="btn-action primary" matTooltip="Resolve" *ngIf="tk.status !== 'Resolved'" (click)="setTicketStatus(tk, 'Resolved')">
+          <mat-icon>task_alt</mat-icon>
+        </button>
+      </ng-template>
+
+      <app-mat-table
+        [columns]="ticketTableColumns"
+        [tableData]="tickets"
+        [isLoading]="loading"
+        [showSearch]="true"
+        [enableExport]="true"
+        [showAction]="true"
+        [showEdit]="true"
+        [showDelete]="true"
+        [customTemplates]="{
+          id: ticketCodeTpl,
+          userName: ticketUserTpl,
+          description: ticketDescTpl
+        }"
+        [customActionTemplate]="ticketActionsTpl"
+        (editClick)="openEditTicket($event)"
+        (deleteClick)="deleteTicket($event)">
+      </app-mat-table>
+    </mat-card>
+  </div>
+
+  <!-- TAB 6: PACKS & CHANNELS -->
+  <div *ngIf="activeTab === 'catalog'">
+    <div class="sub-switch">
+      <button mat-flat-button [color]="catalogView === 'packs' ? 'primary' : undefined" (click)="catalogView = 'packs'">
+        Combo Packs ({{ packs.length }})
+      </button>
+      <button mat-flat-button [color]="catalogView === 'channels' ? 'primary' : undefined" (click)="catalogView = 'channels'">
+        A-la-Carte Channels ({{ channels.length }})
+      </button>
+    </div>
+
+    <div class="catalog-grid" *ngIf="catalogView === 'packs'">
+      <mat-card class="panel-card">
+        <h3>{{ editingPackId ? 'Edit Combo Pack' : 'Create Combo Pack' }}</h3>
+        <div class="form-grid">
+          <mat-form-field appearance="outline"><mat-label>Code *</mat-label><input matInput [(ngModel)]="packForm.code" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Name *</mat-label><input matInput [(ngModel)]="packForm.name" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Monthly Price (₹) *</mat-label><input matInput type="number" min="0" [(ngModel)]="packForm.monthlyPrice" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Language *</mat-label><input matInput [(ngModel)]="packForm.language" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Channels *</mat-label><input matInput type="number" min="0" [(ngModel)]="packForm.channelCount" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>HD Count *</mat-label><input matInput type="number" min="0" [(ngModel)]="packForm.hdCount" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Tag</mat-label><input matInput [(ngModel)]="packForm.tag" placeholder="e.g. Popular" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Badge Color</mat-label><input matInput [(ngModel)]="packForm.badgeColor" placeholder="#2563EB" /></mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Included Channels</mat-label>
+          <mat-select [(ngModel)]="packForm.includedChannelIds" multiple>
+            <mat-option *ngFor="let ch of channels" [value]="ch.code">Ch {{ ch.channelNumber }} · {{ ch.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Highlights (comma-separated)</mat-label>
+          <input matInput [(ngModel)]="packHighlightsText" placeholder="e.g. Sports HD, Kids, Movies" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full"><mat-label>Description *</mat-label><textarea matInput rows="2" [(ngModel)]="packForm.description"></textarea></mat-form-field>
+        <div class="form-actions">
+          <mat-checkbox [(ngModel)]="packForm.isActive">Active</mat-checkbox>
+          <button mat-flat-button color="primary" (click)="savePack()">{{ editingPackId ? 'Update Pack' : 'Create Pack' }}</button>
+          <button mat-stroked-button (click)="resetPackForm()">Reset</button>
+        </div>
+      </mat-card>
+
+      <mat-card class="panel-card">
+        <h3>Combo Packs</h3>
+        <div *ngIf="!loading && packs.length === 0" class="empty-msg">No combo packs found.</div>
+        <div class="catalog-row" *ngFor="let p of packs">
+          <div>
+            <strong>{{ p.name }}</strong>
+            <div class="muted">{{ p.code }} · ₹{{ p.monthlyPrice }}/mo · {{ p.channelCount }}ch ({{ p.hdCount }} HD) · {{ p.language }}</div>
+          </div>
+          <div class="row-actions">
+            <span class="badge" [ngClass]="p.isActive ? 'badge-success' : 'badge-danger'">{{ p.isActive ? 'Active' : 'Inactive' }}</span>
+            <button mat-button color="primary" (click)="editPack(p)">Edit</button>
+            <button mat-button (click)="togglePack(p)">{{ p.isActive ? 'Disable' : 'Enable' }}</button>
+            <button mat-icon-button color="warn" matTooltip="Delete Pack" (click)="deletePack(p)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="catalog-grid" *ngIf="catalogView === 'channels'">
+      <mat-card class="panel-card">
+        <h3>{{ editingChannelId ? 'Edit Channel' : 'Create Channel' }}</h3>
+        <div class="form-grid">
+          <mat-form-field appearance="outline"><mat-label>Code *</mat-label><input matInput [(ngModel)]="channelForm.code" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Name *</mat-label><input matInput [(ngModel)]="channelForm.name" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Channel # *</mat-label><input matInput type="number" min="1" [(ngModel)]="channelForm.channelNumber" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Price (₹/mo) *</mat-label><input matInput type="number" min="0" [(ngModel)]="channelForm.price" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Category *</mat-label><input matInput [(ngModel)]="channelForm.category" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Language *</mat-label><input matInput [(ngModel)]="channelForm.language" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Short Code *</mat-label><input matInput [(ngModel)]="channelForm.shortCode" maxlength="12" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Quality</mat-label>
+            <mat-select [(ngModel)]="channelForm.isHD">
+              <mat-option [value]="true">HD</mat-option>
+              <mat-option [value]="false">SD</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Badge Color</mat-label><input matInput [(ngModel)]="channelForm.color" placeholder="#2563EB" /></mat-form-field>
+        </div>
+        <div class="form-actions">
+          <mat-checkbox [(ngModel)]="channelForm.isActive">Active</mat-checkbox>
+          <button mat-flat-button color="primary" (click)="saveChannel()">{{ editingChannelId ? 'Update Channel' : 'Create Channel' }}</button>
+          <button mat-stroked-button (click)="resetChannelForm()">Reset</button>
+        </div>
+      </mat-card>
+
+      <mat-card class="panel-card">
+        <h3>A-la-Carte Channels</h3>
+        <div *ngIf="!loading && channels.length === 0" class="empty-msg">No channels found.</div>
+        <div class="catalog-row" *ngFor="let c of channels">
+          <div>
+            <strong>Ch {{ c.channelNumber }} · {{ c.name }}</strong>
+            <div class="muted">{{ c.code }} · {{ c.category }} · {{ c.language }} · {{ c.isHD ? 'HD' : 'SD' }} · ₹{{ c.price }}/mo</div>
+          </div>
+          <div class="row-actions">
+            <span class="badge" [ngClass]="c.isActive ? 'badge-success' : 'badge-danger'">{{ c.isActive ? 'Active' : 'Inactive' }}</span>
+            <button mat-button color="primary" (click)="editChannel(c)">Edit</button>
+            <button mat-button (click)="toggleChannel(c)">{{ c.isActive ? 'Disable' : 'Enable' }}</button>
+            <button mat-icon-button color="warn" matTooltip="Delete Channel" (click)="deleteChannel(c)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- TAB 7: LOOKUP & STATUS (Real-Time Universal APIs) -->
+  <div *ngIf="activeTab === 'lookup'">
+    <!-- Provider Health & Capabilities Card (no secrets exposed) -->
+    <mat-card class="panel-card mb-3" *ngIf="operatorsInfo">
+      <div class="panel-header-inline">
+        <h3>Supported Operators &amp; Provider Health</h3>
+        <div class="row-actions">
+          <span class="badge" [ngClass]="operatorsInfo.provider.isLive ? 'badge-success' : 'badge-warn'">
+            {{ operatorsInfo.provider.displayName }} ({{ operatorsInfo.provider.status }})
+          </span>
+          <button mat-stroked-button (click)="loadOperatorsInfo()">Refresh Health</button>
+        </div>
+      </div>
+      <div *ngIf="providerHealth" class="muted mb-2">
+        Configured: <strong>{{ providerHealth.configuredProvider }}</strong> ·
+        Available: <strong>{{ providerHealth.available ? 'Yes' : 'No' }}</strong> ·
+        Timeout: <strong>{{ providerHealth.timeoutMs }}ms</strong>
+        <span *ngIf="providerHealth.lastSuccessfulRequestAt">
+          · Last OK: <strong>{{ providerHealth.lastSuccessfulRequestAt | date:'short' }}</strong>
+        </span>
+        <span *ngIf="providerHealth.lastErrorCode">
+          · Last Error: <strong>{{ providerHealth.lastErrorCode }}</strong>
+        </span>
+        <span *ngIf="providerHealth.missingEnvVars.length > 0">
+          · Missing backend env keys: <strong>{{ providerHealth.missingEnvVars.join(', ') }}</strong>
+        </span>
+      </div>
+      <div class="form-grid" *ngIf="providerHealth?.capabilities as caps">
+        <div><span class="muted">Operator Check</span><div><strong>{{ caps.detectOperator ? 'Supported' : 'No' }}</strong></div></div>
+        <div><span class="muted">Subscriber Lookup</span><div><strong>{{ caps.lookupSubscriber ? 'Supported' : 'No' }}</strong></div></div>
+        <div><span class="muted">Operator Plans</span><div><strong>{{ caps.getPlans ? 'Supported' : 'No' }}</strong></div></div>
+        <div><span class="muted">Channels</span><div><strong>{{ caps.getChannels ? 'Supported' : 'No' }}</strong></div></div>
+        <div><span class="muted">Provider Tx History</span><div><strong>{{ caps.getTransactionHistory ? 'Supported' : 'No' }}</strong></div></div>
+        <div><span class="muted">Status Polling</span><div><strong>{{ caps.checkTransactionStatus ? 'Supported' : 'No' }}</strong></div></div>
+      </div>
+      <div class="form-grid mt-2">
+        <div class="adjust-box" *ngFor="let op of operatorsInfo.operators">
+          <strong>{{ op.name }}</strong>
+          <div class="muted">
+            Code: {{ op.id }}
+            <span *ngIf="op.minLength && op.maxLength">
+              · {{ op.minLength === op.maxLength ? op.minLength : op.minLength + '-' + op.maxLength }} digits
+            </span>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel-card mb-3">
+      <h3>Dealer Portal — Universal Subscriber Lookup</h3>
+      <div class="toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Subscriber / VC / Smart Card ID</mat-label>
+          <input matInput [(ngModel)]="lookupSubscriberId" placeholder="e.g. 01528491023 or 1048293741" (keyup.enter)="runUniversalLookup()" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Operator</mat-label>
+          <mat-select [(ngModel)]="lookupOperatorId">
+            <mat-option value="auto">Auto Detect</mat-option>
+            <mat-option *ngFor="let op of selectableOperators" [value]="op.id">{{ op.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-checkbox [(ngModel)]="lookupForceRefresh">Force Refresh</mat-checkbox>
+      </div>
+      <div class="form-actions">
+        <button mat-flat-button color="primary" [disabled]="loading" (click)="runUniversalLookup()">Verify Customer</button>
+        <button mat-stroked-button [disabled]="loading" (click)="loadSubscriberProfile()">Profile</button>
+        <button mat-stroked-button [disabled]="loading" (click)="loadSubscriberPackages()">Packages</button>
+        <button mat-stroked-button [disabled]="loading" (click)="loadSubscriberChannels()">Channels</button>
+        <button mat-stroked-button [disabled]="loading" (click)="loadSubscriberTransactions()">Last 5 Tx</button>
+      </div>
+
+      <!-- Structured Error Banner with Retry -->
+      <div class="adjust-box mt-2" *ngIf="lookupErrorMessage" style="border: 1px solid #fecaca; background: #fef2f2;">
+        <div class="panel-header-inline">
+          <strong style="color: #991b1b;">{{ lookupErrorCode || 'LOOKUP_ERROR' }}</strong>
+          <button mat-stroked-button color="warn" *ngIf="lookupErrorRetryable" (click)="runUniversalLookup(true)">Retry</button>
+        </div>
+        <div style="color: #7f1d1d;">{{ lookupErrorMessage }}</div>
+        <div class="muted" *ngIf="lookupMissingEnvVars.length > 0">
+          Missing backend env keys: {{ lookupMissingEnvVars.join(', ') }}
+        </div>
+      </div>
+
+      <div class="adjust-box mt-2" *ngIf="lookupResult">
+        <div class="panel-header-inline">
+          <strong>Lookup Result: {{ lookupResult.subscriberId }}</strong>
+          <div class="row-actions">
+            <span class="badge" [ngClass]="lookupResult.subscriber ? 'badge-success' : 'badge-warn'">
+              {{ lookupResult.subscriberStatus.source }}
+              <span *ngIf="lookupResult.subscriberStatus.isCached"> (cached)</span>
+            </span>
+            <button
+              mat-stroked-button
+              color="primary"
+              *ngIf="lookupResult.subscriber && lookupResult.operatorId"
+              (click)="toggleSaveLookupCustomer(lookupResult.subscriberId, lookupResult.operatorId)"
+            >
+              {{ isCustomerSaved(lookupResult.subscriberId, lookupResult.operatorId) ? 'Saved' : 'Save Customer' }}
+            </button>
+          </div>
+        </div>
+        <div class="muted" *ngIf="lookupResult.subscriberStatus.fetchedAt">
+          Updated: {{ lookupResult.subscriberStatus.fetchedAt | date:'medium' }} · Provider: {{ lookupResult.provider.displayName }}
+        </div>
+        <div class="muted" *ngIf="lookupResult.subscriberStatus.message">{{ lookupResult.subscriberStatus.message }}</div>
+        <div class="form-grid mt-2" *ngIf="lookupResult.subscriber as sub">
+          <div><span class="muted">Customer Name</span><div><strong>{{ sub.customerName || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">Subscriber ID</span><div><strong>{{ sub.subscriberId || lookupResult.subscriberId }}</strong></div></div>
+          <div><span class="muted">Operator</span><div><strong>{{ lookupResult.operator?.name || lookupResult.operatorId || 'Unknown' }}</strong></div></div>
+          <div><span class="muted">Provider Customer ID</span><div><strong>{{ sub.providerCustomerId || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">Registered Mobile (masked)</span><div><strong>{{ sub.mobileMasked || 'Unavailable from provider' }}</strong></div></div>
+          <div>
+            <span class="muted">Account Status</span>
+            <div>
+              <span class="badge" [ngClass]="statusClass(sub.boxStatus || '')">
+                {{ sub.boxStatus || 'Unknown' }}<span *ngIf="sub.accountStatus && sub.accountStatus !== sub.boxStatus"> (code: {{ sub.accountStatus }})</span>
+              </span>
+            </div>
+          </div>
+          <div><span class="muted">Current Balance</span><div><strong>{{ sub.balance !== null && sub.balance !== undefined ? ('₹' + (sub.balance | number:'1.2-2')) : 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">Monthly Amount</span><div><strong>{{ sub.monthlyBurn !== null && sub.monthlyBurn !== undefined ? ('₹' + (sub.monthlyBurn | number:'1.2-2')) : 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">Current Package</span><div><strong>{{ sub.activePackName || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">Next Recharge Date</span><div><strong>{{ sub.validUntil || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">Switch-off Date</span><div><strong>{{ sub.switchOffDate || 'Unavailable from provider' }}</strong></div></div>
+          <div>
+            <span class="muted">Last Recharge</span>
+            <div>
+              <strong>
+                {{ (sub.lastRechargeAmount || sub.lastRechargeDate)
+                  ? ((sub.lastRechargeAmount ? ('₹' + (sub.lastRechargeAmount | number:'1.2-2')) : 'N/A') + (sub.lastRechargeDate ? (' · ' + sub.lastRechargeDate) : ''))
+                  : 'Unavailable from provider' }}
+              </strong>
+            </div>
+          </div>
+          <div><span class="muted">Address</span><div><strong>{{ sub.address || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">City</span><div><strong>{{ sub.city || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">District</span><div><strong>{{ sub.district || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">State</span><div><strong>{{ sub.state || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">PIN Code</span><div><strong>{{ sub.pinCode || 'Unavailable from provider' }}</strong></div></div>
+          <div><span class="muted">Provider Reference</span><div><strong>{{ sub.providerOrderId || 'Unavailable from provider' }}</strong></div></div>
+        </div>
+      </div>
+
+      <!-- Available Operator Plans (with search & language filter) -->
+      <div class="adjust-box mt-2" *ngIf="lookupResult">
+        <div class="panel-header-inline">
+          <strong>Available Operator Plans ({{ filteredLookupPlans.length }})</strong>
+          <span class="badge badge-info">
+            {{ lookupResult.packagesStatus.source }}
+            <span *ngIf="lookupResult.packagesStatus.isCached"> (cached)</span>
+          </span>
+        </div>
+        <div class="muted" *ngIf="lookupResult.packagesStatus.message">{{ lookupResult.packagesStatus.message }}</div>
+        <div class="toolbar mt-2" *ngIf="(lookupResult.availablePlans || []).length > 0">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Search plans</mat-label>
+            <input matInput [(ngModel)]="lookupPlanSearch" placeholder="Plan name, category or language" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" *ngIf="lookupPlanLanguages.length > 0">
+            <mat-label>Language</mat-label>
+            <mat-select [(ngModel)]="lookupPlanLanguage">
+              <mat-option value="all">All Languages</mat-option>
+              <mat-option *ngFor="let lang of lookupPlanLanguages" [value]="lang">{{ lang }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="catalog-row" *ngFor="let plan of filteredLookupPlans | slice:0:20">
+          <div>
+            <strong>{{ plan.name }}</strong>
+            <div class="muted">{{ plan.language || 'All' }} · {{ plan.category || 'General' }} · {{ plan.channelCount ?? 'N/A' }} ch</div>
+          </div>
+          <strong>{{ plan.monthlyPrice !== null && plan.monthlyPrice !== undefined ? ('₹' + (plan.monthlyPrice | number:'1.2-2')) : 'N/A' }}</strong>
+        </div>
+      </div>
+
+      <div class="adjust-box mt-2" *ngIf="subscriberPackages">
+        <div class="panel-header-inline">
+          <strong>Operator Packages Detail ({{ subscriberPackages.operatorPlans.length }})</strong>
+          <span class="badge badge-info">{{ subscriberPackages.status.source }}</span>
+        </div>
+        <div class="muted" *ngIf="subscriberPackages.status.message">{{ subscriberPackages.status.message }}</div>
+        <div class="catalog-row" *ngFor="let plan of subscriberPackages.operatorPlans | slice:0:20">
+          <div>
+            <strong>{{ plan.name }}</strong>
+            <div class="muted">{{ plan.language || 'All' }} · {{ plan.channelCount || 0 }} ch</div>
+          </div>
+          <strong>₹{{ (plan.monthlyPrice || 0) | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <div class="adjust-box mt-2" *ngIf="subscriberChannels">
+        <div class="panel-header-inline">
+          <strong>Channels ({{ subscriberChannels.channels.length }})</strong>
+          <span class="badge badge-info">{{ subscriberChannels.source }}</span>
+        </div>
+        <div class="muted" *ngIf="subscriberChannels.message">{{ subscriberChannels.message }}</div>
+        <div class="catalog-row" *ngFor="let ch of subscriberChannels.channels | slice:0:20">
+          <div>
+            <strong>Ch {{ ch.channelNumber }} · {{ ch.name }}</strong>
+            <div class="muted">{{ ch.category }} · {{ ch.language }} · {{ ch.isHD ? 'HD' : 'SD' }}</div>
+          </div>
+          <strong>₹{{ ch.price | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <div class="adjust-box mt-2" *ngIf="subscriberTxBundle">
+        <div class="panel-header-inline">
+          <strong>{{ subscriberTxBundle.appTransactionsLabel }} ({{ subscriberTxBundle.appTransactions.length }})</strong>
+          <span class="badge badge-info">SOURCE A · app_db</span>
+        </div>
+        <div *ngIf="subscriberTxBundle.appTransactions.length === 0" class="empty-msg">No application transactions found for this subscriber.</div>
+        <div class="catalog-row" *ngFor="let tx of subscriberTxBundle.appTransactions">
+          <div>
+            <strong>{{ tx.referenceId }} · {{ tx.title }}</strong>
+            <div class="muted">{{ tx.createdAt | date:'medium' }} · {{ tx.paymentMethod }}</div>
+          </div>
+          <div class="tx-mini-right">
+            <strong>₹{{ tx.amount | number:'1.2-2' }}</strong>
+            <span class="badge" [ngClass]="statusClass(tx.status)">{{ tx.status }}</span>
+          </div>
+        </div>
+        <div class="muted mt-2">
+          <strong>SOURCE B — Provider-Side History:</strong>
+          {{ subscriberTxBundle.providerHistoryStatus.message || 'Not supported by active provider.' }}
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Recent & Saved Customers Directory -->
+    <mat-card class="panel-card mb-3">
+      <div class="panel-header-inline">
+        <h3>Recent &amp; Saved Customers</h3>
+        <div class="row-actions">
+          <button mat-stroked-button [color]="recentSavedTab === 'recent' ? 'primary' : undefined" (click)="recentSavedTab = 'recent'">
+            Recent ({{ dealerCustomersList.length }})
+          </button>
+          <button mat-stroked-button [color]="recentSavedTab === 'saved' ? 'primary' : undefined" (click)="recentSavedTab = 'saved'">
+            Saved ({{ savedCustomerCount }})
+          </button>
+        </div>
+      </div>
+      <mat-form-field appearance="outline" class="search-field mt-2">
+        <mat-label>Filter by name, subscriber ID, operator or city</mat-label>
+        <input matInput [(ngModel)]="dealerCustomersSearch" placeholder="Search directory..." />
+      </mat-form-field>
+      <div *ngIf="filteredDealerDirectory.length === 0" class="empty-msg">
+        {{ recentSavedTab === 'saved' ? 'No saved customers yet.' : 'No recent verified customer lookups found.' }}
+      </div>
+      <div class="catalog-row" *ngFor="let cust of filteredDealerDirectory">
+        <div>
+          <strong>{{ cust.customerName }}</strong>
+          <div class="muted">
+            {{ operatorLabel(cust.operatorId) }} · {{ cust.subscriberId }}
+            <span *ngIf="cust.lookedUpAt"> · Checked {{ cust.lookedUpAt | date:'short' }}</span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button mat-button color="primary" (click)="selectDirectoryCustomer(cust)">Verify Again</button>
+          <button mat-button (click)="toggleSaveLookupCustomer(cust.subscriberId, cust.operatorId)">
+            {{ cust.isSaved ? 'Unsave' : 'Save' }}
+          </button>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="panel-card">
+      <h3>Transaction Detail &amp; Recharge Status Check</h3>
+      <div class="toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Transaction ID or Reference Code</mat-label>
+          <input matInput [(ngModel)]="statusCheckInput" placeholder="e.g. DTH-REF-..." (keyup.enter)="checkTransactionAndStatus()" />
+        </mat-form-field>
+        <button mat-flat-button color="primary" (click)="checkTransactionAndStatus()">Check Status</button>
+      </div>
+      <div class="adjust-box mt-2" *ngIf="rechargeStatusResult as rs">
+        <div class="panel-header-inline">
+          <strong>{{ rs.referenceId }} · ₹{{ rs.amount | number:'1.2-2' }}</strong>
+          <span class="badge" [ngClass]="statusClass(rs.status)">{{ rs.status }}</span>
+        </div>
+        <div class="muted">
+          Subscriber: {{ rs.subscriberId }} · Operator: {{ operatorLabel(rs.operatorId) }} · Provider check: {{ rs.providerVerification.status }} ({{ rs.providerVerification.source }})
+        </div>
+        <div class="muted" *ngIf="rs.providerVerification.message">{{ rs.providerVerification.message }}</div>
+      </div>
+    </mat-card>
+  </div>
+</div>

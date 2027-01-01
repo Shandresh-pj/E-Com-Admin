@@ -379,6 +379,8 @@ export class FullComponent implements OnInit {
       { id: 61, name: 'Medicine Expiry',  path: '/medicine-expiry', icon: 'bi-hourglass-bottom',       webIcon: 'bi-hourglass-bottom',       appIcon: 'hourglass_bottom',  isActive: true },
       // ── Marketing Management — Dynamic Banners (Unified Single Page Hub) ──
       { id: 62, name: 'Banner Management', path: '/marketing/banners', icon: 'bi-images', webIcon: 'bi-images', appIcon: 'view_carousel', isActive: true },
+      // ── DTH Hub Management (Admin Console) ────────────────────────────────
+      { id: 63, name: 'DTH Hub', path: '/dth-hub', icon: 'bi-tv-fill', webIcon: 'bi-tv-fill', appIcon: 'live_tv', isActive: true },
     ];
 
     if (isSuperAdmin) {
@@ -423,6 +425,10 @@ export class FullComponent implements OnInit {
       {
         navCap: 'Marketing Management',
         paths: ['/marketing/banners']
+      },
+      {
+        navCap: 'DTH Hub Management',
+        paths: ['/dth-hub']
       },
       {
         navCap: 'POS Billing & Hardware',
@@ -645,6 +651,9 @@ export class FullComponent implements OnInit {
     add_photo_alternate:  'plus-square-fill',
     analytics:            'graph-up-arrow',
     tune:                 'sliders2',
+    // DTH Hub icons
+    tv:                   'tv-fill',
+    live_tv:              'tv-fill',
   };
 
   private mapIcon(icon?: string): string {

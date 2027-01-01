@@ -19,6 +19,10 @@ export enum UserType {
   INVENTORY_MANAGER = 'Inventory_Manager',
   CASHIER           = 'Cashier',
   AUDITOR           = 'Auditor',
+
+  // ─── DTH Hub roles ────────────────────────────────────────────────────
+  DTH_DEALER        = 'Dth-Delar',
+  DTH_CUSTOMER      = 'Dth-Customer',
 }
 
 /**
@@ -169,6 +173,19 @@ export const ROLE_PERMISSIONS: Record<UserType, RolePermissions> = {
     canManage: false, canConfigure: false,
   },
   [UserType.AUDITOR]: {
+    canCreate: false, canRead: false, canUpdate: false, canDelete: false,
+    canApprove: false, canExport: false, canImport: false, canAssign: false,
+    canRevoke: false, canActivate: false, canDeactivate: false, canRestore: false,
+    canManage: false, canConfigure: false,
+  },
+  // ─── DTH Hub roles (managed in DTH Hub app; no ERP admin defaults) ────
+  [UserType.DTH_DEALER]: {
+    canCreate: false, canRead: false, canUpdate: false, canDelete: false,
+    canApprove: false, canExport: false, canImport: false, canAssign: false,
+    canRevoke: false, canActivate: false, canDeactivate: false, canRestore: false,
+    canManage: false, canConfigure: false,
+  },
+  [UserType.DTH_CUSTOMER]: {
     canCreate: false, canRead: false, canUpdate: false, canDelete: false,
     canApprove: false, canExport: false, canImport: false, canAssign: false,
     canRevoke: false, canActivate: false, canDeactivate: false, canRestore: false,

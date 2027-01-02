@@ -12,9 +12,9 @@
         </p>
       </div>
     </div>
-    <button mat-stroked-button color="primary" class="hub-refresh-btn" (click)="refreshAll()" [disabled]="loading">
-      <mat-icon>refresh</mat-icon>
-      <span>Refresh</span>
+    <button mat-stroked-button color="primary" class="hub-refresh-btn" (click)="refreshAll()" [disabled]="isCurrentTabLoading">
+      <mat-icon [class.refresh-spin]="isCurrentTabLoading">refresh</mat-icon>
+      <span>{{ isCurrentTabLoading ? 'Refreshing...' : 'Refresh' }}</span>
     </button>
   </div>
 
@@ -43,10 +43,35 @@
     </button>
   </div>
 
-  <mat-progress-bar *ngIf="loading" mode="indeterminate" class="mb-3"></mat-progress-bar>
+  <mat-progress-bar *ngIf="isCurrentTabLoading" mode="indeterminate" class="mb-3"></mat-progress-bar>
 
   <!-- TAB 1: OVERVIEW -->
   <div *ngIf="activeTab === 'overview'">
+    <div class="hub-error-banner" *ngIf="overviewError">
+      <div class="hub-error-main">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ overviewError }}</span>
+      </div>
+      <button mat-stroked-button color="warn" (click)="loadOverview(true)" [disabled]="overviewLoading">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+
+    <div class="status-meta" *ngIf="overview && overviewLastUpdated">
+      <span>Updated {{ overviewLastUpdated | date:'shortTime' }}</span>
+    </div>
+
+    <!-- Skeleton while loading first time -->
+    <ng-container *ngIf="overviewLoading && !overview">
+      <div class="kpi-grid">
+        <div class="kpi-skeleton" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div>
+      </div>
+      <div class="overview-grid">
+        <div class="panel-skeleton"></div>
+        <div class="panel-skeleton"></div>
+      </div>
+    </ng-container>
+
     <div class="kpi-grid" *ngIf="overview">
       <mat-card class="kpi-card clickable" (click)="switchTab('dealers')">
         <div class="kpi-top">
@@ -82,6 +107,7 @@
           <span class="kpi-icon success"><mat-icon>currency_rupee</mat-icon></span>
         </div>
         <span class="kpi-value">₹{{ overview.totalVolume | number:'1.2-2' }}</span>
+        <span class="kpi-hint">{{ overview.totalTransactions }} tx<span *ngIf="overview.simulatedTransactions"> · {{ overview.simulatedTransactions }} sim</span></span>
       </mat-card>
       <mat-card class="kpi-card">
         <div class="kpi-top">
@@ -96,6 +122,7 @@
           <span class="kpi-icon warn"><mat-icon>support_agent</mat-icon></span>
         </div>
         <span class="kpi-value warn">{{ overview.tickets.open + overview.tickets.inProgress }}</span>
+        <span class="kpi-hint">{{ overview.tickets.resolved }} resolved</span>
       </mat-card>
       <mat-card class="kpi-card clickable" (click)="switchTab('catalog')">
         <div class="kpi-top">
@@ -110,8 +137,8 @@
     <div class="overview-grid" *ngIf="overview">
       <mat-card class="panel-card">
         <h3>Operator Breakdown</h3>
-        <div *ngIf="overview.operatorBreakdown.length === 0" class="empty-msg">No connections yet.</div>
-        <div class="op-row" *ngFor="let op of overview.operatorBreakdown">
+        <div *ngIf="(overview.operatorBreakdown || []).length === 0" class="empty-msg">No connections yet.</div>
+        <div class="op-row" *ngFor="let op of overview.operatorBreakdown; trackBy: trackByOperator">
           <span class="op-name">{{ op.name }}</span>
           <span class="op-count">{{ op.count }} connections</span>
         </div>
@@ -119,8 +146,8 @@
 
       <mat-card class="panel-card">
         <h3>Recent Transactions</h3>
-        <div *ngIf="overview.recentTransactions.length === 0" class="empty-msg">No DTH transactions yet.</div>
-        <div class="tx-mini" *ngFor="let tx of overview.recentTransactions">
+        <div *ngIf="(overview.recentTransactions || []).length === 0" class="empty-msg">No DTH transactions yet.</div>
+        <div class="tx-mini" *ngFor="let tx of overview.recentTransactions; trackBy: trackByTx">
           <div>
             <div class="tx-mini-title">{{ tx.title }}</div>
             <div class="tx-mini-sub">{{ tx.referenceId }} · {{ operatorLabel(tx.operatorId) }} · {{ tx.subscriberId }}</div>
@@ -136,17 +163,44 @@
 
   <!-- TAB 2: DEALERS -->
   <div *ngIf="activeTab === 'dealers'">
+    <div class="hub-error-banner" *ngIf="dealersError">
+      <div class="hub-error-main">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ dealersError }}</span>
+      </div>
+      <button mat-stroked-button color="warn" (click)="loadDealers(true)" [disabled]="dealersLoading">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+
     <mat-card class="panel-card">
       <div class="toolbar">
-        <mat-form-field appearance="outline" class="search-field">
-          <mat-label>Search shop, dealer ID, owner or email</mat-label>
-          <input matInput [(ngModel)]="dealerSearch" (keyup.enter)="loadDealers()" />
+        <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+          <mat-label>Search server by shop, dealer ID, owner or email</mat-label>
+          <input matInput [(ngModel)]="dealerSearch" (keyup.enter)="loadDealers(false)" />
+          <button
+            *ngIf="dealerSearch"
+            mat-icon-button
+            matSuffix
+            type="button"
+            aria-label="Clear search"
+            (click)="clearDealerSearch()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
         </mat-form-field>
-        <button mat-flat-button color="primary" (click)="loadDealers()">Search</button>
+        <button mat-flat-button color="primary" (click)="loadDealers(false)" [disabled]="dealersLoading">
+          <mat-icon>search</mat-icon> Search
+        </button>
         <button mat-flat-button color="accent" (click)="toggleCreateDealer()">
-          <mat-icon>add</mat-icon>
+          <mat-icon>{{ showCreateDealerForm ? 'close' : 'add' }}</mat-icon>
           {{ showCreateDealerForm ? 'Close Form' : 'New Dealer' }}
         </button>
+      </div>
+
+      <div class="status-meta" *ngIf="dealersLastUpdated || dealersLoading">
+        <span *ngIf="dealersLoading && dealers.length > 0">Refreshing dealer records...</span>
+        <span *ngIf="!dealersLoading && dealersLastUpdated">{{ dealers.length }} dealer(s) · Updated {{ dealersLastUpdated | date:'shortTime' }}</span>
       </div>
 
       <!-- Create Dealer Form -->
@@ -163,8 +217,10 @@
           <mat-form-field appearance="outline"><mat-label>Address</mat-label><input matInput [(ngModel)]="newDealerForm.address" /></mat-form-field>
         </div>
         <div class="form-actions">
-          <button mat-flat-button color="primary" (click)="submitCreateDealer()">Create Dealer</button>
-          <button mat-stroked-button (click)="showCreateDealerForm = false">Cancel</button>
+          <button mat-flat-button color="primary" (click)="submitCreateDealer()" [disabled]="dealerSaving">
+            {{ dealerSaving ? 'Creating...' : 'Create Dealer' }}
+          </button>
+          <button mat-stroked-button (click)="showCreateDealerForm = false" [disabled]="dealerSaving">Cancel</button>
         </div>
       </div>
 
@@ -185,14 +241,23 @@
           </mat-form-field>
         </div>
         <div class="form-actions">
-          <button mat-flat-button color="primary" (click)="submitEditDealer()">Save Changes</button>
-          <button mat-stroked-button (click)="editingDealerProfile = null">Cancel</button>
+          <button mat-flat-button color="primary" (click)="submitEditDealer()" [disabled]="dealerSaving">
+            {{ dealerSaving ? 'Saving...' : 'Save Changes' }}
+          </button>
+          <button mat-stroked-button (click)="editingDealerProfile = null" [disabled]="dealerSaving">Cancel</button>
         </div>
       </div>
 
       <!-- Inline wallet adjustment panel -->
       <div class="adjust-box" *ngIf="adjustingDealer">
         <strong>Adjust Wallet: {{ adjustingDealer.shopName }} ({{ adjustingDealer.dealerId }})</strong>
+        <div class="muted mt-2" *ngIf="walletAdjustPreview !== null">
+          Current: <strong>₹{{ adjustingDealer.walletBalance | number:'1.2-2' }}</strong> →
+          New:
+          <strong [class.text-danger]="walletAdjustPreview < 0" [class.text-success]="walletAdjustPreview >= 0">
+            ₹{{ walletAdjustPreview | number:'1.2-2' }}
+          </strong>
+        </div>
         <div class="adjust-row">
           <mat-form-field appearance="outline">
             <mat-label>Amount (+ credit / - debit)</mat-label>
@@ -200,10 +265,12 @@
           </mat-form-field>
           <mat-form-field appearance="outline" class="flex-1">
             <mat-label>Audit Reason</mat-label>
-            <input matInput [(ngModel)]="walletAdjustReason" placeholder="e.g. Manual NEFT deposit #12345" />
+            <input matInput [(ngModel)]="walletAdjustReason" placeholder="e.g. Manual NEFT deposit #12345" (keyup.enter)="submitWalletAdjust()" />
           </mat-form-field>
-          <button mat-flat-button color="primary" (click)="submitWalletAdjust()">Apply</button>
-          <button mat-stroked-button (click)="adjustingDealer = null">Cancel</button>
+          <button mat-flat-button color="primary" (click)="submitWalletAdjust()" [disabled]="walletAdjustSaving">
+            {{ walletAdjustSaving ? 'Applying...' : 'Apply' }}
+          </button>
+          <button mat-stroked-button (click)="adjustingDealer = null" [disabled]="walletAdjustSaving">Cancel</button>
         </div>
       </div>
 
@@ -233,9 +300,19 @@
       <ng-template #dealerCommissionTpl let-d>
         <span *ngIf="editingDealerId !== d.id">{{ (d.commissionRate * 100) | number:'1.1-2' }}%</span>
         <div *ngIf="editingDealerId === d.id" class="inline-edit">
-          <input type="number" step="0.1" min="0" max="25" [(ngModel)]="commissionDraftPct" class="mini-input" />
-          <button mat-icon-button color="primary" (click)="saveCommission(d)"><mat-icon>check</mat-icon></button>
-          <button mat-icon-button (click)="editingDealerId = null"><mat-icon>close</mat-icon></button>
+          <input
+            type="number"
+            step="0.1"
+            min="0"
+            max="25"
+            [(ngModel)]="commissionDraftPct"
+            (keyup.enter)="saveCommission(d)"
+            (keyup.escape)="cancelEditCommission()"
+            [disabled]="commissionSavingId === d.id"
+            class="mini-input"
+          />
+          <button mat-icon-button color="primary" [disabled]="commissionSavingId === d.id" matTooltip="Save" (click)="saveCommission(d)"><mat-icon>check</mat-icon></button>
+          <button mat-icon-button [disabled]="commissionSavingId === d.id" matTooltip="Cancel" (click)="cancelEditCommission()"><mat-icon>close</mat-icon></button>
         </div>
       </ng-template>
       <ng-template #dealerTodayTpl let-d>{{ d.todayRecharges }} tx · ₹{{ d.todayVolume | number:'1.0-0' }}</ng-template>
@@ -248,7 +325,7 @@
       <app-mat-table
         [columns]="dealerTableColumns"
         [tableData]="dealers"
-        [isLoading]="loading"
+        [isLoading]="false"
         [showSearch]="true"
         [enableExport]="true"
         [showAction]="true"

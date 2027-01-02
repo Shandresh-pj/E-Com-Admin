@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -41,6 +41,10 @@ import {
 } from 'src/app/models/dth-admin.model';
 import { DthAdminService } from 'src/app/services/dth-admin.service';
 
+export type DthAdminDealerRow = DthAdminDealer & {
+  statusText: string;
+};
+
 export type DthHubTab =
   | 'overview'
   | 'dealers'
@@ -80,9 +84,18 @@ export class DthHubComponent implements OnInit, OnDestroy {
 
   // ── Overview ──────────────────────────────────────────────────────────────
   overview: DthAdminOverview | null = null;
+  overviewLoading = false;
+  overviewError = '';
+  overviewLastUpdated: Date | null = null;
 
   // ── Dealers ───────────────────────────────────────────────────────────────
-  dealers: DthAdminDealer[] = [];
+  dealers: DthAdminDealerRow[] = [];
+  dealersLoading = false;
+  dealersError = '';
+  dealersLastUpdated: Date | null = null;
+  dealerSaving = false;
+  commissionSavingId: number | null = null;
+  walletAdjustSaving = false;
   dealerSearch = '';
   editingDealerId: number | null = null;
   commissionDraftPct = 2.5;
@@ -269,43 +282,88 @@ export class DthHubComponent implements OnInit, OnDestroy {
   ];
 
   private sub = new Subscription();
+  private overviewSub?: Subscription;
+  private dealersSub?: Subscription;
+  private destroyed = false;
 
   constructor(
     private dthAdmin: DthAdminService,
     private route: ActivatedRoute,
-    private alert: AlertService
+    private alert: AlertService,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
   ) {}
 
+  private syncView(): void {
+    if (this.destroyed) return;
+    if (NgZone.isInAngularZone()) {
+      this.cdr.markForCheck();
+      try {
+        this.cdr.detectChanges();
+      } catch {}
+    } else {
+      this.ngZone.run(() => {
+        if (this.destroyed) return;
+        this.cdr.markForCheck();
+        try {
+          this.cdr.detectChanges();
+        } catch {}
+      });
+    }
+  }
+
   ngOnInit(): void {
+    // Hydrate cached data immediately for instant first paint
+    const cachedOverview = this.dthAdmin.getCachedOverview();
+    if (cachedOverview) {
+      this.overview = this.normalizeOverview(cachedOverview);
+    }
+    const cachedDealers = this.dthAdmin.getCachedDealers(this.dealerSearch);
+    if (cachedDealers) {
+      this.dealers = cachedDealers.map((d) => this.toDealerRow(d));
+    }
+
+    let initialized = false;
     this.sub.add(
       this.route.data.subscribe((d) => {
         const tab = d['tab'] as DthHubTab | undefined;
         if (tab) this.activeTab = tab;
+        if (!initialized) {
+          initialized = true;
+          this.loadCurrentTab();
+        }
       })
     );
-    this.loadCurrentTab();
+    if (!initialized) {
+      initialized = true;
+      this.loadCurrentTab();
+    }
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.sub.unsubscribe();
+    this.overviewSub?.unsubscribe();
+    this.dealersSub?.unsubscribe();
   }
 
   switchTab(tab: DthHubTab): void {
+    if (this.activeTab === tab) return;
     this.activeTab = tab;
     this.loadCurrentTab();
   }
 
   refreshAll(): void {
-    this.loadCurrentTab();
+    this.loadCurrentTab(true);
   }
 
-  private loadCurrentTab(): void {
+  private loadCurrentTab(forceRefresh = false): void {
     switch (this.activeTab) {
       case 'overview':
-        this.loadOverview();
+        this.loadOverview(forceRefresh);
         break;
       case 'dealers':
-        this.loadDealers();
+        this.loadDealers(forceRefresh);
         break;
       case 'connections':
         this.loadConnections();
@@ -357,37 +415,164 @@ export class DthHubComponent implements OnInit, OnDestroy {
     }
   }
 
+  private normalizeOverview(raw: Partial<DthAdminOverview> | null | undefined): DthAdminOverview {
+    return {
+      totalDealers: Number(raw?.totalDealers ?? 0),
+      totalCustomers: Number(raw?.totalCustomers ?? 0),
+      totalConnections: Number(raw?.totalConnections ?? 0),
+      totalWalletFloat: Number(raw?.totalWalletFloat ?? 0),
+      totalTransactions: Number(raw?.totalTransactions ?? 0),
+      totalVolume: Number(raw?.totalVolume ?? 0),
+      totalCommissionPaid: Number(raw?.totalCommissionPaid ?? 0),
+      simulatedTransactions: Number(raw?.simulatedTransactions ?? 0),
+      tickets: {
+        open: Number(raw?.tickets?.open ?? 0),
+        inProgress: Number(raw?.tickets?.inProgress ?? 0),
+        resolved: Number(raw?.tickets?.resolved ?? 0),
+      },
+      catalog: {
+        activePacks: Number(raw?.catalog?.activePacks ?? 0),
+        activeChannels: Number(raw?.catalog?.activeChannels ?? 0),
+      },
+      operatorBreakdown: Array.isArray(raw?.operatorBreakdown) ? raw.operatorBreakdown : [],
+      recentTransactions: Array.isArray(raw?.recentTransactions) ? raw.recentTransactions : [],
+    };
+  }
+
+  private toDealerRow(d: DthAdminDealer): DthAdminDealerRow {
+    const isActive = Boolean(d.isActive);
+    return {
+      ...d,
+      isActive,
+      walletBalance: Number(d.walletBalance ?? 0),
+      commissionRate: Number(d.commissionRate ?? 0),
+      todayRecharges: Number(d.todayRecharges ?? 0),
+      todayVolume: Number(d.todayVolume ?? 0),
+      todayCommission: Number(d.todayCommission ?? 0),
+      statusText: isActive ? 'Active' : 'Inactive',
+    };
+  }
+
+  private formatApiError(err: any, fallback: string): string {
+    if (err?.name === 'TimeoutError') {
+      return 'Request timed out. The server is taking too long to respond — please retry.';
+    }
+    return err?.userMessage || err?.error?.message || fallback;
+  }
+
+  trackByOperator(_index: number, op: { operatorId: string }): string {
+    return op.operatorId;
+  }
+
+  trackByTx(_index: number, tx: DthAdminTransaction): string {
+    return tx.referenceId || String(tx.id);
+  }
+
+  trackByDealer(_index: number, d: DthAdminDealer): number {
+    return d.id;
+  }
+
+  get isCurrentTabLoading(): boolean {
+    if (this.activeTab === 'overview') return this.overviewLoading;
+    if (this.activeTab === 'dealers') return this.dealersLoading;
+    return this.loading;
+  }
+
+  get walletAdjustPreview(): number | null {
+    if (!this.adjustingDealer) return null;
+    const delta = Number(this.walletAdjustAmount);
+    if (!Number.isFinite(delta)) return null;
+    return Math.round((Number(this.adjustingDealer.walletBalance || 0) + delta) * 100) / 100;
+  }
+
   // ── Overview ──────────────────────────────────────────────────────────────
-  loadOverview(): void {
-    this.loading = true;
-    this.dthAdmin.getOverview().subscribe({
+  loadOverview(forceRefresh = false): void {
+    this.overviewSub?.unsubscribe();
+    this.overviewError = '';
+
+    if (!forceRefresh && !this.overview) {
+      const cached = this.dthAdmin.getCachedOverview();
+      if (cached) {
+        this.overview = this.normalizeOverview(cached);
+      }
+    }
+
+    this.overviewLoading = true;
+    this.syncView();
+    this.overviewSub = this.dthAdmin.getOverview(forceRefresh).subscribe({
       next: (res) => {
-        this.overview = res.data;
-        this.loading = false;
+        this.overview = this.normalizeOverview(res?.data);
+        this.overviewLastUpdated = new Date();
+        this.overviewLoading = false;
+        this.overviewError = '';
+        this.syncView();
       },
       error: (err) => {
-        this.loading = false;
-        this.notify(err?.error?.message || 'Failed to load DTH overview.', true);
+        this.overviewLoading = false;
+        const msg = this.formatApiError(err, 'Failed to load DTH overview.');
+        this.overviewError = msg;
+        this.syncView();
+        this.notify(msg, true);
       },
     });
   }
 
   // ── Dealers CRUD ──────────────────────────────────────────────────────────
-  loadDealers(): void {
-    this.loading = true;
-    this.dthAdmin.getDealers(this.dealerSearch).subscribe({
+  loadDealers(forceRefresh = false): void {
+    this.dealersSub?.unsubscribe();
+    this.dealersError = '';
+
+    if (!forceRefresh && this.dealers.length === 0) {
+      const cached = this.dthAdmin.getCachedDealers(this.dealerSearch);
+      if (cached) {
+        this.dealers = cached.map((d) => this.toDealerRow(d));
+      }
+    }
+
+    this.dealersLoading = true;
+    this.syncView();
+    this.dealersSub = this.dthAdmin.getDealers(this.dealerSearch, forceRefresh).subscribe({
       next: (res) => {
-        this.dealers = (res.data || []).map((d) => ({
-          ...d,
-          statusText: d.isActive ? 'Active' : 'Inactive',
-        })) as any;
-        this.loading = false;
+        this.dealers = (res?.data || []).map((d) => this.toDealerRow(d));
+        this.dealersLastUpdated = new Date();
+        this.dealersLoading = false;
+        this.dealersError = '';
+        this.syncView();
       },
       error: (err) => {
-        this.loading = false;
-        this.notify(err?.error?.message || 'Failed to load dealers.', true);
+        this.dealersLoading = false;
+        const msg = this.formatApiError(err, 'Failed to load dealers.');
+        this.dealersError = msg;
+        this.syncView();
+        this.notify(msg, true);
       },
     });
+  }
+
+  clearDealerSearch(): void {
+    if (!this.dealerSearch) return;
+    this.dealerSearch = '';
+    this.loadDealers(false);
+  }
+
+  private patchDealerInPlace(updated: Partial<DthAdminDealer> & { id: number }): void {
+    const idx = this.dealers.findIndex((d) => d.id === updated.id);
+    if (idx === -1) return;
+    const prev = this.dealers[idx];
+    const nextRow = this.toDealerRow({ ...prev, ...updated });
+    const nextList = [...this.dealers];
+    nextList[idx] = nextRow;
+    this.dealers = nextList;
+    this.dealersLastUpdated = new Date();
+    this.dthAdmin.patchCachedDealer(nextRow);
+  }
+
+  private adjustOverviewFloat(delta: number): void {
+    if (!this.overview || !Number.isFinite(delta) || delta === 0) return;
+    this.overview = {
+      ...this.overview,
+      totalWalletFloat: Math.round((Number(this.overview.totalWalletFloat || 0) + delta) * 100) / 100,
+    };
   }
 
   private blankDealerForm(): DthAdminCreateDealerPayload {
@@ -423,24 +608,58 @@ export class DthHubComponent implements OnInit, OnDestroy {
       this.notify('Name, email, password, and shop name are required.', true);
       return;
     }
-    this.loading = true;
+    const rate = Number(this.newDealerForm.commissionRate ?? 0);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 0.25) {
+      this.notify('Commission rate must be between 0 and 0.25 (0% to 25%).', true);
+      return;
+    }
+    const openingBalance = Number(this.newDealerForm.initialWalletBalance ?? 0);
+    if (!Number.isFinite(openingBalance) || openingBalance < 0) {
+      this.notify('Opening wallet balance cannot be negative.', true);
+      return;
+    }
+
+    this.dealerSaving = true;
+    this.syncView();
     this.dthAdmin
       .createDealer({
         ...this.newDealerForm,
-        commissionRate: Number(this.newDealerForm.commissionRate || 0),
-        initialWalletBalance: Number(this.newDealerForm.initialWalletBalance || 0),
+        name: this.newDealerForm.name.trim(),
+        email: this.newDealerForm.email.trim(),
+        shopName: this.newDealerForm.shopName.trim(),
+        commissionRate: Math.round(rate * 10000) / 10000,
+        initialWalletBalance: openingBalance,
       })
       .subscribe({
-        next: () => {
-          this.notify('DTH dealer created.');
-          this.showCreateDealerForm = false;
+        next: (res) => {
+          this.dealerSaving = false;
           this.newDealerForm = this.blankDealerForm();
-          this.loadDealers();
+          this.showCreateDealerForm = false;
+
+          if (res?.data && res.data.id) {
+            const newRow = this.toDealerRow(res.data);
+            this.dealers = [newRow, ...this.dealers.filter((d) => d.id !== newRow.id)];
+            this.dealersLastUpdated = new Date();
+            if (this.overview) {
+              this.overview = {
+                ...this.overview,
+                totalDealers: Number(this.overview.totalDealers || 0) + 1,
+                totalWalletFloat:
+                  Math.round((Number(this.overview.totalWalletFloat || 0) + newRow.walletBalance) * 100) / 100,
+              };
+            }
+            this.syncView();
+          } else {
+            this.syncView();
+            this.loadDealers(true);
+          }
+
+          this.notify('DTH dealer created.');
         },
         error: (err) => {
-          console.error('[Verify Customer] Error:', err?.error || err);
-          this.loading = false;
-          this.notify(err?.error?.message || 'Failed to create dealer.', true);
+          this.dealerSaving = false;
+          this.syncView();
+          this.notify(this.formatApiError(err, 'Failed to create dealer.'), true);
         },
       });
   }
@@ -454,51 +673,88 @@ export class DthHubComponent implements OnInit, OnDestroy {
       shopName: dealer.shopName,
       ownerName: dealer.ownerName,
       mobilenumber: dealer.mobilenumber || '',
-      commissionRate: dealer.commissionRate,
-      isActive: dealer.isActive,
+      commissionRate: Math.round(Number(dealer.commissionRate ?? 0) * 10000) / 10000,
+      isActive: Boolean(dealer.isActive),
     };
   }
 
   submitEditDealer(): void {
     if (!this.editingDealerProfile) return;
-    this.loading = true;
-    this.dthAdmin
-      .updateDealer(this.editingDealerProfile.id, {
-        ...this.editDealerForm,
-        commissionRate: Number(this.editDealerForm.commissionRate),
-      })
-      .subscribe({
-        next: () => {
-          this.notify('Dealer profile updated.');
-          this.editingDealerProfile = null;
-          this.loadDealers();
-        },
-        error: (err) => {
-          console.error('[Verify Customer] Error:', err?.error || err);
-          this.loading = false;
-          this.notify(err?.error?.message || 'Failed to update dealer.', true);
-        },
-      });
+    const rate = Number(this.editDealerForm.commissionRate);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 0.25) {
+      this.notify('Commission rate must be between 0 and 0.25 (0% to 25%).', true);
+      return;
+    }
+    const targetId = this.editingDealerProfile.id;
+    const payload: DthAdminUpdateDealerPayload = {
+      ...this.editDealerForm,
+      shopName: this.editDealerForm.shopName?.trim(),
+      ownerName: this.editDealerForm.ownerName?.trim(),
+      mobilenumber: this.editDealerForm.mobilenumber?.trim(),
+      commissionRate: Math.round(rate * 10000) / 10000,
+    };
+
+    this.dealerSaving = true;
+    this.syncView();
+    this.dthAdmin.updateDealer(targetId, payload).subscribe({
+      next: (res) => {
+        this.dealerSaving = false;
+        this.patchDealerInPlace(
+          res?.data?.id
+            ? res.data
+            : {
+                id: targetId,
+                ...payload,
+              }
+        );
+        this.editingDealerProfile = null;
+        this.syncView();
+        this.notify('Dealer profile updated.');
+      },
+      error: (err) => {
+        this.dealerSaving = false;
+        this.syncView();
+        this.notify(this.formatApiError(err, 'Failed to update dealer.'), true);
+      },
+    });
   }
 
   startEditCommission(dealer: DthAdminDealer): void {
     this.editingDealerId = dealer.id;
-    this.commissionDraftPct = Math.round(dealer.commissionRate * 10000) / 100;
+    this.commissionDraftPct = Math.round(Number(dealer.commissionRate ?? 0) * 10000) / 100;
+    // Create new array reference so OnPush app-mat-table re-renders the inline editor immediately
+    this.dealers = [...this.dealers];
+    this.syncView();
+  }
+
+  cancelEditCommission(): void {
+    this.editingDealerId = null;
+    this.dealers = [...this.dealers];
+    this.syncView();
   }
 
   saveCommission(dealer: DthAdminDealer): void {
-    const rate = Number(this.commissionDraftPct) / 100;
+    const rate = Math.round((Number(this.commissionDraftPct) / 100) * 10000) / 10000;
     if (!Number.isFinite(rate) || rate < 0 || rate > 0.25) {
       this.notify('Commission must be between 0% and 25%.', true);
       return;
     }
+    this.commissionSavingId = dealer.id;
+    this.syncView();
     this.dthAdmin.updateDealerCommission(dealer.id, rate).subscribe({
-      next: () => {
-        this.notify(`Updated commission for ${dealer.shopName}.`);
+      next: (res) => {
+        this.commissionSavingId = null;
         this.editingDealerId = null;
-        this.loadDealers();
+        const patchedRate = Number(res?.data?.commissionRate ?? rate);
+        this.patchDealerInPlace({ id: dealer.id, commissionRate: patchedRate });
+        this.syncView();
+        this.notify(`Updated commission for ${dealer.shopName} to ${(patchedRate * 100).toFixed(2)}%.`);
       },
-      error: (err) => this.notify(err?.error?.message || 'Commission update failed.', true),
+      error: (err) => {
+        this.commissionSavingId = null;
+        this.syncView();
+        this.notify(this.formatApiError(err, 'Commission update failed.'), true);
+      },
     });
   }
 
@@ -509,27 +765,42 @@ export class DthHubComponent implements OnInit, OnDestroy {
     this.ledgerDealer = null;
     this.walletAdjustAmount = 0;
     this.walletAdjustReason = '';
+    this.syncView();
   }
 
   submitWalletAdjust(): void {
     if (!this.adjustingDealer) return;
-    if (!this.walletAdjustAmount || !this.walletAdjustReason.trim()) {
+    const amount = Number(this.walletAdjustAmount);
+    if (!Number.isFinite(amount) || amount === 0 || !this.walletAdjustReason.trim()) {
       this.notify('Enter a non-zero amount and audit reason.', true);
       return;
     }
+    const target = this.adjustingDealer;
+    const prevBalance = Number(target.walletBalance ?? 0);
+    if (prevBalance + amount < 0) {
+      this.notify('Adjustment would result in a negative wallet balance.', true);
+      return;
+    }
+
+    this.walletAdjustSaving = true;
+    this.syncView();
     this.dthAdmin
-      .adjustDealerWallet(
-        this.adjustingDealer.id,
-        Number(this.walletAdjustAmount),
-        this.walletAdjustReason.trim()
-      )
+      .adjustDealerWallet(target.id, amount, this.walletAdjustReason.trim())
       .subscribe({
         next: (res) => {
-          this.notify(`Wallet updated (${res.data.referenceId}).`);
+          this.walletAdjustSaving = false;
+          const nextBalance = Number(res?.data?.walletBalance ?? prevBalance + amount);
+          this.patchDealerInPlace({ id: target.id, walletBalance: nextBalance });
+          this.adjustOverviewFloat(nextBalance - prevBalance);
           this.adjustingDealer = null;
-          this.loadDealers();
+          this.syncView();
+          this.notify(`Wallet updated (${res.data.referenceId}).`);
         },
-        error: (err) => this.notify(err?.error?.message || 'Wallet adjustment failed.', true),
+        error: (err) => {
+          this.walletAdjustSaving = false;
+          this.syncView();
+          this.notify(this.formatApiError(err, 'Wallet adjustment failed.'), true);
+        },
       });
   }
 
@@ -540,14 +811,17 @@ export class DthHubComponent implements OnInit, OnDestroy {
     this.adjustingDealer = null;
     this.walletLedger = [];
     this.loading = true;
+    this.syncView();
     this.dthAdmin.getDealerWalletTransactions(dealer.id).subscribe({
       next: (res) => {
         this.walletLedger = res.data || [];
         this.loading = false;
+        this.syncView();
       },
       error: (err) => {
         this.loading = false;
-        this.notify(err?.error?.message || 'Failed to load wallet ledger.', true);
+        this.syncView();
+        this.notify(this.formatApiError(err, 'Failed to load wallet ledger.'), true);
       },
     });
   }
@@ -562,12 +836,25 @@ export class DthHubComponent implements OnInit, OnDestroy {
         if (!res.isConfirmed) return;
         this.dthAdmin.deleteDealer(dealer.id).subscribe({
           next: () => {
-            this.notify(`Dealer ${dealer.shopName} removed and deactivated.`);
             if (this.ledgerDealer?.id === dealer.id) this.ledgerDealer = null;
             if (this.editingDealerProfile?.id === dealer.id) this.editingDealerProfile = null;
-            this.loadDealers();
+            if (this.adjustingDealer?.id === dealer.id) this.adjustingDealer = null;
+            this.dealers = this.dealers.filter((d) => d.id !== dealer.id);
+            this.dealersLastUpdated = new Date();
+            if (this.overview) {
+              this.overview = {
+                ...this.overview,
+                totalDealers: Math.max(0, Number(this.overview.totalDealers || 0) - 1),
+              };
+              this.adjustOverviewFloat(-Number(dealer.walletBalance || 0));
+            }
+            this.syncView();
+            this.notify(`Dealer ${dealer.shopName} removed and deactivated.`);
           },
-          error: (err) => this.notify(err?.error?.message || 'Failed to remove dealer.', true),
+          error: (err) => {
+            this.syncView();
+            this.notify(this.formatApiError(err, 'Failed to remove dealer.'), true);
+          },
         });
       });
   }

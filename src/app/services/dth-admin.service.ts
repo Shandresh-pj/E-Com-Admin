@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { finalize, shareReplay, tap, timeout } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
 import {
   DthAdminChannel,
@@ -37,27 +38,140 @@ import {
 export class DthAdminService {
   private readonly baseUrl = `${environment.apiUrl}/dth/admin`;
   private readonly dthUrl = `${environment.apiUrl}/dth`;
+  private readonly apiTimeoutMs = 15000;
+  private readonly cacheTtlMs = 30000;
+
+  private overviewCache: { data: DthApiResponse<DthAdminOverview>; ts: number } | null = null;
+  private overviewInFlight$: Observable<DthApiResponse<DthAdminOverview>> | null = null;
+
+  private dealersCache = new Map<string, { data: DthApiResponse<DthAdminDealer[]>; ts: number }>();
+  private dealersInFlight = new Map<string, Observable<DthApiResponse<DthAdminDealer[]>>>();
 
   constructor(private http: HttpClient) {}
 
-  getOverview(): Observable<DthApiResponse<DthAdminOverview>> {
-    return this.http.get<DthApiResponse<DthAdminOverview>>(`${this.baseUrl}/overview`);
+  getCachedOverview(): DthAdminOverview | null {
+    return this.overviewCache?.data?.data ?? null;
   }
 
-  getDealers(search = ''): Observable<DthApiResponse<DthAdminDealer[]>> {
+  getCachedDealers(search = ''): DthAdminDealer[] | null {
+    const key = search.trim().toLowerCase();
+    return this.dealersCache.get(key)?.data?.data ?? null;
+  }
+
+  invalidateOverviewCache(): void {
+    this.overviewCache = null;
+  }
+
+  invalidateDealersCache(): void {
+    this.dealersCache.clear();
+  }
+
+  patchCachedDealer(updated: Partial<DthAdminDealer> & { id: number }): void {
+    this.dealersCache.forEach((entry) => {
+      if (!entry.data?.data) return;
+      entry.data = {
+        ...entry.data,
+        data: entry.data.data.map((d) => (d.id === updated.id ? { ...d, ...updated } : d)),
+      };
+    });
+  }
+
+  getOverview(forceRefresh = false): Observable<DthApiResponse<DthAdminOverview>> {
+    const isFresh =
+      !forceRefresh &&
+      this.overviewCache !== null &&
+      Date.now() - this.overviewCache.ts < this.cacheTtlMs;
+
+    if (isFresh && this.overviewCache) {
+      return new Observable<DthApiResponse<DthAdminOverview>>((observer) => {
+        observer.next(this.overviewCache!.data);
+        observer.complete();
+      });
+    }
+
+    if (!forceRefresh && this.overviewInFlight$) {
+      return this.overviewInFlight$;
+    }
+
+    const req$ = this.http
+      .get<DthApiResponse<DthAdminOverview>>(`${this.baseUrl}/overview`)
+      .pipe(
+        timeout(this.apiTimeoutMs),
+        tap((res) => {
+          this.overviewCache = { data: res, ts: Date.now() };
+        }),
+        finalize(() => {
+          this.overviewInFlight$ = null;
+        }),
+        shareReplay(1)
+      );
+
+    this.overviewInFlight$ = req$;
+    return req$;
+  }
+
+  getDealers(search = '', forceRefresh = false): Observable<DthApiResponse<DthAdminDealer[]>> {
+    const trimmed = search.trim();
+    const key = trimmed.toLowerCase();
+    const cached = this.dealersCache.get(key);
+    const isFresh = !forceRefresh && cached !== undefined && Date.now() - cached.ts < this.cacheTtlMs;
+
+    if (isFresh && cached) {
+      return new Observable<DthApiResponse<DthAdminDealer[]>>((observer) => {
+        observer.next(cached.data);
+        observer.complete();
+      });
+    }
+
+    const existing = this.dealersInFlight.get(key);
+    if (!forceRefresh && existing) {
+      return existing;
+    }
+
     let params = new HttpParams();
-    if (search.trim()) params = params.set('search', search.trim());
-    return this.http.get<DthApiResponse<DthAdminDealer[]>>(`${this.baseUrl}/dealers`, { params });
+    if (trimmed) params = params.set('search', trimmed);
+
+    const req$ = this.http
+      .get<DthApiResponse<DthAdminDealer[]>>(`${this.baseUrl}/dealers`, { params })
+      .pipe(
+        timeout(this.apiTimeoutMs),
+        tap((res) => {
+          this.dealersCache.set(key, { data: res, ts: Date.now() });
+        }),
+        finalize(() => {
+          this.dealersInFlight.delete(key);
+        }),
+        shareReplay(1)
+      );
+
+    this.dealersInFlight.set(key, req$);
+    return req$;
   }
 
   updateDealerCommission(
     dealerProfileId: number,
     commissionRate: number
-  ): Observable<DthApiResponse<{ id: number; commissionRate: number }>> {
-    return this.http.patch<DthApiResponse<{ id: number; commissionRate: number }>>(
-      `${this.baseUrl}/dealers/${dealerProfileId}/commission`,
-      { commissionRate }
-    );
+  ): Observable<DthApiResponse<{ id: number; commissionRate: number; walletBalance?: number }>> {
+    return this.http
+      .patch<DthApiResponse<{ id: number; commissionRate: number; walletBalance?: number }>>(
+        `${this.baseUrl}/dealers/${dealerProfileId}/commission`,
+        { commissionRate }
+      )
+      .pipe(
+        timeout(this.apiTimeoutMs),
+        tap((res) => {
+          if (res?.data) {
+            this.patchCachedDealer({
+              id: res.data.id ?? dealerProfileId,
+              commissionRate: Number(res.data.commissionRate ?? commissionRate),
+              ...(res.data.walletBalance !== undefined
+                ? { walletBalance: Number(res.data.walletBalance) }
+                : {}),
+            });
+          }
+          this.invalidateOverviewCache();
+        })
+      );
   }
 
   adjustDealerWallet(
@@ -65,10 +179,23 @@ export class DthAdminService {
     amount: number,
     reason: string
   ): Observable<DthApiResponse<{ id: number; walletBalance: number; referenceId: string }>> {
-    return this.http.post<DthApiResponse<{ id: number; walletBalance: number; referenceId: string }>>(
-      `${this.baseUrl}/dealers/${dealerProfileId}/wallet-adjust`,
-      { amount, reason }
-    );
+    return this.http
+      .post<DthApiResponse<{ id: number; walletBalance: number; referenceId: string }>>(
+        `${this.baseUrl}/dealers/${dealerProfileId}/wallet-adjust`,
+        { amount, reason }
+      )
+      .pipe(
+        timeout(this.apiTimeoutMs),
+        tap((res) => {
+          if (res?.data) {
+            this.patchCachedDealer({
+              id: res.data.id ?? dealerProfileId,
+              walletBalance: Number(res.data.walletBalance),
+            });
+          }
+          this.invalidateOverviewCache();
+        })
+      );
   }
 
   getConnections(search = '', operatorId = 'all'): Observable<DthApiResponse<DthAdminConnection[]>> {
@@ -154,31 +281,61 @@ export class DthAdminService {
   }
 
   createDealer(payload: DthAdminCreateDealerPayload): Observable<DthApiResponse<DthAdminDealer>> {
-    return this.http.post<DthApiResponse<DthAdminDealer>>(`${this.baseUrl}/dealers`, payload);
+    return this.http
+      .post<DthApiResponse<DthAdminDealer>>(`${this.baseUrl}/dealers`, payload)
+      .pipe(
+        timeout(this.apiTimeoutMs),
+        tap(() => {
+          this.invalidateDealersCache();
+          this.invalidateOverviewCache();
+        })
+      );
   }
 
   updateDealer(
     dealerProfileId: number,
     payload: DthAdminUpdateDealerPayload
   ): Observable<DthApiResponse<DthAdminDealer>> {
-    return this.http.put<DthApiResponse<DthAdminDealer>>(
-      `${this.baseUrl}/dealers/${dealerProfileId}`,
-      payload
-    );
+    return this.http
+      .put<DthApiResponse<DthAdminDealer>>(
+        `${this.baseUrl}/dealers/${dealerProfileId}`,
+        payload
+      )
+      .pipe(
+        timeout(this.apiTimeoutMs),
+        tap((res) => {
+          if (res?.data?.id) {
+            this.patchCachedDealer(res.data);
+          } else {
+            this.invalidateDealersCache();
+          }
+          this.invalidateOverviewCache();
+        })
+      );
   }
 
   getDealerWalletTransactions(
     dealerProfileId: number
   ): Observable<DthApiResponse<DthAdminWalletTransaction[]>> {
-    return this.http.get<DthApiResponse<DthAdminWalletTransaction[]>>(
-      `${this.baseUrl}/dealers/${dealerProfileId}/wallet-transactions`
-    );
+    return this.http
+      .get<DthApiResponse<DthAdminWalletTransaction[]>>(
+        `${this.baseUrl}/dealers/${dealerProfileId}/wallet-transactions`
+      )
+      .pipe(timeout(this.apiTimeoutMs));
   }
 
   deleteDealer(dealerProfileId: number): Observable<DthApiResponse<{ id: number; deleted: boolean }>> {
-    return this.http.delete<DthApiResponse<{ id: number; deleted: boolean }>>(
-      `${this.baseUrl}/dealers/${dealerProfileId}`
-    );
+    return this.http
+      .delete<DthApiResponse<{ id: number; deleted: boolean }>>(
+        `${this.baseUrl}/dealers/${dealerProfileId}`
+      )
+      .pipe(
+        timeout(this.apiTimeoutMs),
+        tap(() => {
+          this.invalidateDealersCache();
+          this.invalidateOverviewCache();
+        })
+      );
   }
 
   createConnection(
